@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Bwiyando AI</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/static/logo.svg">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/vendor/katex.css">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h10"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M10 14l.6-3L18.5 3.100a1.4 1.4 0 0 1 2.4 2.400L13 13.400z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.500a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.800L20 8.500M20 4v4.500h-4.5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3.500L12 18V6L7.5 10zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-teach" viewBox="0 0 24 24"><path d="m12 5 9.5 4.500L12 14 2.5 9.500zM6.5 11.700V16c3 2.7 8 2.7 11 0v-4.300M21.5 9.500V15"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 19 .8-3.800L16.5 4.500a2 2 0 0 1 3 3L8.8 18.200z"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3.500H7a1.5 1.5 0 0 0-1.5 1.500v14A1.5 1.5 0 0 0 7 20.500h10a1.5 1.5 0 0 0 1.5-1.500V8.500zM13.5 3.500v5h5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.500M16 7.500l2.5 2.5"/></symbol>
+</svg>
+
+<aside id="side" aria-label="Chats">
+  <div class="brand"><img src="/static/logo.svg" alt="" width="30" height="30"><b data-name>Bwiyando AI</b>
+    <button class="ic" id="hide" aria-label="Hide the chat list"><svg><use href="#i-menu"/></svg></button></div>
+  <button class="row" id="new"><svg><use href="#i-new"/></svg>New chat</button>
+  <label class="row find"><svg><use href="#i-search"/></svg><input id="find" type="search" placeholder="Search chats" aria-label="Search chats"></label>
+  <nav id="list"></nav>
+  <div class="foot">
+    <button class="row" id="train" hidden><svg><use href="#i-teach"/></svg>Train</button>
+    <button class="row" id="theme"><svg><use href="#i-moon"/></svg><span>Dark mode</span></button>
+    <button class="row" id="sign"><svg><use href="#i-key"/></svg><span>Owner sign-in</span></button>
+  </div>
+</aside>
+<div id="shade"></div>
+
+<main>
+  <header>
+    <button class="ic" id="show" aria-label="Show the chat list"><svg><use href="#i-menu"/></svg></button>
+    <h1 id="title">Bwiyando AI</h1>
+    <button class="ic" id="new2" aria-label="New chat"><svg><use href="#i-new"/></svg></button>
+  </header>
+  <div id="scroll">
+    <section id="welcome">
+      <h2>Muraho! What shall we make today?</h2>
+      <div id="ideas"></div>
+    </section>
+    <div id="msgs" aria-live="polite"></div>
+  </div>
+  <form id="box">
+    <div id="pend"></div>
+    <textarea id="text" rows="1" placeholder="Ask anything" aria-label="Your message"></textarea>
+    <div class="bar">
+      <button type="button" class="ic" id="attach" aria-label="Add files"><svg><use href="#i-plus"/></svg></button>
+      <button type="button" class="pill" id="web" aria-pressed="true"><svg><use href="#i-globe"/></svg>Web</button>
+      <span class="gap"></span>
+      <button type="button" class="ic" id="mic" aria-label="Speak" hidden><svg><use href="#i-mic"/></svg></button>
+      <button class="go" id="send" aria-label="Send" disabled><svg><use href="#i-send"/></svg></button>
+    </div>
+    <input type="file" id="pick" multiple hidden>
+  </form>
+  <p class="fine">Bwiyando AI can make mistakes. Check important facts.</p>
+  <svg id="hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#C8321F" d="M0 120C180 20 330 30 520 92S880 118 1200 14v206H0z"/>
+    <path fill="#E8751A" d="M0 136C190 42 340 52 530 110s360 24 670-72v182H0z"/>
+    <path fill="#E8B21A" d="M0 152C200 66 350 74 540 128s350 22 660-66v158H0z"/>
+    <path fill="#12783F" d="M0 169C210 91 360 97 550 146s340 20 650-59v133H0z"/>
+    <path fill="#1F5FBF" d="M0 190C220 128 370 132 560 170s330 15 640-46v96H0z"/>
+  </svg>
+</main>
+
+<aside id="view" aria-label="File preview" hidden>
+  <header><h2 id="vname"></h2>
+    <a class="ic" id="vdown" aria-label="Download"><svg><use href="#i-down"/></svg></a>
+    <button class="ic" id="vclose" aria-label="Close the preview"><svg><use href="#i-x"/></svg></button></header>
+  <div id="vbody"></div>
+</aside>
+
+<dialog id="login">
+  <form method="dialog">
+    <h2>Sign in</h2>
+    <p id="lwhy">The owner signs in here to train the assistant.</p>
+    <label>Password<input id="pass" type="password" autocomplete="current-password"></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" id="lgo">Sign in</button></div>
+  </form>
+</dialog>
+
+<dialog id="teach">
+  <form method="dialog">
+    <h2>Teach a better answer</h2>
+    <label>When someone asks<textarea id="tq" rows="2"></textarea></label>
+    <label>The answer should say<textarea id="ta" rows="8"></textarea></label>
+    <p class="err" id="terr" role="alert"></p>
+    <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" id="tgo">Save lesson</button></div>
+  </form>
+</dialog>
+
+<dialog id="tpanel">
+  <div class="thead"><h2>Train</h2><button class="ic" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p class="warn" id="temp" hidden>This server forgets everything when it restarts. Add a DATABASE_URL, or download a backup after each training.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="add" aria-selected="true">Teach</button>
+    <button role="tab" data-tab="known">Knowledge</button>
+    <button role="tab" data-tab="self">Personality</button>
+    <button role="tab" data-tab="model">Model</button>
+    <button role="tab" data-tab="keep">Backup</button>
+  </div>
+  <div class="tab" id="tab-add">
+    <section><h3>A lesson</h3>
+      <label>Question or topic<input id="lq"></label>
+      <label>What to answer<textarea id="la" rows="4"></textarea></label>
+      <button class="btn main" id="lsave">Save lesson</button></section>
+    <section><h3>Documents</h3>
+      <p>PDF, Word, Excel, PowerPoint, text or code, up to 25 MB each.</p>
+      <button class="btn main" id="dadd">Add documents</button><input type="file" id="dpick" multiple hidden></section>
+    <section><h3>A web page or online PDF</h3>
+      <label>Address<input id="uurl" type="url" inputmode="url" placeholder="https://"></label>
+      <button class="btn main" id="uadd">Add page</button></section>
+    <section><h3>A word list</h3>
+      <p>One pair per line. CSV works too.</p>
+      <label>Name of the list<input id="wname" placeholder="Electronics words"></label>
+      <label>Words<textarea id="wtext" rows="5" placeholder="English word = Kinyarwanda word"></textarea></label>
+      <button class="btn main" id="wsave">Save words</button></section>
+  </div>
+  <div class="tab" id="tab-known" hidden>
+    <label>Test what it finds for a question<input id="ktest" type="search"></label>
+    <div id="kres"></div>
+    <div id="klist"></div>
+  </div>
+  <div class="tab" id="tab-self" hidden>
+    <label>How the assistant should behave in every answer<textarea id="ptext" rows="12"></textarea></label>
+    <button class="btn main" id="psave">Save personality</button>
+  </div>
+  <div class="tab" id="tab-model" hidden>
+    <label>Language model<input id="mname" list="mlist" autocomplete="off"><datalist id="mlist"></datalist></label>
+    <p id="mnote">Tap the box to choose from the models your key can use.</p>
+    <button class="btn main" id="msave">Save model</button>
+  </div>
+  <div class="tab" id="tab-keep" hidden>
+    <section><h3>Backup</h3><p>One file with all lessons, documents and the personality.</p>
+      <a class="btn main" href="/api/train/backup" download>Download backup</a>
+      <button class="btn" id="rgo">Restore a backup</button><input type="file" id="rpick" accept=".json" hidden></section>
+    <section><h3>Fine-tuning data</h3><p>Your lessons and word lists as training.jsonl, for training a model of your own with training/finetune_colab.py.</p>
+      <a class="btn" href="/api/train/finetune" download>Download training.jsonl</a></section>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="/static/vendor/marked.js"></script>
+<script src="/static/vendor/purify.js"></script>
+<script src="/static/vendor/katex.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
