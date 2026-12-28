@@ -8,7 +8,7 @@ q: What is Bwiyando AI? | Who are you? | What are you? | Bwiyando AI ni iki? | U
 en: I am Bwiyando AI, an assistant made by Niyonkuru Donatien, the man from Bwiyando, a village in the Northern Province of Rwanda. I answer questions, make files, solve engineering problems, know the Kinyarwanda and Ikiyando dictionary, and open all of his apps for you.
 rw: Ndi Bwiyando AI, umufasha wakozwe na Niyonkuru Donatien, umugabo w'i Bwiyando, umudugudu wo mu Ntara y'Amajyaruguru y'u Rwanda. Nsubiza ibibazo, nkora dosiye, nkemura ibibazo by'ubwubatsi, nzi inkoranyamagambo y'Ikinyarwanda n'Ikiyando, kandi nkufungurira porogaramu ze zose.
 
-q: What can you do? | How can you help me? | Show me your features | help | Ushobora gukora iki? | Wamfasha iki? | ubufasha
+q: What can you do? | How can you help me? | Show me your features | help | Ushobora gukora iki? | urakora iki | ukora iki | Wamfasha iki? | ubufasha
 en: You can ask me to:\n\n- open any app: write “open Ingazi” or “open the calculator”\n- explain any app and what to do when you are stuck\n- translate a word, or explain a Kinyarwanda grammar rule\n- calculate, for example “calculate 12*(3+4)”\n- solve circuits and mathematics, make Word, Excel, PDF and PowerPoint files, music and pictures, when the language model is connected.
 rw: Ushobora kunsaba:\n\n- gufungura porogaramu: andika “fungura Ingazi” cyangwa “fungura calculator”\n- gusobanura porogaramu yose n'icyo wakora iyo ugize ikibazo\n- guhindura ijambo mu rundi rurimi, cyangwa gusobanura itegeko ry'ikibonezamvugo\n- kubara, urugero “bara 12*(3+4)”\n- gukemura imibare n'inzira z'amashanyarazi, gukora dosiye za Word, Excel, PDF na PowerPoint, umuziki n'amashusho, iyo model y'ururimi ihujwe.
 
@@ -70,7 +70,12 @@ en: Open Ingazi and press **Create an account**. Choose a username, your public 
 rw: Fungura Ingazi ukande **Fungura konti**. Hitamo izina ukoresha, izina rigaragarira bose n'ijambo ry'ibanga rifite nibura inyuguti 10, wemeze ko ufite imyaka 18 cyangwa irenga kandi wemera amategeko. Hanyuma wandike ku rupapuro urufunguzo rw'amagambo 12: rugufungurira konti iyo wibagiwe ijambo ry'ibanga.
 go: /join
 
-q: I forgot my Ingazi password | I lost my password and cannot sign in | I cannot sign in | I lost my account | Nibagiwe ijambo ry'ibanga | Sinshobora kwinjira
+q: How do I sign in to Ingazi? | log in | Ninjira nte muri Ingazi? | sinzi uko ninjira
+en: Press **Sign in**, write your username and your password. If you turned on the sign-in code, write the code from your phone too. If it does not work, use “Recover an account” under the form.
+rw: Kanda **Injira**, wandike izina ukoresha n'ijambo ryawe ry'ibanga. Niba warafunguye kode yo kwinjira, andika na kode iri kuri telefoni yawe. Niba bidakunze, koresha “Garura konti” munsi y'aho wandika.
+go: /login
+
+q: I forgot my Ingazi password | my account does not open | konti yanjye yanze gufunguka | I lost my password and cannot sign in | I cannot sign in | I lost my account | Nibagiwe ijambo ry'ibanga | Sinshobora kwinjira
 en: Open the recovery page under the sign-in form. There are three ways back: your 12-word key, two trusted people, or a recovery helper who answers within about 48 hours. After a recovery there is a 24-hour wait, so that a thief can be stopped. If your phone number is confirmed, a code by SMS can also work.
 rw: Fungura paji yo kugarura konti iri munsi y'aho binjirira. Hari inzira eshatu: urufunguzo rwawe rw'amagambo 12, abantu babiri wizeye, cyangwa ushinzwe kugarura konti usubiza mu masaha agera kuri 48. Nyuma yaho hategerezwa amasaha 24 kugira ngo umujura ashobore guhagarikwa. Niba nimero ya telefoni yawe yaremejwe, kode ya SMS na yo ishobora gukora.
 go: /recover
@@ -162,6 +167,16 @@ q: How do I install Ingazi on my phone? | Ingazi app | Nashyira nte Ingazi muri 
 en: Open **Get the app** in Ingazi. On Android you can download the file or press Install. On iPhone open it in Safari, press Share, then “Add to Home Screen”.
 rw: Fungura **Get the app** muri Ingazi. Kuri Android ushobora kumanura dosiye cyangwa ukande Install. Kuri iPhone yifungurire muri Safari, ukande Share, hanyuma “Add to Home Screen”.
 go: /app
+
+@amatashield
+q: How do I buy milk? | find milk | I want to buy milk | Nagura nte amata? | nshaka kugura amata
+en: Sign in, open the market and choose a milk offer, or post what you want to buy. Book all the litres or only a part. The seller must confirm within a short time. You check the milk on arrival, accept or reject it, then pay the seller directly.
+rw: Injira, ufungure isoko uhitemo amata agurishwa, cyangwa utangaze ayo ushaka kugura. Tumiza litiro zose cyangwa igice. Ugurisha agomba kwemeza mu gihe gito. Usuzuma amata ageze iwawe, ukayemera cyangwa ukayanga, hanyuma ukishyura ugurisha ubwe.
+
+@akera
+q: How do I buy in Akera? | I want to buy food, animals or farm materials | Nagura nte muri Akera? | nshaka kugura
+en: Press **Market**, choose an offer or post what you want to buy. Read the label, book all or a part, and wait until the seller confirms. Check the goods when they arrive, accept or reject them, then pay the seller directly.
+rw: Kanda **Isoko**, uhitemo ikigurishwa cyangwa utangaze icyo ushaka kugura. Soma ikirango, utumize byose cyangwa igice, utegereze ko ugurisha yemeza. Suzuma ibicuruzwa bigeze iwawe, ubyemere cyangwa ubyange, hanyuma wishyure ugurisha ubwe.
 
 @impanzi
 q: What is IMPANZI? | Tell me about IMPANZI | Impanzi ni iki?

@@ -104,6 +104,17 @@ assert "words" in local.answer("suzuma inyandiko: Uyu mwana ni munini.")["text"]
 for q in ("what is the capital of France", "explain quantum entanglement", "who won the football match"):
     a = local.answer(q)
     assert not a["sure"], (q, a["text"])
+# How people really write, inside the help of an app.
+for q, app, want, lang in [("Bwiyandai urayizi se", "ingazi", "Ndi Bwiyando AI", "rw"), ("Ingazi urayizi?", "", "abanyamwuga", "rw"), ("waba uzi amatashield", "", "amata", "rw"),
+                           ("iyi app ikora iki", "ingazi", "abanyamwuga", "rw"), ("ni gute nakoresha iyi porogaramu", "akera", "isoko", "rw"), ("what is this app", "ingazi", "professional network", "en"),
+                           ("uri nde", "akera", "Ndi Bwiyando AI", "rw"), ("who are you", "ingazi", "I am Bwiyando AI", "en"), ("umeze ute", "", "Meze neza", "rw"), ("urakora iki", "", "gufungura", "rw"),
+                           ("mfite ikibazo", "ingazi", "Mbwira", "rw"), ("i need help", "ingazi", "what happened", "en"), ("ninde wakoze ingazi", "", "Donatien", "rw"), ("who made akera", "", "student-led", "en"),
+                           ("nshaka kugura amata", "", "litiro", "rw"), ("sinzi uko ninjira", "ingazi", "Injira", "rw"), ("nshaka akazi mbigenze nte", "", "Amahirwe", "rw"),
+                           ("Good morning, I want to know about akera", "", "market", "en")]:
+    a = local.answer(q, app=app)
+    assert a["sure"] and a["lang"] == lang and want.lower() in a["text"].lower(), (q, a)
+a = local.answer("murakora saa ngahe", app="rusha")
+assert not a["sure"] and a["lang"] == "rw"
 a = local.answer("how do I sign up?", before="ingazi")
 assert a["apps"] == ["ingazi"], a
 assert local.answer("I forgot my password", app="rusha")["apps"] == ["rusha"]

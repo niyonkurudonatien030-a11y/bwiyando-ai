@@ -192,7 +192,7 @@ def help_answer():
         else:
             a = local.answer(text, lang=lang if lang in ("en", "rw") else "", app=app if app in ALL else "")
             a = local.refine(text, a, app, G["today"]()) if j.get("more") or not a["sure"] else a
-            r = jsonify(text=a["text"], sure=a["sure"], more=a["more"], lang=a["lang"], go=a["go"],
+            r = jsonify(text=local.written(a) if a["kind"] == "stuck" else a["text"], sure=a["sure"], more=a["more"], lang=a["lang"], go=a["go"],
                         open=[{"id": x["id"], "name": x["name"], "url": x["url"] if x.get("site") else request.host_url.rstrip("/") + f"/apps/{x['id']}/"}
                               for x in catalog_now() if x["id"] in a["apps"] and (x.get("url") or not x.get("site"))])
     r.headers["Access-Control-Allow-Origin"] = "*"
