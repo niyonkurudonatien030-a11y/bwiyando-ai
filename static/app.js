@@ -10,6 +10,7 @@ const iconBtn = (n, label, fn) => { const b = el("button", { type: "button", cla
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const phone = () => matchMedia("(max-width:820px)").matches;
 const S = { me: {}, chat: null, pend: [], busy: null, stick: true };
+const SHARED = (location.pathname.match(/^\/s\/([\w-]+)/) || [])[1];   // the page of a shared, read-only copy
 
 let toastT;
 function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3200); }
@@ -135,10 +136,10 @@ function mine(m) {
   const files = m.meta.files || [];
   if (files.length) box.append(el("div", { className: "files" }, ...files.map(fileCard)));
   if (m.content) box.append(el("div", { className: "say", textContent: m.content }));
-  box.append(el("div", { className: "tools" }, iconBtn("copy", "Copy", () => copy(m.content)), iconBtn("edit", "Edit and ask again", () => {
+  box.append(el("div", { className: "tools" }, iconBtn("copy", "Copy", () => copy(m.content)), SHARED ? null : iconBtn("edit", "Edit and ask again", () => {
     if (S.busy) return;
     S.redo = m.id; $("text").value = m.content; S.pend = [...files]; drawPend(); grow(); $("text").focus();
-    toast("Change your message and send it. The answers after it will be replaced.");
+    toast("Change your message and send it. The answers after it are replaced when the new answer is ready.");
   })));
   box.dataset.id = m.id;
   return box;
@@ -161,8 +162,8 @@ function ai() {
     const t = el("div", { className: "tools" });
     if (m.content) t.append(iconBtn("copy", "Copy", () => copy(m.content)));
     if (m.content && "speechSynthesis" in window) t.append(iconBtn("sound", "Read aloud", () => speak(n.body.innerText)));
-    t.append(iconBtn("redo", "Answer again", () => { const q = askedBefore(n.box); if (q && !S.busy) ask({ redo: q }); }));
-    if (S.me.admin && m.content) t.append(iconBtn("teach", "Teach a better answer", () => {
+    if (!SHARED) t.append(iconBtn("redo", "Answer again", () => { const q = askedBefore(n.box); if (q && !S.busy) ask({ redo: q }); }));
+    if (S.me.admin && m.content && !SHARED) t.append(iconBtn("teach", "Teach a better answer", () => {
       $("tq").value = S.msgs.find((y) => y.id === askedBefore(n.box))?.content || ""; $("ta").value = m.content; $("terr").textContent = ""; $("teach").showModal();
     }));
     n.end.append(t);
@@ -173,6 +174,7 @@ const askedBefore = (box) => { let p = box.previousElementSibling; while (p && !
 function speak(t) { if (speechSynthesis.speaking) return speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }
 
 function draw() {
+  shareable();
   document.body.classList.toggle("empty", !S.msgs.length);
   $("msgs").replaceChildren(...S.msgs.map((m) => {
     if (m.role === "user") return mine(m);
@@ -182,18 +184,20 @@ function draw() {
 }
 
 async function ask({ text = "", files = null, redo = null }) {
-  const chat = S.chat, stop = new AbortController();
+  const chat = S.chat, stop = new AbortController(), before = S.msgs.slice(), edited = files !== null;
   if (redo) { const i = S.msgs.findIndex((m) => m.id === redo); if (i < 0) return; const old = S.msgs[i]; text = text || (files ? "" : old.content); files ??= old.meta.files || []; S.msgs.length = i; draw(); }
   files ??= [];
   const m = { id: "", role: "user", content: text, meta: { files } }, out = { id: "", role: "assistant", content: "", meta: {} };
-  S.busy = stop; S.stick = true; S.msgs.push(m); const msgs = S.msgs;
+  let made = false, kept = false;
+  stop.turn = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); stop.seen = () => !!out.content || made;
+  S.busy = stop; S.stick = true; S.msgs.push(m); const msgs = S.msgs; shareable();
   document.body.classList.remove("empty");
   const q = mine(m), n = ai(); $("msgs").append(q, n.box); ready(); stick();
   let timer = null, done = false;
   const paint = () => { timer = null; n.text(out.content); stick(); };
   try {
     let r;
-    try { r = await fetch("/api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, files: files.map((f) => f.id), web: $("web").ariaPressed === "true", redo_from: redo }) }); }
+    try { r = await fetch("/api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, files: files.map((f) => f.id), web: $("web").ariaPressed === "true", redo_from: redo, turn: stop.turn }) }); }
     catch (e) { if (e.name === "AbortError") throw e; throw new Error("No connection to the server. Check your internet."); }
     if (!r.ok) { if (r.status === 401) askLogin(true); throw new Error((await r.json().catch(() => ({}))).error || "The server did not answer properly. Try again."); }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
@@ -202,23 +206,41 @@ async function ask({ text = "", files = null, redo = null }) {
       if (end) break;
       buf += dec.decode(value, { stream: true });
       const parts = buf.split("\n\n"); buf = parts.pop();
+      if (stop.halted) continue;     // stopped: only wait for the server to know it
       for (const p of parts) {
         const e = JSON.parse(p.slice(6));
         if (e.t === "start") { m.id = q.dataset.id = e.user_id; if (!chat && S.msgs === msgs) { S.chat = e.chat_id; history.replaceState(null, "", "#" + e.chat_id); loadList(); } }
         else if (e.t === "text") { out.content += e.v; timer ??= setTimeout(paint, 70); }
         else if (e.t === "step") { n.step(e.v); stick(); }
-        else if (e.t === "file") { n.file(e.v); stick(); }
-        else if (e.t === "app") { n.app(e.v); stick(); }
-        else if (e.t === "done") { out.id = e.id; out.meta = e.meta; done = true; }
+        else if (e.t === "file") { made = true; n.file(e.v); stick(); }
+        else if (e.t === "app") { made = true; n.app(e.v); stick(); }
+        else if (e.t === "done") { out.id = e.id; out.meta = e.meta; kept = e.kept; done = true; }
       }
     }
-    if (!done) out.meta = { error: "The connection broke before the answer was complete." };
+    if (!done) out.meta = stop.halted ? {} : { error: "The connection broke before the answer was complete." };
   } catch (e) { out.meta = { error: e.name === "AbortError" ? "" : e.message }; }
   clearTimeout(timer);
-  if (out.content) n.text(out.content);
-  n.finish(out); msgs.push(out);
   if (S.busy === stop) S.busy = null;
+  if (redo && (kept || (!done && !stop.seen()))) { putBack(msgs, before, out.meta.error, edited && { text, files, redo }); return void loadList(); }
+  if (out.content) n.text(out.content);
+  n.finish(out); msgs.push(out); shareable();
   ready(); stick(); loadList();
+}
+
+// No new answer came: show the old messages again. A changed question goes back into the box, so nothing is lost.
+function putBack(msgs, before, error, edit) {
+  if (S.msgs !== msgs) return;      // another chat is open now
+  S.msgs = before; draw(); ready();
+  if (edit && !box.value && !S.pend.length) { box.value = edit.text; S.pend = [...edit.files]; S.redo = edit.redo; drawPend(); grow(); }
+  if (error) $("msgs").append(el("p", { className: "err", textContent: error.replace(/[^.!?)]$/, "$&.") + " Your old answer is still here." + (edit ? " Your changed message is in the box." : "") }));
+  stick();
+}
+// Tell the server first, so that it keeps exactly what the person has seen, and then close the connection.
+function halt() {
+  const b = S.busy; if (!b || b.halted) return;
+  b.halted = true;
+  const late = setTimeout(() => b.abort(), 2500);
+  api("/chat/stop", { json: { turn: b.turn, keep: b.seen() } }).catch(() => {}).finally(() => { clearTimeout(late); b.abort(); });
 }
 
 /* ---------- Composer ---------- */
@@ -233,7 +255,7 @@ box.oninput = grow;
 box.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !phone()) { e.preventDefault(); if (!S.busy) $("box").requestSubmit(); } };
 $("box").onsubmit = (e) => {
   e.preventDefault();
-  if (S.busy) return S.busy.abort();
+  if (S.busy) return halt();
   if ($("send").disabled) return;
   const a = { text: box.value.trim(), files: S.pend, redo: S.redo };
   S.redo = null; S.pend = []; box.value = ""; drawPend(); grow(); ask(a);
@@ -274,13 +296,13 @@ async function loadList() {
     const r = el("div", { className: "chat" + (c.id === S.chat ? " on" : "") },
       el("button", { type: "button", textContent: c.title, title: c.title, onclick: () => open(c.id) }),
       iconBtn("edit", "Rename", async () => { const t = prompt("New name for this chat", c.title); if (t) { await api("/chats/" + c.id, { method: "PATCH", json: { title: t } }).catch((e) => toast(e.message)); loadList(); if (c.id === S.chat) $("title").textContent = t; } }),
-      iconBtn("bin", "Delete", async () => { if (!confirm(`Delete “${c.title}” and its files?`)) return; try { await api("/chats/" + c.id, { method: "DELETE" }); if (c.id === S.chat) fresh(); loadList(); } catch (e) { toast(e.message); } }));
+      iconBtn("bin", "Delete", async () => { if (!confirm(`Delete “${c.title}”, its files and its shared links?`)) return; try { await api("/chats/" + c.id, { method: "DELETE" }); if (c.id === S.chat) fresh(); loadList(); } catch (e) { toast(e.message); } }));
     list.append(r);
     if (c.id === S.chat) $("title").textContent = c.title;
   }
   if (!rows.length) list.append(el("p", { textContent: q ? "No chat has these words." : "Your chats will be listed here." }));
 }
-function leave() { hideTool(); S.busy?.abort(); S.busy = null; S.redo = null; $("vclose").onclick(); if ("speechSynthesis" in window) speechSynthesis.cancel(); if (phone()) side(false); }
+function leave() { hideTool(); halt(); S.busy = null; S.redo = null; $("vclose").onclick(); if ("speechSynthesis" in window) speechSynthesis.cancel(); if (phone()) side(false); }
 function fresh() { leave(); S.chat = null; S.msgs = []; history.replaceState(null, "", location.pathname); $("title").textContent = S.me.name || "Bwiyando AI"; draw(); ready(); document.querySelectorAll(".chat.on").forEach((x) => x.classList.remove("on")); if (!phone()) box.focus(); }
 async function open(id) {
   leave();
@@ -291,6 +313,33 @@ let findT; $("find").oninput = () => { clearTimeout(findT); findT = setTimeout(l
 $("new").onclick = $("new2").onclick = fresh;
 function side(on) { document.body.classList.toggle("closed", !on); if (!phone()) store.set("side", on ? "1" : "0"); }
 $("show").onclick = () => side(true); $("hide").onclick = $("shade").onclick = () => side(false);
+
+/* ---------- Sharing ---------- */
+function shareable() { $("share").hidden = !!SHARED || !S.chat || !S.msgs.some((m) => m.content); }
+async function drawShares(id) {
+  const list = await api(`/chats/${id}/shares`);
+  $("slist").replaceChildren(...list.map((s) => {
+    const link = `${location.origin}/s/${s.id}`;
+    return el("div", { className: "src" }, el("button", { type: "button", title: "Copy the link", onclick: () => copy(link) }, el("b", { textContent: link }), el("small", { textContent: "Made " + new Date(s.created * 1000).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" }) })),
+      iconBtn("copy", "Copy the link", () => copy(link)),
+      iconBtn("bin", "Remove the link", async () => { if (!confirm("Remove this link? People who have it can no longer open the copy.")) return; try { await api("/shares/" + s.id, { method: "DELETE" }); await drawShares(id); toast("Link removed"); } catch (e) { $("serr").textContent = e.message; } }));
+  }));
+}
+$("share").onclick = async () => {
+  const id = S.chat; if (S.busy) return toast("Wait until the answer is complete.");
+  $("serr").textContent = ""; $("slist").replaceChildren(); $("swho").textContent = S.me.code ? "Anyone who has the link and the access code can read it." : "Anyone who has the link can read it, without signing in.";
+  $("sgo").onclick = async () => { $("sgo").disabled = true; $("serr").textContent = ""; try { await api(`/chats/${id}/shares`, { json: {} }); await drawShares(id); } catch (e) { $("serr").textContent = e.message; } $("sgo").disabled = false; };
+  $("sharing").showModal();
+  try { await drawShares(id); } catch (e) { $("serr").textContent = e.message; }
+};
+async function openShared() {
+  try {
+    const c = await api("/shares/" + SHARED);
+    $("title").textContent = c.title; document.title = `${c.title} - ${S.me.name}`; $("shnote").hidden = false;
+    $("shwhen").textContent = new Date(c.created * 1000).toLocaleDateString("en", { dateStyle: "long" });
+    S.msgs = c.messages.map((m) => ({ ...m, meta: {} })); draw();
+  } catch (e) { $("title").textContent = S.me.name; $("shnote").hidden = true; document.body.classList.remove("empty"); $("msgs").replaceChildren(el("p", { textContent: e.message })); }
+}
 
 /* ---------- Tools ---------- */
 const tool = (id) => (S.tools || []).find((t) => t.id === id);
@@ -340,6 +389,9 @@ addEventListener("message", (e) => {
 
 /* ---------- Theme and sign-in ---------- */
 function theme(t) { document.documentElement.dataset.theme = t; document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#1a211d" : "#ffffff"; $("theme").lastElementChild.textContent = t === "dark" ? "Light mode" : "Dark mode"; }
+// Hidden inside the installed app, and on iPhones, where an APK cannot be installed.
+$("android").hidden = matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://") || /iPhone|iPad|iPod/.test(navigator.userAgent);
+$("android").onclick = () => { if (phone()) side(false); $("getapp").showModal(); };
 $("theme").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; theme(t); store.set("theme", t); Object.values(frames).forEach(dress); };
 theme(document.documentElement.dataset.theme);
 
@@ -399,7 +451,9 @@ async function start() {
   try { S.me = await api("/me"); } catch (e) { return toast(e.message); }
   document.title = S.me.name; document.querySelector("[data-name]").textContent = S.me.name;
   $("train").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
-  if (S.me.locked) { fresh(); return askLogin(true); }
+  $("forgets").hidden = !S.me.temporary || !!SHARED;
+  if (S.me.locked) { if (!SHARED) fresh(); return askLogin(true); }
+  if (SHARED) return openShared();
   try { S.tools = await api("/apps"); drawTools(); } catch (e) { toast(e.message); }
   loadList();
   const id = location.hash.slice(1);
@@ -407,6 +461,7 @@ async function start() {
 }
 S.msgs = [];
 document.body.classList.add("empty");
-side(!phone() && store.get("side") !== "0");
+document.body.classList.toggle("shared", !!SHARED);
+if (SHARED) document.body.classList.add("closed"); else side(!phone() && store.get("side") !== "0");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 start();

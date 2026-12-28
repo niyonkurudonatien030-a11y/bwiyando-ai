@@ -98,6 +98,31 @@ All of them are explained in `.env.example`. Useful ones: `ACCESS_CODE` (private
 visitor), `TAVILY_API_KEY` (more reliable web search). `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` work with any
 service compatible with OpenAI: Groq, OpenRouter, Ollama, or a model you trained.
 
+Limits for visitors (the owner has none):
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `DAILY_LIMIT` | 40 | messages a day for one visitor (one browser) |
+| `IP_DAILY_LIMIT` | 200 | messages a day from one internet address. A campus can share one address, so raise it if students are blocked |
+| `SITE_DAILY_LIMIT` | 400 | messages a day for the whole site |
+| `USER_STORAGE_MB` | 200 | files kept for one visitor, with the files the assistant makes |
+
+Addresses are never stored, only a keyed code that changes every day. Uploads that were not sent with a message are deleted after 24 hours.
+A free PostgreSQL database can be smaller than 200 MB for each visitor: lower `USER_STORAGE_MB` if yours fills up.
+
+## Sharing a chat
+
+The **Share** button at the top of a chat makes a read-only copy of its text under a new secret link. Files are not copied, and later
+messages are not added. The person who made a link can remove it with the same button. Deleting the chat removes its links too.
+When `ACCESS_CODE` is set, readers need the code as well. Normal chat links stay private.
+
+## The Android app
+
+People download it from the menu (**Get the Android app**) or straight from `/bwiyando-ai.apk`.
+For a new version, replace `android/bwiyando-ai.apk`. `android/assetlinks.json` proves that the app and the site belong together,
+so the app opens without an address bar. If you publish on Google Play, Play signs the app again: add Play's SHA-256
+fingerprint (Play Console, App signing) to the list in that file. Never put `signing.keystore` or its passwords in GitHub.
+
 ## Your own model, later
 
 `training/data` holds your Ikiyando data: 17,370 examples, 4,002 preference pairs and a 400-question exam.
@@ -111,6 +136,8 @@ service compatible with OpenAI: Groq, OpenRouter, Ollama, or a model you trained
 `app.py` pages and chat, `llm.py` model connection, `brain.py` training, `tools.py` web and tools, `filemaker.py` files,
 `db.py` storage, `static/` the screen. For the tools: `hub.py` opens them, `skills.py` gives them to the model,
 `ikiyando.py` dictionary and rules, `compilers.py` programs, `engine/engine.js` calculator and circuits, `apps/` their screens.
+
+To test PostgreSQL too, set `TEST_DATABASE_URL` to an **empty** test database, never to your real one, and run `python tests/test_app.py`.
 
 Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
 

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import socket
+import threading
 from urllib.parse import parse_qs, urljoin, urlparse
 
 import requests
@@ -18,6 +19,8 @@ import skills
 UA = {"User-Agent": "Mozilla/5.0 (compatible; BwiyandoAI/1.0)", "Accept-Language": "en,rw;q=0.8,fr;q=0.6"}
 TAVILY = os.environ.get("TAVILY_API_KEY", "").strip()
 MAX_PAGE = 6_000_000
+USER_MB = int(os.environ.get("USER_STORAGE_MB") or 200)
+_saving = threading.Lock()
 
 
 def _fn(name, desc, props, need):
@@ -79,7 +82,7 @@ def label(name, args):
 # ---------- web ----------
 
 def check_url(url):
-    """Allow only public web addresses, so nobody can reach the server's own network."""
+    """Allow only public web addresses, so nobody can reach the server's own network. Gives back the IP addresses that were checked."""
     u = urlparse(url)
     if u.scheme not in ("http", "https") or not u.hostname:
         raise ValueError("Only http and https addresses can be read.")
@@ -88,22 +91,59 @@ def check_url(url):
         found = socket.getaddrinfo(u.hostname, port, type=socket.SOCK_STREAM)
     except (OSError, ValueError, UnicodeError):
         raise ValueError(f"The site {u.hostname} was not found.")
+    out = []
     for f in found:
         ip = ipaddress.ip_address(f[4][0].split("%")[0])
         ip = getattr(ip, "ipv4_mapped", None) or ip
         if not ip.is_global or ip.is_multicast:
             raise ValueError("That address is private and cannot be read.")
+        if str(ip) not in out:
+            out.append(str(ip))
+    return out
+
+
+class Pinned(requests.adapters.HTTPAdapter):
+    """Connects to an IP address but still asks for, and checks, the certificate of the real host."""
+
+    def __init__(self, host):
+        self.host = host
+        super().__init__()
+
+    def init_poolmanager(self, *a, **k):
+        super().init_poolmanager(*a, server_hostname=self.host, assert_hostname=self.host, **k)
+
+
+def fetch(url):
+    """Open one address without following redirects, on exactly the IP address that check_url approved."""
+    try:
+        url = requests.Request("GET", url).prepare().url    # one spelling for the check and for the connection
+    except (requests.RequestException, ValueError):
+        raise ValueError("This web address is not valid.")
+    ips, u = check_url(url), urlparse(url)
+    host = u.hostname
+    name = f"[{host}]" if ":" in host else host
+    port = f":{u.port}" if u.port else ""
+    for ip in ips[:4]:
+        s = requests.Session()
+        s.trust_env = False     # a proxy would look the name up again
+        if u.scheme == "https":
+            s.mount("https://", Pinned(host))
+        place = (f"[{ip}]" if ":" in ip else ip) + port
+        try:
+            return url, s.get(u._replace(netloc=place).geturl(), headers={**UA, "Host": name + port}, timeout=(10, 20),
+                              stream=True, allow_redirects=False)
+        except requests.exceptions.SSLError:
+            raise ValueError("The security certificate of this site is not valid, so the page was not opened.")
+        except requests.RequestException:
+            continue            # the next approved address may answer
+    raise ValueError("The page did not open.")
 
 
 def download(url):
     if not re.match(r"https?://", url, re.I):
         url = "https://" + url
     for _ in range(6):
-        check_url(url)
-        try:
-            r = requests.get(url, headers=UA, timeout=(10, 20), stream=True, allow_redirects=False)
-        except requests.RequestException:
-            raise ValueError("The page did not open.")
+        url, r = fetch(url)
         with r:
             if r.is_redirect:
                 url = urljoin(url, r.headers["Location"])
@@ -195,8 +235,11 @@ def web_search(q):
 
 def save_file(ctx, name, data, text=""):
     fid = db.new_id()
-    db.run("INSERT INTO files (id, owner, chat_id, name, mime, data, text, created) VALUES (?,?,?,?,?,?,?,?)",
-           fid, ctx["owner"], ctx["chat_id"], name, filemaker.mime_of(name), data, text.replace("\x00", ""), db.now())
+    with _saving:   # one at a time, so that several uploads together cannot pass the limit
+        if not ctx.get("admin") and db.stored(ctx["owner"]) + len(data) > USER_MB * 1024 * 1024:
+            raise ValueError(f"Your storage is full: each visitor can keep {USER_MB} MB of files. Delete chats with files you no longer need, then try again.")
+        db.run("INSERT INTO files (id, owner, chat_id, name, mime, data, text, created) VALUES (?,?,?,?,?,?,?,?)",
+               fid, ctx["owner"], ctx["chat_id"], name, filemaker.mime_of(name), data, text.replace("\x00", ""), db.now())
     f = {"id": fid, "name": name, "mime": filemaker.mime_of(name), "size": len(data)}
     ctx["files"].append(f)
     return f

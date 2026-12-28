@@ -1,5 +1,7 @@
 """Bwiyando AI: a chat assistant that its owner can train."""
+import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import secrets
@@ -21,7 +23,7 @@ _load_env()
 
 import base64  # noqa: E402
 
-from flask import Flask, Response, jsonify, request, session, stream_with_context  # noqa: E402
+from flask import Flask, Response, jsonify, request, send_from_directory, session, stream_with_context  # noqa: E402
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 
 import brain  # noqa: E402
@@ -38,6 +40,7 @@ PASSWORD = env("ADMIN_PASSWORD", "")
 ACCESS = env("ACCESS_CODE", "")
 DAILY = int(env("DAILY_LIMIT") or 40)
 SITE_DAILY = int(env("SITE_DAILY_LIMIT") or 400)
+IP_DAILY = int(env("IP_DAILY_LIMIT") or 200)
 CAT = timezone(timedelta(hours=2))  # Kigali and Bujumbura
 MAX_STEPS = 8
 
@@ -49,6 +52,8 @@ app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config.update(MAX_CONTENT_LENGTH=25 * 1024 * 1024, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SECURE=bool(env("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=365))
 db.init()
+db.clean_files()
+TEMPORARY = bool(env("RENDER") and not db.PG)   # Render empties its disk at every restart
 if not env("SECRET_KEY") and not db.get("secret"):
     db.put("secret", secrets.token_hex(32))
 app.secret_key = env("SECRET_KEY") or db.get("secret")
@@ -117,6 +122,24 @@ def sw():
     return app.send_static_file("sw.js")
 
 
+ANDROID = os.path.join(os.path.dirname(os.path.abspath(__file__)), "android")
+
+
+@app.get("/bwiyando-ai.apk")
+def android_app():
+    """The Android app, for people who do not use Google Play."""
+    r = send_from_directory(ANDROID, "bwiyando-ai.apk", mimetype="application/vnd.android.package-archive",
+                            as_attachment=True, download_name="Bwiyando-AI.apk")
+    r.headers["Cache-Control"] = "no-cache"     # a new version must reach people at once
+    return r
+
+
+@app.get("/.well-known/assetlinks.json")
+def android_link():
+    """Proves that the Android app belongs to this site. Without it the app shows an address bar."""
+    return send_from_directory(ANDROID, "assetlinks.json", mimetype="application/json")
+
+
 @app.get("/healthz")
 def health():
     return "ok"
@@ -128,7 +151,7 @@ def whoami():
     if not locked:
         me()
     return jsonify(name=NAME, admin=bool(session.get("admin")), locked=locked, model_ready=llm.ready(),
-                   images=bool(llm.IMAGE_MODEL))
+                   images=bool(llm.IMAGE_MODEL), code=bool(ACCESS), temporary=bool(session.get("admin") and TEMPORARY))
 
 
 _tries, _tries_lock = {}, threading.Lock()
@@ -202,7 +225,7 @@ def rename(cid):
 @app.delete("/api/chats/<cid>")
 def remove_chat(cid):
     my_chat(cid)
-    for t in ("messages", "files"):
+    for t in ("messages", "files", "shares"):
         db.run(f"DELETE FROM {t} WHERE chat_id=?", cid)
     db.run("DELETE FROM chats WHERE id=?", cid)
     return jsonify(ok=True)
@@ -210,6 +233,23 @@ def remove_chat(cid):
 
 def today():
     return datetime.now(CAT).strftime("%Y-%m-%d")
+
+
+def by_address():
+    """A name for the visitor's internet address that cannot be turned back into the address. It changes every day."""
+    ip = request.remote_addr or ""
+    try:
+        a = ipaddress.ip_address(ip)
+        a = getattr(a, "ipv4_mapped", None) or a
+        # One IPv6 home or phone owns a whole /64 and can change addresses inside it.
+        ip = str(ipaddress.ip_network(f"{a}/64", strict=False) if a.version == 6 else a)
+    except ValueError:
+        pass
+    key = app.secret_key if isinstance(app.secret_key, bytes) else str(app.secret_key).encode()
+    return "ip:" + hmac.new(key, f"address|{today()}|{ip}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+_cleaned = [time.time()]
 
 
 def sent_file():
@@ -224,13 +264,16 @@ def upload():
     uid = me()
     if not session.get("admin") and db.count_use(today(), "up:" + uid) > 40:
         raise Problem("You have added many files today. Come back tomorrow.", 429)
+    if time.time() - _cleaned[0] > 3600:
+        _cleaned[0] = time.time()
+        db.clean_files()
     name, data = sent_file()
     try:
         text = filemaker.read_text(name, data)
+        ctx = {"owner": uid, "chat_id": "", "files": [], "admin": bool(session.get("admin"))}
+        return jsonify(tools.save_file(ctx, name, data, text[:2_000_000]))
     except ValueError as e:
         raise Problem(str(e))
-    ctx = {"owner": uid, "chat_id": "", "files": []}
-    return jsonify(tools.save_file(ctx, name, data, text[:2_000_000]))
 
 
 def my_file(fid):
@@ -282,6 +325,10 @@ How you work
 - You have the owner's own tools. Use them instead of guessing: calculate for mathematics and engineering formulas, solve_circuit for electronics, run_code to test programs, make_score and make_beat for music, ikiyando_lookup, ikiyando_check and ikiyando_guide for Kinyarwanda, Kirundi and Ikiyando.
 - When someone wants to work by hand (draw a circuit, practise the language, mix a song, write code), also call open_tool so that they get a button.
 - Show the steps the tools give you, explained in your own words. If a tool reports a failed check, say so.
+- When the user says an answer is wrong, check it with a tool before you apologise or agree. Use calculate for mathematics.
+- If the answer was right, say so politely and show the check.
+- If it was wrong, name the exact wrong step, then correct it.
+- End with a clear verdict: correct or wrong. Never ask the user to find the mistake for you.
 - Draw pictures, logos and charts as svg files{' unless a realistic picture is wanted; then use create_image' if llm.IMAGE_MODEL else ''}.
 - If you do not know something, say so. Never invent facts, figures or sources."""
     if web:
@@ -308,9 +355,14 @@ LEARN = {"type": "function", "function": {
         "answer": {"type": "string", "description": "What to know or answer"}}, "required": ["question", "answer"]}}}
 
 
-def history(cid, owner):
-    """The conversation for the model: newest messages first until the budget is full."""
-    rows = db.rows("SELECT role, content, meta FROM messages WHERE chat_id=? ORDER BY created DESC LIMIT 40", cid)
+def history(cid, owner, redo=None):
+    """The conversation for the model: newest messages first until the budget is full.
+
+    redo is (time, message): leave out everything from that time on and end with this message, which is not saved yet."""
+    if redo:
+        rows = [redo[1]] + db.rows("SELECT role, content, meta FROM messages WHERE chat_id=? AND created<? ORDER BY created DESC LIMIT 39", cid, redo[0])
+    else:
+        rows = db.rows("SELECT role, content, meta FROM messages WHERE chat_id=? ORDER BY created DESC LIMIT 40", cid)
     out, budget, images = [], 90_000, 3
     for n, m in enumerate(rows):
         text, meta, pics = m["content"] or "", json.loads(m["meta"] or "{}"), []
@@ -351,6 +403,42 @@ def add_message(cid, role, content, meta):
     return mid
 
 
+def replace_messages(cid, old, began, question, answer):
+    """Put a new question and answer in the place of the old ones. All of it happens, or nothing.
+
+    question and answer are (id, content, meta). Messages that arrived after `began` are left alone."""
+    gone = "chat_id=? AND created>=? AND created<=?"
+    span = (cid, old["created"], began)
+    names = lambda rows: {f["id"] for r in rows for f in json.loads(r["meta"] or "{}").get("files", [])}
+    before = names(db.rows(f"SELECT meta FROM messages WHERE {gone}", *span))
+    keep = names(db.rows(f"SELECT meta FROM messages WHERE chat_id=? AND NOT ({gone})", cid, *span))
+    keep |= {f["id"] for m in (question, answer) for f in m[2]["files"]}
+    add = "INSERT INTO messages (id, chat_id, role, content, meta, created) VALUES (?,?,?,?,?,?)"
+    clean = lambda t: t.replace("\x00", "")
+    end = max(db.now(), began + 0.001)
+    db.together(
+        [(f"DELETE FROM messages WHERE {gone}", span),
+         (add, (question[0], cid, "user", clean(question[1]), json.dumps(question[2]), began)),
+         (add, (answer[0], cid, "assistant", clean(answer[1]), json.dumps(answer[2]), end)),
+         ("UPDATE chats SET updated=? WHERE id=?", (end, cid))]
+        + [("UPDATE files SET chat_id=? WHERE id=?", (cid, f["id"])) for f in question[2]["files"]]
+        # Files that only the replaced messages showed: nobody can reach them any more, and they would fill the storage.
+        + [("DELETE FROM files WHERE id=? AND chat_id=?", (fid, cid)) for fid in before - keep])
+
+
+_stops = {}     # answers that somebody stopped: {(visitor, turn): keep the new text?}
+
+
+@app.post("/api/chat/stop")
+def stop_answer():
+    """The page says whether the person had already seen something of the answer."""
+    j = body()
+    if len(_stops) > 1000:
+        _stops.clear()
+    _stops[(me(), str(j.get("turn"))[:64])] = bool(j.get("keep"))
+    return jsonify(ok=True)
+
+
 @app.post("/api/chat")
 def talk():
     uid, j = me(), body()
@@ -375,18 +463,26 @@ def talk():
     if not admin:
         if db.count_use(today(), uid) > DAILY:
             raise Problem(f"You have used your {DAILY} messages for today. Come back tomorrow.", 429)
+        if db.count_use(today(), by_address()) > IP_DAILY:
+            raise Problem("Too many messages came from your internet connection today. If you share it, for example on a campus, "
+                          "try another connection or come back tomorrow.", 429)
         if db.count_use(today(), "site") > SITE_DAILY:
             raise Problem(f"{NAME} has reached its limit for today. Come back tomorrow.", 429)
-    if again:
-        db.run("DELETE FROM messages WHERE chat_id=? AND created>=?", cid, old["created"])
+    began, turn = db.now(), (uid, str(j.get("turn") or db.new_id())[:64])
     if not cid:
         cid = db.new_id()
         title = " ".join((text or files[0]["name"]).split())
         db.run("INSERT INTO chats (id, owner, title, created, updated) VALUES (?,?,?,?,?)", cid, uid,
                title[:60] + ("…" if len(title) > 60 else ""), db.now(), db.now())
-    user_mid = add_message(cid, "user", text, {"files": files})
-    for f in files:
-        db.run("UPDATE files SET chat_id=? WHERE id=? AND owner=?", cid, f["id"], uid)
+    if again:
+        # The old messages stay until a new answer is saved, so the new question is only kept in memory.
+        user_mid = db.new_id()
+        for f in files:     # a fresh upload must not be cleaned away meanwhile
+            db.run("UPDATE files SET created=? WHERE id=? AND chat_id=''", began, f["id"])
+    else:
+        user_mid = add_message(cid, "user", text, {"files": files})
+        for f in files:
+            db.run("UPDATE files SET chat_id=? WHERE id=? AND owner=?", cid, f["id"], uid)
 
     @stream_with_context
     def go():
@@ -401,7 +497,20 @@ def talk():
                     seen.add(s["url"])
                     src.append(s)
             meta = {"files": ctx["files"], "apps": ctx["apps"], "sources": src[:10], "taught": sorted(ctx["taught"])[:8], "steps": steps, "error": error}
-            return add_message(cid, "assistant", "".join(answer).strip(), meta), meta
+            said = "".join(answer).strip()
+            if not again:
+                return add_message(cid, "assistant", said, meta), meta
+            mid = db.new_id()
+            if (said or ctx["files"] or ctx["apps"]) and _stops.get(turn) is not False:
+                try:
+                    replace_messages(cid, old, began, (user_mid, text, {"files": files}), (mid, said, meta))
+                    return mid, meta
+                except Exception:
+                    app.logger.exception("replace")
+                    meta["error"] = "The new answer could not be saved."
+            for f in ctx["files"]:
+                db.run("DELETE FROM files WHERE id=?", f["id"])
+            return None, meta       # nothing new was saved: the old messages are still there
 
         try:
             yield send(t="start", chat_id=cid, user_id=user_mid)
@@ -414,11 +523,14 @@ def talk():
             if not llm.ready():
                 yield from offline(found, answer, ctx, send)
                 return
-            msgs = [{"role": "system", "content": system_prompt(found, web, admin, words)}] + history(cid, uid)
+            msgs = [{"role": "system", "content": system_prompt(found, web, admin, words)}] + history(
+                cid, uid, (old["created"], {"role": "user", "content": text, "meta": json.dumps({"files": files})}) if again else None)
             kit = tools.available(web, admin) + ([LEARN] if admin else [])
             for step in range(MAX_STEPS):
                 reply, fresh = None, step > 0
                 for piece in llm.stream(msgs, kit if step < MAX_STEPS - 1 else None):
+                    if turn in _stops:
+                        return
                     if isinstance(piece, dict):
                         reply = piece
                     else:
@@ -432,6 +544,8 @@ def talk():
                     break
                 msgs.append(reply)
                 for call in reply["tool_calls"]:
+                    if turn in _stops:
+                        return
                     name, before, opened = call["function"]["name"], len(ctx["files"]), len(ctx["apps"])
                     try:
                         args = json.loads(call["function"]["arguments"] or "{}")
@@ -483,9 +597,10 @@ def talk():
             if not saved:
                 mid, meta = save()
                 try:
-                    yield send(t="done", id=mid, meta=meta)
+                    yield send(t="done", id=mid, meta=meta, kept=not mid)
                 except GeneratorExit:
                     pass
+            _stops.pop(turn, None)
 
     return Response(go(), mimetype="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -502,6 +617,54 @@ def offline(found, answer, ctx, send):
     yield send(t="text", v=t)
 
 
+# ---------- shared copies ----------
+
+@app.get("/api/chats/<cid>/shares")
+def share_list(cid):
+    my_chat(cid)
+    return jsonify(db.rows("SELECT id, created FROM shares WHERE chat_id=? ORDER BY created DESC", cid))
+
+
+@app.post("/api/chats/<cid>/shares")
+def share_make(cid):
+    """A read-only copy of the words as they are now. Files, sources and later messages are not in it."""
+    c = my_chat(cid)
+    if db.one("SELECT COUNT(*) AS n FROM shares WHERE owner=?", me())["n"] >= 100:
+        raise Problem("You have 100 shared links. Remove one first.")
+    ms = [m for m in db.rows("SELECT role, content FROM messages WHERE chat_id=? ORDER BY created", cid) if (m["content"] or "").strip()]
+    if not ms:
+        raise Problem("There is no text to share in this chat yet.")
+    sid = secrets.token_urlsafe(24)
+    db.run("INSERT INTO shares (id, chat_id, owner, title, body, created) VALUES (?,?,?,?,?,?)",
+           sid, cid, me(), c["title"], json.dumps(ms, ensure_ascii=False), db.now())
+    return jsonify(id=sid)
+
+
+@app.delete("/api/shares/<sid>")
+def share_remove(sid):
+    if not db.run("DELETE FROM shares WHERE id=? AND owner=?", sid, me()):
+        raise Problem("This link no longer exists.", 404)
+    return jsonify(ok=True)
+
+
+@app.get("/api/shares/<sid>")
+def share_read(sid):
+    me()    # asks for the access code when the site has one
+    s = db.one("SELECT title, body, created FROM shares WHERE id=?", sid)
+    if not s:
+        raise Problem("This shared chat does not exist, or the person who shared it removed the link.", 404)
+    r = jsonify(title=s["title"], created=s["created"], messages=json.loads(s["body"]))
+    r.headers["Cache-Control"] = "no-store"
+    return r
+
+
+@app.get("/s/<sid>")
+def share_page(sid):
+    r = app.send_static_file("index.html")
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
 # ---------- training (owner only) ----------
 
 @app.get("/api/train")
@@ -510,7 +673,7 @@ def train_state():
     return jsonify(
         instructions=db.get("instructions") or DEFAULT_INSTRUCTIONS, model=llm.current_model(),
         sources=db.rows("SELECT * FROM sources ORDER BY created DESC LIMIT 1000"),
-        temporary=bool(env("RENDER") and not db.PG))
+        temporary=TEMPORARY)
 
 
 @app.post("/api/train/instructions")
@@ -619,7 +782,19 @@ def train_model():
 
 
 hub.install(app, me=me, owner=owner_only, Problem=Problem, today=today, access=ACCESS)
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+
+
+def real_address(inner):
+    """Render stands behind Cloudflare: the last address in X-Forwarded-For can be a proxy that all visitors share."""
+    def wsgi(environ, start):
+        if env("RENDER"):
+            ip = environ.get("HTTP_CF_CONNECTING_IP") or environ.get("HTTP_X_FORWARDED_FOR", "").split(",")[0]
+            environ["REMOTE_ADDR"] = ip.strip() or environ.get("REMOTE_ADDR", "")
+        return inner(environ, start)
+    return wsgi
+
+
+app.wsgi_app = ProxyFix(real_address(app.wsgi_app), x_for=1, x_proto=1)
 
 if __name__ == "__main__":
     print(f"{NAME} is running. Open http://localhost:{env('PORT', '5000')}")

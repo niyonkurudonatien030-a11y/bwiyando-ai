@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 /data/
 /apps/kiyando/instance/
+*.keystore
+*.jks
+signing-key-info.txt

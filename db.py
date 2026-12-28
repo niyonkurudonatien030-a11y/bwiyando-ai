@@ -17,6 +17,10 @@ SCHEMA = [
     "CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, chat_id TEXT, role TEXT, content TEXT, meta TEXT, created DOUBLE PRECISION)",
     "CREATE INDEX IF NOT EXISTS messages_chat ON messages(chat_id, created)",
     "CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, owner TEXT, chat_id TEXT, name TEXT, mime TEXT, data BLOB, text TEXT, created DOUBLE PRECISION)",
+    "CREATE INDEX IF NOT EXISTS files_owner ON files(owner)",
+    "CREATE INDEX IF NOT EXISTS files_chat ON files(chat_id, created)",
+    "CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, chat_id TEXT, owner TEXT, title TEXT, body TEXT, created DOUBLE PRECISION)",
+    "CREATE INDEX IF NOT EXISTS shares_chat ON shares(chat_id)",
     "CREATE TABLE IF NOT EXISTS sources (id TEXT PRIMARY KEY, kind TEXT, title TEXT, status TEXT, detail TEXT, n INTEGER, created DOUBLE PRECISION)",
     "CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, source_id TEXT, pos INTEGER, title TEXT, body TEXT)",
     "CREATE INDEX IF NOT EXISTS chunks_source ON chunks(source_id, pos)",
@@ -83,6 +87,30 @@ def many(sql, data):
     except Exception:
         run("ROLLBACK")
         raise
+
+
+def together(steps):
+    """Run several statements [(sql, args)] as one: all of them happen, or none."""
+    run("BEGIN")
+    try:
+        cur = _conn().cursor()
+        for sql, args in steps:
+            cur.execute(_sql(sql), args)
+        run("COMMIT")
+    except Exception:
+        run("ROLLBACK")
+        raise
+
+
+def stored(owner):
+    """Bytes of files kept for one visitor."""
+    size = "OCTET_LENGTH" if PG else "LENGTH"
+    return int(one(f"SELECT COALESCE(SUM({size}(data)), 0) AS n FROM files WHERE owner=?", owner)["n"])
+
+
+def clean_files(hours=24):
+    """Delete uploads that were never sent with a message."""
+    return run("DELETE FROM files WHERE chat_id='' AND created<?", now() - hours * 3600)
 
 
 def close():

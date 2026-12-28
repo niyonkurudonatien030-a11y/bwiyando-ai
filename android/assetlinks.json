@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.bwiyandai.twa",
+        "sha256_cert_fingerprints": ["B7:35:11:1A:DF:6D:E7:CE:B0:82:A9:20:9D:89:FC:CE:C6:07:94:24:CA:49:EB:8B:86:55:15:FA:F9:C5:2D:CF"]
+      }
+    }]

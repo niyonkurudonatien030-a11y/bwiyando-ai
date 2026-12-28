@@ -97,6 +97,11 @@ def main():
     assert "sandbox" in c.get("/apps/indimi/run-html.html").headers["Content-Security-Policy"]
     assert c.get("/apps/indimi/samples/html.html").headers["Content-Type"].startswith("text/plain")
 
+    # The Android app can be downloaded by everyone, and the site vouches for it.
+    r = stranger.get("/bwiyando-ai.apk")
+    assert r.status_code == 200 and r.data[:2] == b"PK" and r.mimetype == "application/vnd.android.package-archive"
+    assert stranger.get("/.well-known/assetlinks.json").json[0]["target"]["package_name"] == "com.onrender.bwiyandai.twa"
+
     # Calculator
     t, _ = use(c, "calculate", operation="integral", expression="x*e^x", lower="0", upper="1")
     assert "By parts" in t and "Answer: $=1$" in t and "gives 1: yes" in t, t

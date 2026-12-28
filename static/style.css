@@ -184,3 +184,12 @@ dialog input:not([type=file]),dialog textarea{display:block;width:100%;margin-to
   .fine{margin-bottom:max(9px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.wait i{animation-duration:3s}}
+
+#getapp{padding:0;width:min(420px,calc(100vw - 24px))}
+.inapp{padding:6px 22px 20px}.inapp ol{padding-left:22px;margin:18px 0 12px}.inapp li{margin:6px 0}.inapp p{color:var(--soft);font-size:14.5px;margin:0}
+.getapk{display:block;text-align:center;text-decoration:none;padding:13px 16px;border-radius:12px;background:#12783F;color:#fff;font-weight:600}
+.getapk:hover{background:#0e6233}
+
+main>.warn{margin:4px 14px 6px!important;font-size:14.5px;z-index:1}
+#slist .src b{font-weight:400;font-size:14px}
+.shared #side,.shared #shade,.shared #show,.shared #new2,.shared #box,.shared .fine,.shared #welcome,.shared #hills{display:none!important}
