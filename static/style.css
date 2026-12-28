@@ -193,3 +193,7 @@ dialog input:not([type=file]),dialog textarea{display:block;width:100%;margin-to
 main>.warn{margin:4px 14px 6px!important;font-size:14.5px;z-index:1}
 #slist .src b{font-weight:400;font-size:14px}
 .shared #side,.shared #shade,.shared #show,.shared #new2,.shared #box,.shared .fine,.shared #welcome,.shared #hills{display:none!important}
+
+.picbox{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:100%}.picbox .svg{align-self:stretch}
+#vopen{flex:none;margin:0 4px}
+.files{align-items:flex-start}

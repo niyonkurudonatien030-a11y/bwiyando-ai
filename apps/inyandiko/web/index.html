@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Inyandiko</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button type="button" id="home" title="All files" aria-label="Back to the start of Inyandiko">Inyandiko</button>
+  <input id="name" aria-label="File name" spellcheck="false" autocomplete="off" hidden>
+  <span class="gap"></span>
+  <button type="button" id="open">Open</button>
+  <button type="button" id="save" class="main" aria-haspopup="menu" aria-expanded="false" hidden>Save</button>
+</header>
+<div id="menu" role="menu" hidden></div>
+<div id="bar" role="toolbar" aria-label="Editing" hidden></div>
+<main id="page" tabindex="-1"></main>
+<div id="wait" role="status" hidden><p></p></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".docx,.xlsx,.pptx,.pdf,.csv,.tsv,.md,.txt,.log,.json,.xml,.yaml,.yml,.ini,.toml,.css,.tex,.srt,.vtt" hidden>
+<input type="file" id="pic" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+<script src="app.js"></script>
+<script src="doc.js"></script>
+<script src="sheet.js"></script>
+<script src="slides.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

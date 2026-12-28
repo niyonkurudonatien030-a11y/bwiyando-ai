@@ -5,9 +5,12 @@
     /apps/ingoma/      beats and mixing          (its server.py is loaded here)
     /apps/inganzo/     writing, painting, scores (its server.py is loaded here)
     /apps/kiyando/     language teacher, a Flask app of its own
+    /apps/inyandiko/   Word, Excel, PowerPoint, PDF and text files (docs.py)
+    /apps/ifoto/       photo editor; its server.py asks the image model
 
 Heavy tools are loaded the first time someone opens them, so the chat starts fast.
 """
+import hmac
 import importlib.util
 import json
 import os
@@ -34,14 +37,19 @@ CATALOG = [dict(zip(("id", "name", "about", "group", "color", "opens"), x)) for 
      "Engineering", "blue", []),
     ("circuit", "Circuit simulator", "Place parts, wire them and watch the circuit run, with oscilloscope, spectrum and Bode plot.",
      "Engineering", "red", ["circuit"]),
-    ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.", "Engineering", "green", CODE),
+    ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.", "Engineering", "green", CODE + ["html", "htm"]),
     ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Engineering", "orange", []),
+    ("inyandiko", "Inyandiko", "Open, edit and save Word, Excel, PowerPoint, CSV and text files, and read PDF files.", "Documents", "blue",
+     ["docx", "xlsx", "pptx", "pdf", "csv", "tsv", "md", "txt", "log", "json", "xml", "yaml", "yml", "ini", "toml", "css", "tex", "srt", "vtt"]),
     ("kiyando", "Kiyando Teacher", "Lessons, a 68,000-entry dictionary, a text checker, quizzes and exams.", "Languages", "gold", []),
     ("inganzo", "Inganzo Studio", "Write poems and songs, paint, and edit music scores with a piano.", "Music and art", "orange",
      ["musicxml", "mxl", "abc", "inganzo", "mid", "midi"]),
+    ("ifoto", "Ifoto Studio", "Edit photos with layers, masks, repair, text and filters, and draw pictures from mathematics.", "Music and art", "gold",
+     ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "ifoto"]),
     ("ingoma", "Ingoma Studio", "Make beats, mix, master, DJ and record your voice.", "Music and art", "red", ["ingoma"]),
     ("urubuga", "Urubuga", "Search the web and read pages without adverts.", "Everyday", "blue", []),
 ]]
+WEB = ("ingoma", "inganzo", "inyandiko", "ifoto")     # their pages are in a folder web/, next to server code that nobody may download
 IDS = [a["id"] for a in CATALOG]
 bp = Blueprint("hub", __name__)
 heavy = threading.Semaphore(2)     # rendering songs and reading scanned scores needs much memory
@@ -58,6 +66,8 @@ POLICY = {
     "indimi": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "ingoma": "default-src 'self' blob: data:; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
     "inganzo": "default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
+    "inyandiko": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; " + SAFE,
+    "ifoto": "default-src 'self'; " + FONTS + "img-src 'self' blob: data:; " + SAFE,
     "kiyando": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
 }
 # People's own programs run in these pages. "sandbox" gives them an empty origin: they cannot touch the chat.
@@ -118,7 +128,7 @@ def page(app, path):
     if app in ("ingoma", "inganzo") and path.startswith("api/"):
         return api(app, path[4:])
     G["me"]()
-    folder = os.path.join(APPS, app, "web") if app in ("ingoma", "inganzo") else os.path.join(APPS, app)
+    folder = os.path.join(APPS, app, "web") if app in WEB else os.path.join(APPS, app)
     r = send_from_directory(folder, path)
     if app == "indimi" and path.startswith(("samples/", "python/")):
         r.headers["Content-Type"] = "text/plain; charset=utf-8"     # source code, never a page
@@ -173,6 +183,113 @@ def media(h):
     r = send_file(BytesIO(m.STORE.get(h)), mimetype=mime, conditional=True)
     r.headers["Content-Security-Policy"] = "sandbox"
     return r
+
+
+# ---------- Inyandiko ----------
+
+def _sent():
+    """The file that the tool works on: ?id= of a file of this visitor, or the file itself."""
+    if request.args.get("id"):
+        f = G["file"](request.args["id"])
+        return f["name"], bytes(f["data"])
+    f = request.files.get("file")
+    return (f.filename or "file", f.read()) if f else ("", b"")
+
+
+@bp.post("/apps/inyandiko/api/open")
+def doc_open():
+    G["me"]()
+    name, data = _sent()
+    if not data:
+        raise G["Problem"]("This file is empty.")
+    try:
+        with heavy:
+            return jsonify(name=name, **load("inyandiko", "inyandiko", "docs.py").open_file(name, data))
+    except G["Problem"]:
+        raise
+    except ValueError as e:
+        raise G["Problem"](str(e))
+    except Exception:
+        G["app"].logger.exception("inyandiko open")
+        raise G["Problem"]("This file could not be opened. It may be damaged.")
+
+
+@bp.post("/apps/inyandiko/api/save")
+def doc_save():
+    """Gives the finished file, or keeps it for the chat with ?chat=1. The original comes with the request, so nothing is stored here."""
+    import filemaker
+    uid = G["me"]()
+    _, data = _sent()
+    try:
+        j = json.loads(request.files["data"].read())
+        name = filemaker.clean_name(j["name"])
+        with heavy:
+            made = load("inyandiko", "inyandiko", "docs.py").save_file(name, data, j)
+    except ValueError as e:
+        raise G["Problem"](str(e) if type(e) is ValueError else "The request was not understood.")
+    except Exception:
+        G["app"].logger.exception("inyandiko save")
+        raise G["Problem"]("This file could not be saved. Undo your last change and try again.")
+    if request.args.get("chat"):
+        import tools
+        if not session.get("admin") and db.count_use(G["today"](), "up:" + uid) > 40:
+            raise G["Problem"]("You have added many files today. Come back tomorrow.", 429)
+        try:
+            return jsonify(tools.save_file({"owner": uid, "chat_id": "", "files": [], "admin": bool(session.get("admin"))}, name, made,
+                                           filemaker.read_text(name, made)[:2_000_000]))
+        except ValueError as e:
+            raise G["Problem"](str(e))
+    r = Response(made, mimetype=filemaker.mime_of(name))
+    r.headers.set("Content-Disposition", "attachment", filename=name)
+    r.headers["Content-Security-Policy"] = "sandbox"
+    return r
+
+
+# ---------- Ifoto Studio ----------
+
+def _pictures(n=0):
+    """AI pictures left today, for the whole site. The count is in the database, so a restart does not begin again."""
+    day, m = G["today"](), load("ifoto", "ifoto")
+    if n > 0 and db.count_use(day, "pictures") > m.DAILY:
+        _pictures(-1)
+        raise m.Problem(f"Today's {m.DAILY} pictures are used up. Come back tomorrow.", 429)
+    if n < 0:
+        db.run("UPDATE usage_log SET n=n-1 WHERE day=? AND who=? AND n>0", day, "pictures")
+    row = db.one("SELECT n FROM usage_log WHERE day=? AND who=?", day, "pictures")
+    return max(0, m.DAILY - (row["n"] if row else 0))
+
+
+@bp.get("/apps/ifoto/api/status")
+def ifoto_status():
+    G["me"]()
+    m = load("ifoto", "ifoto")
+    return jsonify({"ready": m.READY, "in": bool(session.get("admin") or session.get("ifoto")), "closed": not m.PASSWORD, "left": _pictures(), "maker": "Google"})
+
+
+@bp.post("/apps/ifoto/api/login")
+def ifoto_login():
+    uid, m = G["me"](), load("ifoto", "ifoto")
+    if too_many("ifoto:" + str(request.remote_addr), 6):
+        raise G["Problem"]("Too many tries. Wait a minute.", 429)
+    given = str((request.get_json(silent=True) or {}).get("password", ""))
+    if not uid or not m.PASSWORD or not hmac.compare_digest(given.encode(), m.PASSWORD.encode()):
+        raise G["Problem"]("That is not the right password.", 403)
+    session["ifoto"] = True
+    return jsonify(ok=True)
+
+
+@bp.post("/apps/ifoto/api/image")
+def ifoto_image():
+    G["me"]()
+    m, j = load("ifoto", "ifoto"), request.get_json(silent=True)
+    if not (session.get("admin") or session.get("ifoto")):
+        raise G["Problem"]("Sign in first.", 401)
+    if not isinstance(j, dict):
+        raise G["Problem"]("The request was not understood.")
+    try:
+        return jsonify(**m.work(j, _pictures), left=_pictures())
+    except m.Problem as e:
+        raise G["Problem"](e.text, e.code)
 
 
 # ---------- Indimi ----------

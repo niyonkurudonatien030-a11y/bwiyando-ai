@@ -61,18 +61,23 @@ const ext = (n) => n.includes(".") ? n.split(".").pop().toLowerCase() : "";
 const isPic = (f) => f.mime.startsWith("image/");
 const NOVIEW = ["zip", "mid", "wav", "mp3"];
 
+// The button that opens a file in the tool it belongs to, as songs and circuits do.
+function openIn(f) {
+  const t = !SHARED && toolFor(f);
+  return t && el("button", { type: "button", className: "openin", textContent: "Open in " + t.name.split(" ")[0], onclick: () => openTool(t.id, f) });
+}
 function fileCard(f) {
   const url = `/api/files/${f.id}`;
   if (isPic(f)) {
     const b = el("button", { type: "button", className: "pic" + (ext(f.name) === "svg" ? " svg" : ""), onclick: () => view(f) }, el("img", { src: url + "?view=1", alt: f.name, onload: stick }));
     b.setAttribute("aria-label", "Open " + f.name);
-    return b;
+    return el("div", { className: "picbox" }, b, openIn(f));
   }
   const what = [icon("file"), el("span", {}, el("b", { textContent: f.name, title: f.name }), el("small", { textContent: `${ext(f.name).toUpperCase() || "File"}, ${size(f.size)}` }))];
-  const down = el("a", { className: "ic", href: url, download: f.name, title: "Download" }, icon("down")), home = toolFor(f);
+  const down = el("a", { className: "ic", href: url, download: f.name, title: "Download" }, icon("down"));
   down.setAttribute("aria-label", "Download " + f.name);
   const card = el("div", { className: "file" }, NOVIEW.includes(ext(f.name)) ? el("div", { className: "what" }, ...what) : el("button", { type: "button", onclick: () => view(f) }, ...what),
-    home && el("button", { type: "button", className: "openin", textContent: "Open in " + home.name.split(" ")[0], onclick: () => openTool(home.id, f) }), down);
+    openIn(f), down);
   if (!f.mime.startsWith("audio/") || ext(f.name) === "mid") return card;
   const box = el("div", { style: "width:100%" }, card);
   box.append(el("audio", { controls: true, preload: "none", src: url + "?view=1", style: "margin-top:8px" }));
@@ -83,7 +88,7 @@ async function view(f) {
   const url = `/api/files/${f.id}`, body = $("vbody");
   $("vname").textContent = f.name;
   $("vdown").href = url; $("vdown").download = f.name;
-  $("view").hidden = false;
+  $("vopen").replaceChildren(...[openIn(f)].filter(Boolean)); $("view").hidden = false;
   body.replaceChildren();
   if (isPic(f)) return body.append(el("img", { className: ext(f.name), src: url + "?view=1", alt: f.name }));
   if (f.mime === "text/html") { const i = el("iframe", { title: f.name }); i.setAttribute("sandbox", "allow-scripts allow-forms allow-modals"); i.src = url + "/preview"; return body.append(i); }
@@ -381,9 +386,16 @@ function drawTools() {
   const groups = [...new Set(S.tools.map((t) => t.group))];
   $("toolgrid").replaceChildren(...groups.flatMap((g) => [el("h3", { textContent: g }), el("div", { className: "toolrow" }, ...S.tools.filter((t) => t.group === g).map(toolCard))]));
 }
-// A tool can send text to the chat, such as "explain this page". The person still presses Send.
+// A tool can send text to the chat, such as "explain this page", or a file that it saved. The person still presses Send.
 addEventListener("message", (e) => {
-  if (e.origin !== location.origin || typeof e.data?.ask !== "string" || !Object.values(frames).some((f) => f.contentWindow === e.source)) return;
+  if (e.origin !== location.origin || !Object.values(frames).some((f) => f.contentWindow === e.source)) return;
+  const f = e.data?.file;
+  if (f && /^[0-9a-f]{32}$/.test(f.id)) {
+    if (S.pend.length >= 8) return toast("Up to 8 files per message.");
+    hideTool(); S.pend.push({ id: f.id, name: String(f.name), mime: String(f.mime), size: +f.size || 0 }); drawPend(); box.focus();
+    return toast("The file is in the box. Write what you want, then send.");
+  }
+  if (typeof e.data?.ask !== "string") return;
   hideTool(); box.value = e.data.ask.slice(0, 20000); grow(); box.focus();
 });
 

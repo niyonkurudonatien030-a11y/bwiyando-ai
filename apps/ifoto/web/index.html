@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ifoto Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#232425">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <img src="icon.svg" alt="" width="28" height="28">
+  <h1>Ifoto Studio</h1>
+  <nav id="menus" aria-label="Menus"></nav>
+  <span class="gap"></span>
+  <button class="ic" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+  <button class="ic" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button>
+  <button id="zoom" title="Show the whole picture (0)" aria-label="Zoom">100%</button>
+  <button class="main" id="export">Export</button>
+</header>
+<div id="work">
+  <nav id="tools" aria-label="Tools"></nav>
+  <section id="mid">
+    <div id="opts" aria-label="Tool settings"></div>
+    <div id="stage"><canvas id="view" tabindex="0" aria-label="Picture"></canvas><div id="busy" hidden><p id="busyt"></p><div class="bar"><i id="busyb"></i></div><button id="busyx">Cancel</button></div></div>
+  </section>
+  <aside id="side" aria-label="Panels">
+    <div id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </aside>
+</div>
+<div id="pop" hidden></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dn"></p><div id="df"></div><p class="err" id="de" role="alert"></p><div class="acts"><button type="button" id="dx">Cancel</button><button class="main" id="do">OK</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*,.ifoto" multiple hidden>
+<script src="fx.js"></script>
+<script src="make.js"></script>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -23,6 +23,8 @@ Press **Tools** to work by hand, or just ask: the chat uses the same engines and
 | Engineering calculator | algebra, calculus, ODE, PDE, matrices, statistics, 106 formulas, every step and a check | `/apps/calculator/` |
 | Circuit simulator | solves a circuit in words, draws graphs, makes a circuit that opens in the simulator | `/apps/circuit/` |
 | Indimi | runs code and shows what it prints | `/apps/indimi/`, 42 languages |
+| Inyandiko | opens every Word, Excel, PowerPoint, PDF, CSV and text file from an answer | `/apps/inyandiko/`, edit, calculate, save as Word, Excel or PDF |
+| Ifoto Studio | opens every picture and drawing from an answer | `/apps/ifoto/`, layers, masks, repair, filters, export |
 | Kiyando Teacher | dictionary, text checker, grammar rules, proverbs | `/apps/kiyando/`, lessons, quizzes, exams |
 | Inganzo Studio | writes sheet music as picture, PDF, MusicXML and sound | `/apps/inganzo/`, poems, painting, scores |
 | Ingoma Studio | makes beats | `/apps/ingoma/`, mixing, DJ, recording |
@@ -37,6 +39,12 @@ Good to know:
 - The calculator engine needs Node.js. Render has it. In Termux: `pkg install nodejs`.
 - Songs saved in Ingoma Studio are shared by all visitors of your site. Only the owner can download or restore the whole store.
 - Accounts of Kiyando Teacher and songs in Ingoma are files on the server. On Render's free plan they are lost at every restart, even with `DATABASE_URL`.
+- Inyandiko keeps no files. What you do not change in a Word, Excel or PowerPoint file stays exactly as it was. Old `.doc`, `.xls` and `.ppt` files must be
+  saved as `.docx`, `.xlsx` or `.pptx` first. A PDF can be read; **Edit the text** copies its words into a new document.
+- A finished document or picture can go back to the chat: **Save > Send to the chat**, and in Ifoto **File > Send to the chat**.
+- Ifoto needs no key. Only its AI pictures do: set `IMAGE_MODEL` to an image model of Google (paid). The owner can then use them after signing in. Give other people
+  access with `STUDIO_PASSWORD`. `DAILY_PICTURES` (30) limits the whole site. The picture is sent to Google when AI changes it.
+- PDF pages are drawn by pdf.js of Mozilla (Apache 2.0 licence, in `apps/inyandiko/web/pdf`).
 - Circuits drawn by the chat join parts with name labels instead of long wires.
 
 ## What thinks inside
@@ -139,6 +147,6 @@ fingerprint (Play Console, App signing) to the list in that file. Never put `sig
 
 To test PostgreSQL too, set `TEST_DATABASE_URL` to an **empty** test database, never to your real one, and run `python tests/test_app.py`.
 
-Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
+Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `python tests/test_docs.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
 
 Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), DejaVu fonts (free licence).

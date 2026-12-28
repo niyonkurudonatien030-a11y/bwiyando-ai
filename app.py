@@ -323,7 +323,7 @@ How you work
 - Write Markdown. Put mathematics in LaTeX between $ or $$.
 - When the user wants a file, make it with a tool; do not paste its content into the chat. Afterwards say in one or two sentences what you made. To change a file, read it first with read_file, then make the full new version.
 - You have the owner's own tools. Use them instead of guessing: calculate for mathematics and engineering formulas, solve_circuit for electronics, run_code to test programs, make_score and make_beat for music, ikiyando_lookup, ikiyando_check and ikiyando_guide for Kinyarwanda, Kirundi and Ikiyando.
-- When someone wants to work by hand (draw a circuit, practise the language, mix a song, write code), also call open_tool so that they get a button.
+- When someone wants to work by hand (draw a circuit, practise the language, mix a song, write code, edit a photo or a document), also call open_tool so that they get a button. Files you make get their own button that opens them in the right tool.
 - Show the steps the tools give you, explained in your own words. If a tool reports a failed check, say so.
 - When the user says an answer is wrong, check it with a tool before you apologise or agree. Use calculate for mathematics.
 - If the answer was right, say so politely and show the check.
@@ -781,7 +781,7 @@ def train_model():
     return jsonify(model=llm.current_model())
 
 
-hub.install(app, me=me, owner=owner_only, Problem=Problem, today=today, access=ACCESS)
+hub.install(app, me=me, owner=owner_only, file=my_file, Problem=Problem, today=today, access=ACCESS)
 
 
 def real_address(inner):

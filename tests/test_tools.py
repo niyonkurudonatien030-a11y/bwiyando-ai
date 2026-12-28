@@ -200,6 +200,48 @@ def main():
     assert "Ikawa" in c.post("/apps/urubuga/api/read", json={"url": "x.rw"}).json["text"]
     assert c.get("/apps/urubuga/desktop").data.startswith(b'"""')
 
+    # Inyandiko: a file of the chat opens, comes back changed, and can go to the chat again
+    _, ev = use(c, "create_file", filename="Raporo.docx", content="# Raporo\n\nMuraho")
+    fid = files(ev)["Raporo.docx"]
+    j = c.post(f"/apps/inyandiko/api/open?id={fid}").json
+    assert j["kind"] == "doc" and "Muraho" in j["html"]
+    send = {"name": "Raporo/2.docx", "from": "Raporo.docx", "kind": "doc", "blocks": [{"k": 0, "same": True}, {"k": 1, "same": False, "tag": "p", "html": "Murakoze"}]}
+    pack = lambda x: {"data": (io.BytesIO(json.dumps(x).encode()), "data.json")}
+    r = c.post(f"/apps/inyandiko/api/save?id={fid}", data=pack(send))
+    assert r.status_code == 200 and r.data[:2] == b"PK" and "attachment" in r.headers["Content-Disposition"], r.data[:200]
+    new = c.post(f"/apps/inyandiko/api/save?chat=1&id={fid}", data=pack(send)).json
+    assert new["name"].endswith(".docx") and "Murakoze" in c.get(f"/api/files/{new['id']}/text").json["text"]
+    assert c.post("/apps/inyandiko/api/open", data={"file": (io.BytesIO(b"a,b\n1,2"), "x.csv")}).json["sheets"][0]["cells"]["B2"]["v"] == 2
+    assert c.post("/apps/inyandiko/api/open", data={"file": (io.BytesIO(b"no"), "x.docx")}).status_code == 400
+    assert c.post(f"/apps/inyandiko/api/save?id={fid}", data=pack({"name": "a.exe", "kind": "doc", "blocks": []})).status_code == 400
+    assert c.post("/apps/inyandiko/api/open").status_code == 400
+    other = A.app.test_client()
+    assert other.post(f"/apps/inyandiko/api/open?id={fid}").status_code == 401, "the access code protects the new tools too"
+    other.post("/api/login", json={"password": "door"})
+    assert other.post(f"/apps/inyandiko/api/open?id={fid}").status_code == 404, "files stay private"
+    for path in ("docs.py", "../docs.py", "server.py"):
+        assert c.get("/apps/inyandiko/" + path).status_code == 404 and c.get("/apps/ifoto/" + path).status_code == 404
+    assert "worker-src 'self'" in c.get("/apps/inyandiko/").headers["Content-Security-Policy"] and "javascript" in c.get("/apps/inyandiko/pdf/pdf.js").headers["Content-Type"]
+
+    # Ifoto: paid pictures are for the owner, or for people with the studio password; a failed one is given back
+    m = hub.load("ifoto", "ifoto")
+    boat = {"mode": "new", "prompt": "a boat", "ratio": "1:1"}
+    assert other.get("/apps/ifoto/api/status").json == {"ready": False, "in": False, "closed": True, "left": 30, "maker": "Google"}
+    assert other.post("/apps/ifoto/api/image", json=boat).status_code == 401
+    m.READY, m.DAILY, m.PASSWORD, answers = True, 2, "studio", []
+
+    def ask(text, images, ratio):
+        if answers.pop(0) is None:
+            raise m.Problem("The image model did not answer.", 502)
+        return {"mime": "image/png", "data": "x"}
+    m.ask_model = ask
+    assert other.post("/apps/ifoto/api/login", json={"password": "no"}).status_code == 403
+    assert other.post("/apps/ifoto/api/login", json={"password": "studio"}).status_code == 200
+    answers += [1, None, 1, 1]
+    got = [other.post("/apps/ifoto/api/image", json=boat) for _ in range(4)]
+    assert [r.status_code for r in got] == [200, 502, 200, 429] and got[2].json["left"] == 0, [r.data for r in got]
+    assert owner.get("/apps/ifoto/api/status").json["in"], "the owner needs no second password"
+
     # Each promised file ending has one tool.
     ends = [e for a in hub.CATALOG for e in a["opens"]]
     assert len(ends) == len(set(ends))
