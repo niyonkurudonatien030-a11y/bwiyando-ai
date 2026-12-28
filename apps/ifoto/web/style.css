@@ -16,7 +16,7 @@ h1,h2,h3,p{margin:0}svg{width:22px;height:22px;fill:none;stroke:currentColor;str
 
 #top{display:flex;align-items:center;gap:4px;padding:5px 10px;border-bottom:1px solid var(--line);flex:none}
 #top h1{font-size:16px;font-weight:650;margin:0 10px 0 5px;white-space:nowrap}
-#menus{display:flex}#menus button{background:none;padding:8px 10px}#menus button:hover,#menus button[aria-expanded=true]{background:var(--up)}
+#menus{display:flex}#menus button{background:none;padding:8px 10px;white-space:nowrap}#menus button:hover,#menus button[aria-expanded=true]{background:var(--up)}
 #zoom{background:none;font-variant-numeric:tabular-nums;min-width:60px;padding:8px 4px}
 #work{flex:1;display:flex;min-height:0}
 #tools{width:52px;flex:none;padding:6px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;border-right:1px solid var(--line);scrollbar-width:none}
@@ -80,3 +80,5 @@ dialog form{display:grid;gap:13px}dialog h2{font-size:19px}#df{display:grid;gap:
 }
 @media(max-width:400px){#menus button{padding:8px 5px;font-size:14px}#top>img{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.bar i.wait{animation-duration:4s}}
+
+@media(max-width:820px){[lang=rw] #top{flex-wrap:wrap}[lang=rw] #menus{width:100%;order:9;overflow-x:auto}}

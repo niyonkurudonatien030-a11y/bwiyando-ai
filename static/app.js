@@ -219,6 +219,7 @@ async function ask({ text = "", files = null, redo = null }) {
         else if (e.t === "step") { n.step(e.v); stick(); }
         else if (e.t === "file") { made = true; n.file(e.v); stick(); }
         else if (e.t === "app") { made = true; n.app(e.v); stick(); }
+        else if (e.t === "open") { if (S.msgs === msgs && !stop.halted) openTool(e.v); }
         else if (e.t === "done") { out.id = e.id; out.meta = e.meta; kept = e.kept; done = true; }
       }
     }
@@ -351,18 +352,22 @@ const tool = (id) => (S.tools || []).find((t) => t.id === id);
 const toolFor = (f) => (S.tools || []).find((t) => t.opens.includes(ext(f.name)));
 const frames = {};
 let shown = null;
+const about = (t) => BwiLang.rw() && t.about_rw || t.about;
 function toolCard(t) {
-  const b = el("button", { type: "button", className: "tool", onclick: () => openTool(t.id) }, icon("t-" + t.id), el("span", {}, el("b", { textContent: t.name }), el("small", { textContent: t.about })));
+  const words = [icon("t-" + t.id), el("span", {}, el("b", { textContent: t.name }), el("small", { textContent: about(t) }))];
+  // A sister app is a website with its own accounts, so it opens in a new tab.
+  const b = t.url ? el("a", { className: "tool", href: t.url, target: "_blank", rel: "noopener" }, ...words, icon("out")) : el("button", { type: "button", className: "tool", onclick: () => openTool(t.id) }, ...words);
   b.style.setProperty("--c", `var(--${t.color})`);
   return b;
 }
 function openTool(id, file) {
   const t = tool(id); if (!t) return;
+  if (t.site) return t.url ? void window.open(t.url, "_blank", "noopener") : BwiHelp.open("", id);
   if (file && frames[id]) {
     if (!confirm(`Open ${file.name} in ${t.name}? Work there that you have not saved will be lost.`)) return;
     frames[id].remove(); delete frames[id];
   }
-  const address = `/apps/${id}/` + (file ? `?file=${encodeURIComponent(file.id)}&name=${encodeURIComponent(file.name)}` : "");
+  const address = `/apps/${id}/` + (id === "kiyando" && BwiLang.rw() && !file ? "lang/rw" : "") + (file ? `?file=${encodeURIComponent(file.id)}&name=${encodeURIComponent(file.name)}` : "");
   if (!frames[id]) {
     const f = frames[id] = el("iframe", { title: t.name, src: address });
     f.allow = "microphone; autoplay; clipboard-write; fullscreen; midi";
@@ -382,9 +387,23 @@ $("aback").onclick = hideTool;
 $("aclose").onclick = () => { const id = shown; if (!confirm("Close this tool? Work that you have not saved will be lost.")) return; hideTool(); frames[id]?.remove(); delete frames[id]; };
 addEventListener("popstate", hideTool);
 $("opentools").onclick = $("pilltools").onclick = () => { if (phone()) side(false); $("tools").showModal(); };
+$("ahelp").onclick = () => BwiHelp.open("", shown);
+$("help").onclick = () => { if (phone()) side(false); BwiHelp.open(); };
+// The help and the tools hand a question to the chat; the person still presses Send.
+window.BwiAsk = (q) => { hideTool(); if ($("tools").open) $("tools").close(); box.value = String(q).slice(0, 20000); grow(); box.focus(); };
+async function setAddress(t) {
+  const url = prompt(`The full address of ${t.name}, such as https://name.onrender.com`, t.url || "https://"); if (url === null) return;
+  try { await api(`/apps/${t.id}/url`, { json: { url: url.trim() === "https://" ? "" : url } }); S.tools = await api("/apps"); drawTools(); toast("Address saved"); } catch (e) { toast(e.message); }
+}
 function drawTools() {
   const groups = [...new Set(S.tools.map((t) => t.group))];
-  $("toolgrid").replaceChildren(...groups.flatMap((g) => [el("h3", { textContent: g }), el("div", { className: "toolrow" }, ...S.tools.filter((t) => t.group === g).map(toolCard))]));
+  $("toolgrid").replaceChildren(...groups.flatMap((g) => [el("h3", { textContent: g }), el("div", { className: "toolrow" }, ...S.tools.filter((t) => t.group === g).map((t) => {
+    if (!t.site) return toolCard(t);
+    const under = el("div", { className: "under" }, el("button", { type: "button", textContent: "Help", onclick: () => { $("tools").close(); BwiHelp.open("", t.id); } }));
+    if (S.me.admin) under.append(el("button", { type: "button", textContent: t.url ? "Change the address" : "Add the address", onclick: () => setAddress(t) }));
+    else if (!t.url) under.append(el("small", { textContent: "Its website address is not added yet." }));
+    return el("div", { className: "site" }, toolCard(t), under);
+  }))]));
 }
 // A tool can send text to the chat, such as "explain this page", or a file that it saved. The person still presses Send.
 addEventListener("message", (e) => {
@@ -396,8 +415,12 @@ addEventListener("message", (e) => {
     return toast("The file is in the box. Write what you want, then send.");
   }
   if (typeof e.data?.ask !== "string") return;
-  hideTool(); box.value = e.data.ask.slice(0, 20000); grow(); box.focus();
+  window.BwiAsk(e.data.ask);
 });
+
+/* ---------- Language ---------- */
+function tongue() { $("tongue").lastElementChild.textContent = BwiLang.rw() ? "English" : "Ikinyarwanda"; $("tongue").lastElementChild.lang = BwiLang.rw() ? "en" : "rw"; if (S.tools) drawTools(); drawIdeas(); }
+$("tongue").onclick = () => BwiLang.set(BwiLang.rw() ? "en" : "rw");
 
 /* ---------- Theme and sign-in ---------- */
 function theme(t) { document.documentElement.dataset.theme = t; document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#1a211d" : "#ffffff"; $("theme").lastElementChild.textContent = t === "dark" ? "Light mode" : "Dark mode"; }
@@ -450,16 +473,22 @@ let got = false;
 async function loadModels() { if (got) return; try { const m = await api("/train/models"); got = true; $("mlist").replaceChildren(...m.map((x) => el("option", { value: x }))); $("mnote").textContent = `Your key can use ${m.length} models. Clear the box to see them all.`; } catch (e) { $("mnote").textContent = e.message; } }
 
 /* ---------- Start ---------- */
-const IDEAS = [
-  ["Solve a circuit", "A 12 V battery feeds a red LED through a 470 Ω resistor. Solve the circuit step by step and let me open it in the simulator."],
-  ["Integrate x² sin x, with every step", "Integrate x^2 * sin(x) and show every step."],
-  ["Translate science into Ikiyando", "What are the Ikiyando words for voltage, mineral and matrix? Use each one in a short sentence."],
-  ["Make a beat", "Make a 4-bar beat at 100 BPM with drums, a bass line, chords on the inanga and a melody."],
-  ["Make a business plan in Word", "Make a Word document: a two-page business plan for a small bakery in Musanze. Ask me nothing, use sensible examples and mark them as examples."],
-  ["Find today’s news from Rwanda", "Search the web for today’s most important news from Rwanda and summarise it with links."],
+const IDEAS = [     // title and message, in English and in Kinyarwanda
+  ["Which apps do you have?", "Which apps do you have, and what is each one for?", "Ufite izihe porogaramu?", "Ufite izihe porogaramu, kandi buri imwe imara iki?"],
+  ["Solve a circuit", "A 12 V battery feeds a red LED through a 470 Ω resistor. Solve the circuit step by step and let me open it in the simulator.",
+    "Kemura circuit", "Bateri ya 12 V icanira LED itukura inyuze muri resistor ya 470 Ω. Kemura iyi circuit intambwe ku yindi, unyereke uko nayifungura muri simulator."],
+  ["Integrate x² sin x, with every step", "Integrate x^2 * sin(x) and show every step.", "Kora intégrale ya x² sin x, intambwe zose", "Integrate x^2 * sin(x) and show every step."],
+  ["Translate science into Ikiyando", "What are the Ikiyando words for voltage, mineral and matrix? Use each one in a short sentence.",
+    "Hindura ubumenyi mu Kiyando", "Amagambo y'Ikiyando ya voltage, mineral na matrix ni ayahe? Koresha buri rimwe mu nteruro ngufi."],
+  ["Make a beat", "Make a 4-bar beat at 100 BPM with drums, a bass line, chords on the inanga and a melody.", "Kora beat", "Kora beat ya bar 4 kuri BPM 100 irimo ingoma, bass, chords z'inanga n'injyana."],
+  ["Make a business plan in Word", "Make a Word document: a two-page business plan for a small bakery in Musanze. Ask me nothing, use sensible examples and mark them as examples.",
+    "Kora umushinga w'ubucuruzi muri Word", "Kora dosiye ya Word: umushinga w'ubucuruzi wa paji ebyiri w'iduka rito rikora imigati i Musanze. Ntumbaze ikintu, koresha ingero zumvikana kandi uzigaragaze nk'ingero."],
+  ["Find today’s news from Rwanda", "Search the web for today’s most important news from Rwanda and summarise it with links.", "Shaka amakuru y'u Rwanda y'uyu munsi", "Shaka kuri interineti amakuru akomeye y'u Rwanda y'uyu munsi uyavuge mu ncamake, ushyireho n'imiyoboro."],
 ];
-$("ideas").append(...IDEAS.map(([t, q]) => el("button", { type: "button", textContent: t, onclick: () => { box.value = q; grow(); box.focus(); } })));
+function drawIdeas() { const k = BwiLang.rw() ? 2 : 0; $("ideas").replaceChildren(...IDEAS.map((x) => el("button", { type: "button", textContent: x[k], onclick: () => { box.value = x[k + 1]; grow(); box.focus(); } }))); }
+drawIdeas();
 async function start() {
+  const asked = new URLSearchParams(location.search);     // from the help of another app: /?ask=... or /?tool=calculator
   try { S.me = await api("/me"); } catch (e) { return toast(e.message); }
   document.title = S.me.name; document.querySelector("[data-name]").textContent = S.me.name;
   $("train").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
@@ -470,8 +499,11 @@ async function start() {
   loadList();
   const id = location.hash.slice(1);
   if (id) open(id); else fresh();
+  if (asked.has("ask")) { box.value = asked.get("ask").slice(0, 2000); grow(); box.focus(); }
+  if (tool(asked.get("tool"))) openTool(asked.get("tool"));
 }
 S.msgs = [];
+addEventListener("bwilang", tongue);
 document.body.classList.add("empty");
 document.body.classList.toggle("shared", !!SHARED);
 if (SHARED) document.body.classList.add("closed"); else side(!phone() && store.get("side") !== "0");

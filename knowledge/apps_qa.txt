@@ -1,0 +1,421 @@
+# What Bwiyando AI knows about every app, without any AI key. Correct a line here, then the answer changes everywhere.
+# @app            the app that the answers below belong to
+# q: question | the same question in other words | in Kinyarwanda
+# en: answer in English       rw: answer in Kinyarwanda       go: page of the app (optional)
+
+@bwiyando
+q: What is Bwiyando AI? | Who are you? | What are you? | Bwiyando AI ni iki? | Uri nde? | Witwa nde?
+en: I am Bwiyando AI, an assistant made by Niyonkuru Donatien, the man from Bwiyando, a village in the Northern Province of Rwanda. I answer questions, make files, solve engineering problems, know the Kinyarwanda and Ikiyando dictionary, and open all of his apps for you.
+rw: Ndi Bwiyando AI, umufasha wakozwe na Niyonkuru Donatien, umugabo w'i Bwiyando, umudugudu wo mu Ntara y'Amajyaruguru y'u Rwanda. Nsubiza ibibazo, nkora dosiye, nkemura ibibazo by'ubwubatsi, nzi inkoranyamagambo y'Ikinyarwanda n'Ikiyando, kandi nkufungurira porogaramu ze zose.
+
+q: What can you do? | How can you help me? | Show me your features | help | Ushobora gukora iki? | Wamfasha iki? | ubufasha
+en: You can ask me to:\n\n- open any app: write “open Ingazi” or “open the calculator”\n- explain any app and what to do when you are stuck\n- translate a word, or explain a Kinyarwanda grammar rule\n- calculate, for example “calculate 12*(3+4)”\n- solve circuits and mathematics, make Word, Excel, PDF and PowerPoint files, music and pictures, when the language model is connected.
+rw: Ushobora kunsaba:\n\n- gufungura porogaramu: andika “fungura Ingazi” cyangwa “fungura calculator”\n- gusobanura porogaramu yose n'icyo wakora iyo ugize ikibazo\n- guhindura ijambo mu rundi rurimi, cyangwa gusobanura itegeko ry'ikibonezamvugo\n- kubara, urugero “bara 12*(3+4)”\n- gukemura imibare n'inzira z'amashanyarazi, gukora dosiye za Word, Excel, PDF na PowerPoint, umuziki n'amashusho, iyo model y'ururimi ihujwe.
+
+q: Which apps do you have? | List all apps | What apps did Donatien make? | your tools | Ufite izihe porogaramu? | Porogaramu zose | Donatien yakoze izihe porogaramu?
+en: Business and community: **Ingazi** (professional network), **AmataShield** (milk deals) and **Akera** (farm market and services).\nEngineering: **Engineering calculator**, **Circuit simulator**, **Indimi** (run code) and **Bwiyando P61** (digital piano).\nArts: **Inganzo Studio**, **Ifoto Studio** and **Ingoma Studio**.\nLanguage: **Kiyando Teacher** and the **Reference dictionary**.\nOther: **Inyandiko** (documents), **Urubuga** (web), **Rusha School** and **IMPANZI**.\n\nWrite “open” and the name, or press Tools.
+rw: Ubucuruzi n'umuryango: **Ingazi** (ihuriro ry'abanyamwuga), **AmataShield** (amasezerano y'amata) na **Akera** (isoko na serivisi z'ubuhinzi).\nUbwubatsi: **Engineering calculator**, **Circuit simulator**, **Indimi** (gukoresha kode) na **Bwiyando P61** (piano ya elegitoroniki).\nUbugeni: **Inganzo Studio**, **Ifoto Studio** na **Ingoma Studio**.\nUrurimi: **Kiyando Teacher** n'**Inkoranyamagambo**.\nIzindi: **Inyandiko**, **Urubuga**, **Ishuri rya Rusha** na **IMPANZI**.\n\nAndika “fungura” n'izina ryayo, cyangwa ukande Tools (Ibikoresho).
+
+q: How do I open an app? | open a tool | where are the tools | Nafungura nte porogaramu? | Ibikoresho biri he?
+en: Press **Tools** beside the message box and choose the app, or write “open” and its name, for example “open Akera”. I give you the button at once.
+rw: Kanda **Tools** (Ibikoresho) iruhande rw'aho wandikira uhitemo porogaramu, cyangwa wandike “fungura” n'izina ryayo, urugero “fungura Akera”. Mpita nguha buto.
+
+q: Who made you? | founder | who created these apps | Who is Niyonkuru Donatien? | Who is the man from Bwiyando? | Ni nde wagukoze? | Donatien ni nde?
+en: Niyonkuru Donatien made me. He is an Electronics and Telecommunication Engineering student at the University of Rwanda, College of Science and Technology, a musician and poet, and he comes from Bwiyando in the Northern Province. He builds technology that values local language, culture and environment.
+rw: Nakozwe na Niyonkuru Donatien. Ni umunyeshuri w'ubwubatsi bwa elegitoroniki n'itumanaho muri Kaminuza y'u Rwanda, Koleji y'Ubumenyi n'Ikoranabuhanga, akaba umuhanzi n'umusizi ukomoka i Bwiyando mu Ntara y'Amajyaruguru. Yubaka ikoranabuhanga riha agaciro ururimi, umuco n'ibidukikije byacu.
+
+q: Do you work without Gemini? | Do you work without an API key? | Ukora udafite Gemini?
+en: Yes, for what I was taught: all the apps, the Kinyarwanda dictionary and grammar, opening tools and simple calculations. A language model such as Gemini makes answers fuller and lets me write files and reason about new questions.
+rw: Yego, ku byo nigishijwe: porogaramu zose, inkoranyamagambo n'ikibonezamvugo by'Ikinyarwanda, gufungura ibikoresho n'imibare yoroheje. Model y'ururimi nka Gemini inoza ibisubizo, ikamfasha gukora dosiye no gutekereza ku bibazo bishya.
+
+q: How do I install the Android app? | download the app | APK | Nashyira nte Bwiyando AI muri telefoni?
+en: In the side menu press **Get the Android app**, then **Download the app**. Open the file, allow your browser to install apps if Android asks, and press Install. The app needs the internet.
+rw: Muri menu yo ku ruhande kanda **Get the Android app**, hanyuma **Download the app**. Fungura dosiye, wemerere mucukumbuzi gushyiramo porogaramu niba Android ibisabye, ukande Install. Porogaramu ikenera interineti.
+
+q: Which app is best for me? | which app should I use | Nakoresha iyihe porogaramu? | Porogaramu inkwiriye ni iyihe?
+en: Work and jobs: **Ingazi**. Milk: **AmataShield**. Other farm products, animals, vets: **Akera**. Mathematics: **Engineering calculator**. Electronics: **Circuit simulator**. Code: **Indimi**. Songs, painting, scores: **Inganzo**. Photos: **Ifoto**. Beats: **Ingoma**. Language: **Kiyando Teacher** and the **Reference dictionary**. Documents: **Inyandiko**. School: **Rusha**.
+rw: Akazi: **Ingazi**. Amata: **AmataShield**. Ibindi by'ubuhinzi, amatungo, veterineri: **Akera**. Imibare: **Engineering calculator**. Elegitoroniki: **Circuit simulator**. Kode: **Indimi**. Indirimbo, gushushanya, amanota y'umuziki: **Inganzo**. Amafoto: **Ifoto**. Beats: **Ingoma**. Ururimi: **Kiyando Teacher** n'**Inkoranyamagambo**. Inyandiko: **Inyandiko**. Ishuri: **Rusha**.
+
+q: Can I use the apps in Kinyarwanda? | change language | Nahindura nte ururimi? | mu kinyarwanda
+en: Yes. In Bwiyando AI press **Ikinyarwanda** in the side menu. Each of the other apps also has a language button, usually in its menu or settings.
+rw: Yego. Muri Bwiyando AI kanda **Ikinyarwanda** muri menu yo ku ruhande. Buri yindi porogaramu na yo ifite buto y'ururimi, akenshi muri menu cyangwa mu igenamiterere.
+
+q: A page does not open or is very slow | the app is not loading | website is slow | website sleeping | Porogaramu ntifunguka | paji iratinda
+en: The free servers sleep when nobody uses them, so the first page can take about one minute. Wait, then load it again. If it still fails, try another network such as Wi-Fi, then contact the help desk.
+rw: Seriveri z'ubuntu zirasinzira iyo nta wuzikoresha, bityo paji ya mbere ishobora gutwara nk'umunota umwe. Tegereza, wongere uyifungure. Niba bikomeje, gerageza undi muyoboro nka Wi-Fi, hanyuma uvugane n'ubufasha.
+
+q: How do I share a chat? | Nasangiza nte ikiganiro?
+en: Open the chat and press the share button at the top. It makes a read-only copy with a secret link. Files are not copied. You can remove the link later.
+rw: Fungura ikiganiro ukande buto yo gusangiza iri hejuru. Hakorwa kopi yo gusoma gusa ifite umuyoboro w'ibanga. Dosiye ntizikoporwa. Ushobora gukuraho uwo muyoboro nyuma.
+
+q: How many messages can I send in a day? | daily limit | message limit | Nohereza ubutumwa bungahe ku munsi?
+en: There is a limit for each person and for the whole site each day, so that everyone gets a turn. When it is reached you see a message; it opens again the next day. Opening apps and questions about the apps in their Help do not use the language model.
+rw: Hari umubare ntarengwa w'ubutumwa bwa buri muntu n'ubw'urubuga rwose ku munsi, kugira ngo buri wese abone umwanya. Iyo ugezweho ubona ubutumwa bubikubwira; bwongera gufunguka bukeye. Gufungura porogaramu n'ibibazo ubaza mu Bufasha bwazo ntibikoresha model y'ururimi.
+
+q: Is my chat private? | Who can read my messages? | privacy | Ubutumwa bwanjye bubonwa na nde?
+en: Your chats belong to your browser and other visitors cannot open them, unless you make a share link. When a language model is connected, your message goes to that company so it can answer. Do not write passwords, PINs or identity numbers.
+rw: Ibiganiro byawe ni ibya mucukumbuzi yawe, abandi basura urubuga ntibabifungura, keretse ukoze umuyoboro wo gusangiza. Iyo model y'ururimi ihujwe, ubutumwa bwawe bujya kuri iyo sosiyete kugira ngo ibusubize. Ntukandikemo amagambo y'ibanga, PIN cyangwa nimero z'indangamuntu.
+
+q: How do I contact the owner? | contact administrators | help desk | I need a person | Navugana nte n'umuyobozi? | Ndashaka umuntu
+en: Press **Contact help desk** in the Help of any app: it opens the contact page of that app. For Bwiyando AI itself, use the address that the owner put there. Donatien is on X as niyonkuru35478 and on Instagram as nkuruyogeye07.
+rw: Kanda **Vugana n'ubufasha** mu Bufasha bwa buri porogaramu: hafunguka paji yo kuvugana n'abayishinzwe. Kuri Bwiyando AI ubwayo, koresha aderesi nyirayo yashyizemo. Donatien ari kuri X nka niyonkuru35478 no kuri Instagram nka nkuruyogeye07.
+
+@ingazi
+q: What is Ingazi? | Tell me about Ingazi | Ingazi ni iki? | Ingazi ikora iki?
+en: Ingazi is a professional network for Rwanda. You show skills with evidence, make real connections, find jobs, internships and scholarships, offer services, buy and sell in the market, and join groups and courses. It has no endless feed, holds no money, and paid places are always marked.
+rw: Ingazi ni ihuriro ry'abanyamwuga ry'u Rwanda. Werekana ubushobozi bwawe ufite ibimenyetso, ugahura n'abantu nyabo, ugashaka akazi, imenyerezamwuga na buruse, ugatanga serivisi, ukagura ukanagurisha mu isoko, ukinjira mu matsinda no mu masomo. Nta makuru atarangira igira, ntibika amafaranga, kandi ibyishyuriwe umwanya bihora biranzwe.
+
+q: How do I create an Ingazi account? | join Ingazi | register | sign up | Nafungura nte konti ya Ingazi? | kwiyandikisha
+en: Open Ingazi and press **Create an account**. Choose a username, your public name and a password of at least 10 characters, confirm that you are 18 or older and accept the rules. Then write your 12-word recovery key on paper: it opens the account again if you lose the password.
+rw: Fungura Ingazi ukande **Fungura konti**. Hitamo izina ukoresha, izina rigaragarira bose n'ijambo ry'ibanga rifite nibura inyuguti 10, wemeze ko ufite imyaka 18 cyangwa irenga kandi wemera amategeko. Hanyuma wandike ku rupapuro urufunguzo rw'amagambo 12: rugufungurira konti iyo wibagiwe ijambo ry'ibanga.
+go: /join
+
+q: I forgot my Ingazi password | I lost my password and cannot sign in | I cannot sign in | I lost my account | Nibagiwe ijambo ry'ibanga | Sinshobora kwinjira
+en: Open the recovery page under the sign-in form. There are three ways back: your 12-word key, two trusted people, or a recovery helper who answers within about 48 hours. After a recovery there is a 24-hour wait, so that a thief can be stopped. If your phone number is confirmed, a code by SMS can also work.
+rw: Fungura paji yo kugarura konti iri munsi y'aho binjirira. Hari inzira eshatu: urufunguzo rwawe rw'amagambo 12, abantu babiri wizeye, cyangwa ushinzwe kugarura konti usubiza mu masaha agera kuri 48. Nyuma yaho hategerezwa amasaha 24 kugira ngo umujura ashobore guhagarikwa. Niba nimero ya telefoni yawe yaremejwe, kode ya SMS na yo ishobora gukora.
+go: /recover
+
+q: Somebody else is using my account | my account was hacked | protect my account | Hari undi muntu ukoresha konti yanjye | konti yanjye yibwe
+en: If you can still sign in, open **My safety** and press **Protect my account now**. Other devices are signed out, your profile returns to the version before the attack, and what was posted after it is hidden. If you cannot sign in, open the recovery page.
+rw: Niba ugishobora kwinjira, fungura **Umutekano wanjye** ukande **Rinda konti yanjye ubu**. Ibindi bikoresho birasohorwa, umwirondoro wawe ugasubira uko wari mbere y'igitero, n'ibyashyizweho nyuma bigahishwa. Niba udashobora kwinjira, fungura paji yo kugarura konti.
+go: /recover
+
+q: How do I connect with a person? | make a connection | Namenyana nte n'umuntu? | gutumira
+en: When you are together, one of you shows a code and the other scans it, and both approve within two minutes. When you are far, talk on three different days in the first week: 500 words together (at least 100 each), or three calls with 15 minutes in total.
+rw: Iyo muri kumwe, umwe yerekana kode undi akayisikana, mwembi mukemeza mu minota ibiri. Iyo muri kure, muganira ku minsi itatu itandukanye mu cyumweru cya mbere: amagambo 500 hamwe (nibura 100 kuri buri wese), cyangwa guhamagarana gatatu kw'iminota 15 yose hamwe.
+
+q: Why is my connection asleep? | connection sleeps | Kuki kumenyana kwacu gusinziriye?
+en: A connection sleeps after 90 quiet days. It wakes when both of you write or call again. Nothing is lost.
+rw: Kumenyana gusinzira nyuma y'iminsi 90 mutavugana. Gukanguka iyo mwembi mwongeye kwandikirana cyangwa guhamagarana. Nta kintu gitakara.
+
+q: How do I find a job, internship or scholarship? | opportunities | apply for a job | Nabona nte akazi? | Ndashaka imenyerezamwuga | buruse
+en: Open **Opportunities**. Filter by kind and place, open one and press Apply. Every opportunity shows the pay and the day by which the employer promised to answer. Make an alert to hear about new ones. Never pay to apply.
+rw: Fungura **Amahirwe**. Shungura ukurikije ubwoko n'ahantu, fungura rimwe ukande Saba. Buri mahirwe yerekana umushahara n'umunsi utanga akazi yemereye gusubizaho. Shyiraho impuruza umenye amashya. Ntukishyure na rimwe kugira ngo usabe akazi.
+go: /opportunities
+
+q: An opportunity asks me for money | job scam | Akazi karansaba amafaranga | uburiganya
+en: Do not pay. Open the opportunity and press **Report**. Real employers on Ingazi confirm that nobody pays to apply, to be trained or to be hired.
+rw: Ntiwishyure. Fungura ayo mahirwe ukande **Tanga ikirego**. Abatanga akazi nyabo kuri Ingazi bemeza ko nta wishyura kugira ngo asabe, ahugurwe cyangwa ahabwe akazi.
+go: /opportunities
+
+q: How do I publish a job? | post an opportunity | hire someone | Natangaza nte akazi?
+en: Open Opportunities, then **Publish**. You can publish without a Page: choose “Myself, without a Page” and name the employer. The pay and an answer day are required. A checker reads it before anyone sees it.
+rw: Fungura Amahirwe, hanyuma **Tangaza**. Ushobora gutangaza udafite Paji: hitamo “Njye ubwanjye, nta Paji” uvuge utanga akazi. Umushahara n'umunsi wo gusubiza birasabwa. Umugenzuzi arabisoma mbere y'uko hagira ubibona.
+go: /opportunities
+
+q: How does an order work in the Ingazi market? | buy something | sell in the market | Isoko rya Ingazi rikora rite? | kugura | kugurisha
+en: The seller accepts your order, then you pick it up or an approved deliverer brings it. You have a code of four numbers: give it only when the goods are in your hands. Ingazi holds no money, so pay the seller directly after you see the goods.
+rw: Ugurisha yemera ibyo watumije, hanyuma ukajya kubifata cyangwa bikazanwa n'ubitwara wemejwe. Ufite kode y'imibare ine: yitange gusa ibicuruzwa bikugeze mu ntoki. Ingazi ntibika amafaranga, bityo wishyure ugurisha ubwe umaze kubona ibicuruzwa.
+go: /market
+
+q: How do I become a deliverer? | deliver goods | Naba nte utwara ibintu?
+en: Verify your identity first, then open Market, **Deliverers** and choose “Work as a deliverer”. A checker approves you before you receive work.
+rw: Banza wemeze umwirondoro wawe, hanyuma ufungure Isoko, **Abatwara ibintu** uhitemo “Kora umurimo wo gutwara”. Umugenzuzi arakwemeza mbere yo guhabwa akazi.
+go: /market
+
+q: How does a skill climb? | prove my skill | Ubushobozi buzamuka bute? | kwemeza ubushobozi
+en: A skill has four steps: said by you, shown with work, confirmed by a person who worked with you, confirmed by an organisation. Connect it to a project, or ask a colleague or your organisation to confirm it.
+rw: Ubushobozi bugira intambwe enye: wabyivugiye, byerekanywe n'umurimo, byemejwe n'uwo mwakoranye, byemejwe n'ikigo. Buhuze n'umushinga, cyangwa usabe mugenzi wawe cyangwa ikigo cyawe kubwemeza.
+
+q: How do I confirm my company or school? | verify organisation | Nakwemeza nte ikigo cyanjye?
+en: Open its Page, press **Ask for confirmation** and say how we can check it, for example with a registration number or an official website. A checker answers.
+rw: Fungura Paji yacyo, ukande **Saba kwemezwa** uvuge uko twakigenzura, urugero nimero y'iyandikwa cyangwa urubuga rwemewe. Umugenzuzi arasubiza.
+
+q: How do I open a Page? | create a page for my company | Nafungura nte Paji?
+en: Your account must be six months old, or upgraded by the team. One person manages three Pages at most. Without a Page you can still offer a service, sell, and publish an opportunity that a checker reads.
+rw: Konti yawe igomba kuba imaze amezi atandatu, cyangwa yarazamuwe n'itsinda. Umuntu umwe acunga Paji zitarenze eshatu. Udafite Paji uracyashobora gutanga serivisi, kugurisha no gutangaza amahirwe asomwa n'umugenzuzi.
+
+q: How do I verify my identity on Ingazi? | identity check | Nakwemeza nte umwirondoro wanjye?
+en: Open Menu, **Verify my identity**, and follow the steps. A person checks your documents; you get an alert with the answer. A failed check is not proof of fraud: you can open it again with new information.
+rw: Fungura Menu, **Emeza umwirondoro wanjye**, ukurikize intambwe. Umuntu ni we usuzuma ibyangombwa byawe; uhabwa impuruza iriho igisubizo. Isuzuma ryanze si ikimenyetso cy'uburiganya: ushobora kongera kurifungura ufite amakuru mashya.
+
+q: A call does not connect | calls | video call problem | Guhamagara ntibikunda
+en: Both phones need the page open, a microphone and internet. Calls ring only while Ingazi is open on the other phone. Some mobile networks block direct calls: try Wi-Fi.
+rw: Telefoni zombi zigomba kuba zifunguye paji, zifite mikoro na interineti. Umuhamagaro usona gusa iyo Ingazi ifunguye ku yindi telefoni. Imiyoboro imwe ya telefoni ibuza guhamagarana kutaziguye: gerageza Wi-Fi.
+
+q: How do I hide my profile? | I do not want my profile on the internet | private profile | Nahisha nte umwirondoro wanjye?
+en: In Menu, **Privacy**, choose “Members of Ingazi” or “Only my connections”.
+rw: Muri Menu, **Ibanga**, hitamo “Abanyamuryango ba Ingazi” cyangwa “Abo tuziranye gusa”.
+
+q: How do I make a CV? | CV maker | application letter | Nakora nte CV?
+en: Open **My documents** and use the CV and letter maker. It works free from your own words. You can also upload PDF, DOCX or photos (5 MB each, 20 files). They are private unless you share one.
+rw: Fungura **Ibyangombwa byanjye** ukoreshe igikora CV n'ibaruwa. Gikora ku buntu gihereye ku magambo yawe. Ushobora no gushyiramo PDF, DOCX cyangwa amafoto (5 MB buri imwe, dosiye 20). Ni ibanga keretse usangije imwe.
+
+q: How do I block or report someone? | harassment | Nabuza nte umuntu? | gutanga ikirego
+en: Open the profile or the chat and choose **Block this person** or **Report**. Blocking stops messages, calls and the connection. In danger call 112, Child Help Line 116, Isange One Stop Centre 3029.
+rw: Fungura umwirondoro cyangwa ikiganiro uhitemo **Funga uyu muntu** cyangwa **Tanga ikirego**. Gufunga bihagarika ubutumwa, guhamagarana no kumenyana. Uri mu kaga hamagara 112, umurongo w'abana 116, Isange One Stop Centre 3029.
+
+q: I think a decision about me is wrong | appeal | my account is restricted | Icyemezo kumfatiyeho si cyo | ubujurire
+en: Open the **Trust centre**. You see the rule, the evidence, what you can still do and until when, and you can appeal once. The person who answers the appeal is never the one who took the first decision.
+rw: Fungura **Ikigo cy'icyizere**. Ubona itegeko, ibimenyetso, ibyo ugishobora gukora n'igihe birangirira, kandi ushobora kujurira rimwe. Usubiza ubujurire ntaba ari we wafashe icyemezo cya mbere.
+go: /trust
+
+q: How do I close my Ingazi account? | delete my account | download my data | Nafunga nte konti yanjye?
+en: Open **My data and closing**. You can download your data and close the account; closing happens at once. If you are locked out, a recovery case can ask for the same.
+rw: Fungura **Amakuru yanjye no gufunga konti**. Ushobora kumanura amakuru yawe no gufunga konti; bihita bikorwa. Niba udashobora kwinjira, dosiye yo kugarura konti ishobora gusaba kimwe.
+
+q: Is Ingazi free? | How much does Ingazi cost? | packages | Ingazi ni ubuntu?
+en: Signing in, your profile, connections, messages, calls, reading, applying for work and safety are always free. If the team opens packages one day, their prices are shown before you pay.
+rw: Kwinjira, umwirondoro, kumenyana, ubutumwa, guhamagara, gusoma, gusaba akazi n'umutekano bihora ari ubuntu. Itsinda nirifungura ibipapuro byishyurwa, ibiciro byabyo bizerekanwa mbere yo kwishyura.
+
+q: How do I install Ingazi on my phone? | Ingazi app | Nashyira nte Ingazi muri telefoni?
+en: Open **Get the app** in Ingazi. On Android you can download the file or press Install. On iPhone open it in Safari, press Share, then “Add to Home Screen”.
+rw: Fungura **Get the app** muri Ingazi. Kuri Android ushobora kumanura dosiye cyangwa ukande Install. Kuri iPhone yifungurire muri Safari, ukande Share, hanyuma “Add to Home Screen”.
+go: /app
+
+@impanzi
+q: What is IMPANZI? | Tell me about IMPANZI | Impanzi ni iki?
+en: IMPANZI is a community of people rooted in Rwanda, united by a shared inheritance and a commitment to wisdom, dignity, mutual growth, independent achievement, creation and service to humanity.
+rw: IMPANZI ni umuryango w'abantu bafite imizi mu Rwanda, bahujwe n'umurage umwe n'umuhate wo kugira ubwenge, agaciro, gukurana, kwigeza ku ntego, guhanga no gukorera abantu.
+go: /about
+
+q: How do I join IMPANZI? | become a member | Nigute ninjira mu IMPANZI? | Ndashaka kwiyandikisha mu IMPANZI
+en: Open **Join**, read what is asked of a member, and write the form in your own words. An invitation is not needed. You receive a code to follow the answer. A person under 18 begins as a young learner, with a parent or guardian.
+rw: Fungura **Injira**, usome ibisabwa umunyamuryango, wuzuze urupapuro mu magambo yawe. Nta butumire bukenewe. Uhabwa kode yo gukurikirana igisubizo. Utarageza ku myaka 18 atangira ari umwiga muto, ari kumwe n'umubyeyi cyangwa umurera.
+go: /join
+
+q: Is IMPANZI a church or a political party? | secret society | IMPANZI ni idini? | IMPANZI ni ishyaka?
+en: No. It is not a church, a political party, a secret society, a school or a business, even if some activities look similar. Nobody must follow the founder's private beliefs.
+rw: Oya. Si itorero, si ishyaka rya politiki, si umuryango w'ibanga, si ishuri cyangwa ubucuruzi, nubwo ibikorwa bimwe byasa. Nta wutegetswe gukurikiza imyemerere bwite y'uwawushinze.
+go: /about
+
+q: Is IMPANZI registered? | is it legal | IMPANZI yanditswe mu mategeko?
+en: The founding texts say clearly that nothing here is yet proof of registration. The legal form still must be chosen with a Rwandan lawyer.
+rw: Inyandiko zishingiro zivuga neza ko nta kintu hano kirerekana ko wanditswe. Uburyo wemewe n'amategeko buracyagomba guhitanwamo n'umunyamategeko wo mu Rwanda.
+go: /about
+
+q: Who founded IMPANZI? | Uwashinze IMPANZI ni nde?
+en: The founder is Niyonkuru Donatien, the Man from Bwiyando. IMPANZI belongs to its members, and he has no permanent power over them.
+rw: Uwayishinze ni Niyonkuru Donatien, umugabo w'i Bwiyando. IMPANZI ni iy'abanyamuryango bayo, kandi nta bubasha buhoraho abafiteho.
+go: /about
+
+q: What does the word IMPANZI mean? | meaning of IMPANZI | Ijambo impanzi risobanura iki?
+en: The founder wrote the word in his notebook at school, for the world he wanted to live in: a home for thinkers, philosophers, debaters and artists who ask the second question. The exact meaning and spelling is still an open question for members.
+rw: Uwayishinze yanditse iryo jambo mu ikaye ye ku ishuri, avuga isi yifuzaga kubamo: urugo rw'abatekereza, abafilozofe, abajya impaka n'abahanzi babaza ikibazo cya kabiri. Igisobanuro nyacyo n'imyandikire biracyari ikibazo gifunguye ku banyamuryango.
+go: /about
+
+q: How much does IMPANZI cost? | membership fee | umusanzu wa IMPANZI ni angahe?
+en: There is no price list. Each member proposes what life allows, in money, in work or both. Not having money does not stop anyone.
+rw: Nta rutonde rw'ibiciro. Buri munyamuryango atanga igitekerezo cy'icyo ashoboye, mu mafaranga, mu murimo cyangwa byombi. Kubura amafaranga nta we bibuza.
+go: /join
+
+q: I am not safe in IMPANZI | report a problem in IMPANZI | Ndashaka gutanga ikirego mu IMPANZI
+en: Open **Care and safety**. You can write without your name and choose who must not read it. In danger call 112.
+rw: Fungura **Kwita ku bantu n'umutekano**. Ushobora kwandika nta zina ushyizeho, ugahitamo n'utagomba kubisoma. Uri mu kaga hamagara 112.
+go: /care
+
+q: How do I contact IMPANZI? | Nabandikira nte IMPANZI?
+en: Write on the **Contact** page. A member answers you.
+rw: Andika kuri paji ya **Twandikire**. Umunyamuryango aragusubiza.
+go: /contact
+
+q: I forgot my IMPANZI password | Nibagiwe ijambo ry'ibanga rya IMPANZI
+en: Ask the technology steward, through the Contact page, for a new first password, then choose your own.
+rw: Saba ushinzwe ikoranabuhanga, unyuze kuri paji ya Twandikire, ijambo ry'ibanga rishya rya mbere, hanyuma uhitemo iryawe.
+go: /contact
+
+q: What can I do in IMPANZI? | courses | library | events | projects | IMPANZI ikora iki?
+en: Visitors can read news, see public events, courses and works in the library, check a card or certificate, and ask to join. Members also have projects, the Imihigo sheet, mentors, equipment to borrow, groups, votes, the six rites and open books of money.
+rw: Abashyitsi basoma amakuru, bakareba ibikorwa bifunguye, amasomo n'ibihangano byo mu isomero, bakagenzura ikarita cyangwa icyemezo, bakanasaba kwinjira. Abanyamuryango bo bafite n'imishinga, urupapuro rw'Imihigo, abajyanama, ibikoresho byo gutira, amatsinda, amatora, imihango itandatu n'ibitabo by'imari bifunguye.
+go: /
+
+@rusha
+q: What is Rusha School? | Rusha School System | Ishuri rya Rusha ni iki?
+en: Rusha School is the website and internal system of a school. Visitors read news, search the library, apply for a place and check documents. Students, parents and staff sign in to see lessons, marks, attendance, fees and messages.
+rw: Ishuri rya Rusha ni urubuga na sisitemu y'imbere y'ishuri. Abashyitsi basoma amakuru, bagashaka mu isomero, bagasaba umwanya kandi bakagenzura ibyangombwa. Abanyeshuri, ababyeyi n'abakozi barinjira bakareba amasomo, amanota, ubwitabire, amafaranga y'ishuri n'ubutumwa.
+go: /
+
+q: How do I apply for a place at Rusha School? | my child wants to join the school | my child wants to study | umwana wanjye arashaka kwiga | gusaba umwanya | Nigute nasaba umwanya mu ishuri? | kwandikisha umwana
+en: Open the page **Apply**, write the child's names, date of birth and the class. You receive a code. Use the same code on that page to see the answer.
+rw: Fungura paji **Gusaba umwanya**, wandike amazina y'umwana, itariki y'amavuko n'ishuri. Uhabwa kode. Koresha iyo kode kuri iyo paji urebe igisubizo.
+go: /apply
+
+q: How do I contact Rusha School? | phone number of the school | Nigute navugisha ishuri?
+en: The phone, email and address are on the **Contact** page. You can also write your question there and the secretary answers.
+rw: Telefoni, imeyili na aderesi biri kuri paji ya **Twandikire**. Ushobora no kuhandikira ikibazo umunyamabanga akagusubiza.
+go: /contact
+
+q: How do I sign in to Rusha School? | student login | parent login | Nigute ninjira muri sisitemu y'ishuri?
+en: Press **Sign in**. Students use their student number, parents use their phone number, and staff use the username from the administrator.
+rw: Kanda **Injira**. Abanyeshuri bakoresha nimero yabo y'umunyeshuri, ababyeyi nimero ya telefoni, abakozi izina bahawe n'umuyobozi wa sisitemu.
+go: /login
+
+q: I forgot my school password | Nibagiwe ijambo ry'ibanga ry'ishuri
+en: Ask the school administrator for a new first password. After you sign in, you choose your own. Never share it with anyone.
+rw: Saba umuyobozi wa sisitemu y'ishuri ijambo ry'ibanga rishya rya mbere. Umaze kwinjira uhitamo iryawe. Ntukariheho umuntu.
+go: /login
+
+q: Where can I read school news? | announcements | Amakuru y'ishuri | Amatangazo y'ishuri
+en: News and announcements are on the **News** page of the website.
+rw: Amakuru n'amatangazo biri kuri paji ya **Amakuru** y'urubuga.
+go: /news
+
+q: Which books are in the school library? | Ni ibihe bitabo biri mu isomero ry'ishuri?
+en: Open **Library** on the website to search the books by title, author or subject. Students sign in to ask for a book. To give a book, choose “Donate a book” there.
+rw: Fungura **Isomero** ku rubuga ushake ibitabo ku mutwe, umwanditsi cyangwa isomo. Abanyeshuri barinjira kugira ngo basabe igitabo. Gutanga igitabo, hitamo “Tanga igitabo” aho.
+go: /catalogue
+
+q: How do I calculate my average? | marks calculator | Nabara nte amanota yanjye?
+en: Open the **Marks calculator** at the bottom of the website. Choose your level, write the marks and press Calculate. Nothing is saved.
+rw: Fungura **Ibara ry'amanota** hasi ku rubuga. Hitamo icyiciro, wandike amanota ukande Bara. Nta kibikwa.
+go: /calculator
+
+q: Is this school certificate real? | check a school letter | Iki cyangombwa cy'ishuri ni ukuri?
+en: Every letter signed by the school has a code. Write the code on the page **Check a document**.
+rw: Buri baruwa yasinywe n'ishuri ifite kode. Andika iyo kode kuri paji **Suzuma icyangombwa**.
+go: /verify
+
+q: I studied at Rusha before | former students | alumni | Nahize kera
+en: Welcome back! Register on the page **Former students** and the school will contact you.
+rw: Murakaza neza! Iyandikishe kuri paji y'**Abahize** ishuri rizakuvugisha.
+go: /alumni/join
+
+q: How do parents pay school fees? | where do I pay school fees | balance of my child | Nishyura nte amafaranga y'ishuri?
+en: Sign in as a parent and open the fees page: it shows what is left to pay, the school's own official account, and how to tell the school that you paid. Pay only to that account. Nobody from the school asks for your PIN.
+rw: Injira nk'umubyeyi ufungure paji y'amafaranga y'ishuri: yerekana ayo usigaje, konti yemewe y'ishuri, n'uko ubwira ishuri ko wishyuye. Ishyura kuri iyo konti gusa. Nta muntu w'ishuri usaba PIN yawe.
+go: /login
+
+q: Where do I see marks and report cards? | student results | Amanota n'indangamanota mbibona he?
+en: Students and parents sign in and open report cards. Marks appear after the school publishes them. They stay open to parents, whatever the fee balance is.
+rw: Abanyeshuri n'ababyeyi barinjira bagafungura indangamanota. Amanota agaragara ishuri rimaze kuyatangaza. Ababyeyi bahora bayabona, uko basigaza kwishyura kose.
+go: /login
+
+q: What data does the school keep about my child? | who can see school information | Ishuri ribika ayahe makuru y'umwana wanjye?
+en: The **Privacy** page explains what is kept and who sees it. Parents see only their own children.
+rw: Paji y'**Ibanga** isobanura ibibikwa n'ababibona. Ababyeyi babona abana babo gusa.
+go: /privacy
+
+@calculator
+q: What does the Engineering calculator do? | engineering calculator | Calculator y'ubwubatsi ikora iki? | igikoresho cyo kubara
+en: It solves algebra, systems of equations, derivatives, integrals, limits, Taylor, Laplace and Fourier, differential and partial differential equations, matrices, statistics and 106 engineering formulas. It shows every step, not only the answer.
+rw: Ikemura aljebure, sisitemu z'inganyagaciro, inkomoko, intégrale, limite, Taylor, Laplace na Fourier, inganyagaciro diferansiyeli, matrice, ibarurishamibare n'amahame 106 y'ubwubatsi. Yerekana intambwe zose, si igisubizo gusa.
+
+q: How do I integrate in the calculator? | integral with steps | Nakora nte intégrale?
+en: Open **Calculus**, choose Integral, write the function such as `x^2*sin(x)` and press Calculate. Leave the limits empty for a general answer, or write both for a number. The steps say which rule was used, including ILATE for parts.
+rw: Fungura **Calculus**, hitamo Integral, wandike umumaro nka `x^2*sin(x)` ukande Calculate. Reka imipaka ubusa ubone igisubizo rusange, cyangwa uyandike yombi ubone umubare. Intambwe zivuga itegeko ryakoreshejwe, harimo na ILATE.
+
+q: How do I write powers, matrices and complex numbers in the calculator? | calculator syntax | store a value | Nandika nte imbaraga na matrice?
+en: Use `^` for powers, `[[1,2],[3,4]]` for a matrix, `i` for complex numbers, `A = 5` to store a value and `f(x) = x^2 + 1` to define a function. Press RAD to change between radians and degrees.
+rw: Koresha `^` ku mbaraga, `[[1,2],[3,4]]` kuri matrice, `i` ku mibare mpimbano, `A = 5` kubika agaciro na `f(x) = x^2 + 1` gusobanura umumaro. Kanda RAD uhindure hagati ya radiyani na dogere.
+
+q: The calculator says it cannot solve | calculator error | Calculator iranze
+en: Check the brackets and write `*` between a number and a bracket. Give the right unknown. If no exact method fits, give a search range so that it can find a numerical answer.
+rw: Reba niba utwugarizo dufunze, wandike `*` hagati y'umubare n'akugarizo. Tanga ikitazwi nyacyo. Niba nta buryo nyabwo buhari, tanga intera yo gushakiramo ibone igisubizo cy'umubare.
+
+@circuit
+q: What is the Circuit simulator? | simulate a circuit | Circuit simulator ni iki? | kugerageza inzira y'amashanyarazi
+en: It is a page where you place parts, wire them and watch the circuit run, with an oscilloscope, spectrum and Bode plot. It works in the browser and nothing real can burn.
+rw: Ni paji ushyiraho ibice, ukabihuza n'insinga ukareba uko inzira y'amashanyarazi ikora, irimo oscilloscope, spectrum na Bode plot. Ikorera muri mucukumbuzi kandi nta kintu nyacyo gishya.
+
+q: How do I build a circuit? | add a part | wire components | Nubaka nte circuit?
+en: Press **Add part**, choose a part and tap where it goes. Press **Wire** and drag from one end to another. Tap a part to change its value; use Rotate, Flip, Copy or Delete. Press **Plot** to see voltage and current over time. Every circuit needs a ground.
+rw: Kanda **Add part**, hitamo igice ukande aho kijya. Kanda **Wire** ukurure uva ku mpera imwe ujya ku yindi. Kanda ku gice uhindure agaciro kacyo; koresha Rotate, Flip, Copy cyangwa Delete. Kanda **Plot** urebe voltage na current uko igihe gihita. Buri circuit ikenera ground.
+
+q: How do I save or share a circuit? | Nabika nte circuit?
+en: Open **Circuits**. Press Save to keep it in this browser, or Copy text to keep it as text and load it on another device.
+rw: Fungura **Circuits**. Kanda Save uyibike muri iyi mucukumbuzi, cyangwa Copy text uyibike nk'inyandiko uyifungure ku kindi gikoresho.
+
+q: My circuit does not work | no current | circuit error | Circuit yanjye ntikora
+en: Check that there is a ground, that wires really touch the ends of the parts, that the source is not shorted, and that diodes and batteries point the right way. Then press Restart. You can also send me the values and I calculate it with you.
+rw: Reba ko hari ground, ko insinga zikora ku mpera z'ibice, ko isoko ridahujwe mu buryo butaziguye, kandi ko diode na bateri biri mu cyerekezo cyiza. Hanyuma ukande Restart. Ushobora no kunyoherereza agaciro kabyo tukabibarana.
+
+@indimi
+q: What is Indimi? | run code online | online compiler | Indimi ni iki? | gukoresha kode
+en: Indimi writes and runs code in 42 languages, compares two languages, and runs Python with windows, charts and turtle in your browser.
+rw: Indimi yandika kandi igakoresha kode mu ndimi 42, igereranya indimi ebyiri, kandi igakoresha Python ifite windows, charts na turtle muri mucukumbuzi yawe.
+
+q: How do I run a program in Indimi? | Nakoresha nte porogaramu muri Indimi?
+en: Pick a language, write or open your code, put what the program should read under **Input for the program**, then press **Run**. The result appears below. You can download the file or copy a share link.
+rw: Hitamo ururimi, wandike cyangwa ufungure kode, ushyire ibyo porogaramu isoma muri **Input for the program**, hanyuma ukande **Run**. Igisubizo kigaragara hasi. Ushobora kumanura dosiye cyangwa gukopera umuyoboro wo gusangiza.
+
+q: Is my code private in Indimi? | where does my code run | Kode yanjye ibonwa na nde?
+en: HTML, browser JavaScript, and Python with windows or charts stay on your device. Other languages are sent to Wandbox or Compiler Explorer to run, so leave out passwords and private data.
+rw: HTML, JavaScript yo muri mucukumbuzi na Python ifite windows cyangwa charts biguma ku gikoresho cyawe. Izindi ndimi zoherezwa kuri Wandbox cyangwa Compiler Explorer, bityo ntushyiremo amagambo y'ibanga n'amakuru bwite.
+
+q: My program does not run | compile error | too many runs | Porogaramu yanjye ntikora
+en: Read the first error line: it names the line number. Check that the right language is chosen. If it says “Too many runs”, wait one minute. If the compiler service does not answer, try again shortly. Paste the error here and I will help.
+rw: Soma umurongo wa mbere w'ikosa: uvuga nimero y'umurongo. Reba ko wahisemo ururimi rukwiye. Niba havuga “Too many runs”, tegereza umunota umwe. Niba serivisi idasubiza, ongera ugerageze nyuma gato. Shyira ikosa hano ndagufasha.
+
+@p61
+q: What is Bwiyando P61? | digital piano | P61 ni iki? | piano
+en: Bwiyando P61 is the design of a digital piano that you can build. This tool shows its screens. Ask me about its parts, and the P61 piano sound is also in Ingoma Studio.
+rw: Bwiyando P61 ni igishushanyo cya piano ya elegitoroniki ushobora kwiyubakira. Iki gikoresho cyerekana amashusho yayo. Mbaza ibice byayo, kandi ijwi rya piano ya P61 riri no muri Ingoma Studio.
+
+@inganzo
+q: What is Inganzo Studio? | write a song | write a poem | paint | music score | Inganzo ni iki? | kwandika indirimbo | umuvugo
+en: Inganzo Studio joins three tools: **Writer** for poems and songs, **Paint** with layers, and **Score** for music notation with a piano that plays it.
+rw: Inganzo Studio ihuza ibikoresho bitatu: **Writer** yo kwandika imivugo n'indirimbo, **Paint** yo gushushanya ifite layers, na **Score** yo kwandika amanota y'umuziki ifite piano iyacuranga.
+
+q: How do I write notes in Inganzo? | note input | Nandika nte amanota y'umuziki?
+en: Open **Score** and switch **Note input** on. Click a piano key and the note is written at the cursor. Press play to hear it. You can open MusicXML, MXL, ABC and MIDI files, and scanned scores.
+rw: Fungura **Score** ufungure **Note input**. Kanda urufunguzo rwa piano inota yandikwe aho cursor iri. Kanda play uyumve. Ushobora gufungura dosiye za MusicXML, MXL, ABC na MIDI, n'amanota yasikanywe.
+
+q: How do I save my work in Inganzo? | Nabika nte ibyo nakoze muri Inganzo?
+en: Use the menu to save or export: text, a picture, or a score. “Not saved” at the bottom means that your last change is not kept yet. Press Share to send it.
+rw: Koresha menu ubike cyangwa wohereze hanze: inyandiko, ishusho cyangwa amanota. “Not saved” hasi bivuga ko impinduka ya nyuma itarabikwa. Kanda Share uyohereze.
+
+@ifoto
+q: What is Ifoto Studio? | edit a photo | photoshop | Ifoto ni iki? | guhindura ifoto
+en: Ifoto Studio edits photos with layers, masks, repair, text and filters, and draws pictures from mathematics. Editing happens on your device. AI pictures need the password that the owner gives.
+rw: Ifoto Studio ihindura amafoto ikoresheje layers, masks, gusana, inyandiko na filters, kandi ishushanya ikoresheje imibare. Guhindura bikorerwa ku gikoresho cyawe. Amashusho ya AI akenera ijambo ry'ibanga ritangwa na nyirayo.
+
+q: How do I remove the background or add text to a photo? | layers | Nakura nte inyuma ku ifoto? | kongera inyandiko ku ifoto
+en: Open the photo, choose the selection or mask tool to hide the background, then the Text tool to write. Each thing is a layer that you can move. Press **Export** to save PNG or JPG.
+rw: Fungura ifoto, hitamo igikoresho cyo guhitamo cyangwa mask uhishe inyuma, hanyuma Text wandike. Buri kintu ni layer ushobora kwimura. Kanda **Export** ubike PNG cyangwa JPG.
+
+@ingoma
+q: What is Ingoma Studio? | make music | DJ | record my voice | Ingoma ni iki? | gukora umuziki
+en: Ingoma Studio makes beats, mixes, masters, plays as a DJ and records your voice. It has drums, a synth, the P61 piano, samples, a piano roll, a playlist and a mixer.
+rw: Ingoma Studio ikora beats, igavanga, igatunganya indirimbo, igakoreshwa nka DJ kandi igafata ijwi ryawe. Irimo ingoma, synth, piano ya P61, amajwi yafashwe, piano roll, playlist na mixer.
+
+q: How do I make a beat? | drum pattern | Nakora nte beat?
+en: Open **Studio**. In the **Channel rack** choose drums and click the steps. Set the BPM at the top. Open the **Piano roll** to write a melody, paint the pattern on the **Playlist**, then press play. “Load demo song” shows a full example.
+rw: Fungura **Studio**. Muri **Channel rack** hitamo ingoma ukande ku ntambwe. Shyiraho BPM hejuru. Fungura **Piano roll** wandike injyana, ushyire pattern kuri **Playlist**, hanyuma ukande play. “Load demo song” yerekana urugero rwuzuye.
+
+q: How do I save or export my song? | my song disappeared | WAV | Nabika nte indirimbo yanjye? | indirimbo yanjye yabuze
+en: Press **Export**: Render WAV, Render + master, stems, MIDI, or the project file `.ingoma.json`. The free server forgets files when it sleeps, so keep the project file before you leave and open it again when you come back.
+rw: Kanda **Export**: Render WAV, Render + master, stems, MIDI, cyangwa dosiye y'umushinga `.ingoma.json`. Seriveri y'ubuntu yibagirwa dosiye iyo isinziriye, bityo bika dosiye y'umushinga mbere yo kugenda uyifungure ugarutse.
+
+q: The microphone does not record | recording problem | Mikoro ntifata ijwi
+en: Press **Allow microphone** and accept in the browser. Choose the right input. Use earphones so that the song is not recorded twice. If the voice is late, change “Latency fix”.
+rw: Kanda **Allow microphone** wemere muri mucukumbuzi. Hitamo input ikwiye. Koresha ecouteurs kugira ngo indirimbo itafatwa kabiri. Niba ijwi ritinze, hindura “Latency fix”.
+
+@kiyando
+q: What is Kiyando Teacher? | learn Kinyarwanda | learn Ikiyando | Kiyando Teacher ni iki? | kwiga ikinyarwanda
+en: Kiyando Teacher has lessons, a dictionary of more than 68,000 entries, a text checker, quizzes and exams for Ikiyando, Kinyarwanda and Kirundi.
+rw: Kiyando Teacher irimo amasomo, inkoranyamagambo irenze amagambo 68.000, igenzura ry'inyandiko, ibibazo n'ibizamini by'Ikiyando, Ikinyarwanda n'Ikirundi.
+
+q: What is Ikiyando? | Ikiyando ni iki?
+en: Ikiyando is Kinyarwanda and Kirundi with scientific words coined by Niyonkuru Donatien, so that science can be taught in our own language. Approved words are final; proposed words wait for the author's choice.
+rw: Ikiyando ni Ikinyarwanda n'Ikirundi byongewemo amagambo y'ubumenyi yahanzwe na Niyonkuru Donatien, kugira ngo ubumenyi bwigishwe mu rurimi rwacu. Amagambo yemejwe ni ntakuka; ayatanzwe nk'igitekerezo ategereje ko umwanditsi ahitamo.
+
+q: How do I check my Kinyarwanda text? | grammar checker | Nasuzuma nte inyandiko yanjye?
+en: Open Kiyando Teacher and choose the text checker, or paste the text here with “check my text”. It finds agreement mistakes and replaced words. It knows words and agreement, not meaning.
+rw: Fungura Kiyando Teacher uhitemo isuzuma ry'inyandiko, cyangwa ushyire inyandiko hano wandike “suzuma inyandiko”. Ibona amakosa y'isanisha n'amagambo yasimbuwe. Izi amagambo n'isanisha, ntizi igisobanuro.
+
+@inkoranya
+q: What is the Reference dictionary? | dictionary | science dictionary | Inkoranyamagambo ni iki? | inkoranya
+en: It is a searchable reference book of more than 68,000 entries: English, everyday Kinyarwanda, Kirundi and the approved Ikiyando word, with the field, plural and noun class. It also holds the grammar rules, sentences and proverbs.
+rw: Ni igitabo gishakishwamo kirimo amagambo arenga 68.000: Icyongereza, Ikinyarwanda cya buri munsi, Ikirundi n'ijambo ry'Ikiyando ryemejwe, hamwe n'urwego, ubwinshi n'inteko. Kirimo n'amategeko y'ikibonezamvugo, interuro n'imigani.
+
+q: How do I search a word in the dictionary? | Nashaka nte ijambo mu nkoranyamagambo?
+en: Open the Reference dictionary and write a word in English, Kinyarwanda, Kirundi or Ikiyando. You can choose a field, show only approved words, or browse from A to Z. Tap a word for all details.
+rw: Fungura Inkoranyamagambo wandike ijambo mu Cyongereza, Ikinyarwanda, Ikirundi cyangwa Ikiyando. Ushobora guhitamo urwego, kwerekana gusa ayemejwe, cyangwa kureba kuva kuri A kugeza kuri Z. Kanda ku ijambo ubone ibisobanuro byose.
+
+@inyandiko
+q: What is Inyandiko? | open a Word file | edit Excel | open a PDF | Inyandiko ikora iki? | gufungura Word
+en: Inyandiko opens, edits and saves Word, Excel, PowerPoint, CSV and text files, and reads PDF files. Files that I make for you have a button that opens them there.
+rw: Inyandiko ifungura, ihindura kandi ibika dosiye za Word, Excel, PowerPoint, CSV n'inyandiko zisanzwe, ikanasoma PDF. Dosiye nkukorera zigira buto izifungura aho.
+
+q: I cannot open my document | file does not open | Dosiye yanjye ntifunguka
+en: Check that the file is .docx, .xlsx, .pptx, .pdf, .csv or text, and smaller than 25 MB. Old .doc and .xls files must first be saved as .docx or .xlsx. A PDF can be read but not edited.
+rw: Reba ko dosiye ari .docx, .xlsx, .pptx, .pdf, .csv cyangwa inyandiko isanzwe, kandi iri munsi ya 25 MB. Dosiye za kera .doc na .xls zigomba kubanza kubikwa nka .docx cyangwa .xlsx. PDF irasomwa ariko ntihindurwa.
+
+@urubuga
+q: What is Urubuga? | search the web | read pages without adverts | Urubuga ni iki? | gushaka kuri interineti
+en: Urubuga searches the web and shows pages as clean text without adverts, which also saves data. You can send a page to me and ask for an explanation.
+rw: Urubuga rushaka kuri interineti rukerekana paji nk'inyandiko isukuye nta matangazo, bikanagabanya data. Ushobora kunyoherereza paji ukansaba kuyisobanura.
+
+q: A page does not open in Urubuga | Paji ntifunguka
+en: Some sites refuse readers, need a sign-in, or are made only of pictures. Open such a page in your normal browser. There is also a limit of 150 pages a day.
+rw: Imbuga zimwe zanga abasomyi, zisaba kwinjira cyangwa zigizwe n'amashusho gusa. Iyo paji yifungurire muri mucukumbuzi yawe isanzwe. Hari n'umubare ntarengwa wa paji 150 ku munsi.

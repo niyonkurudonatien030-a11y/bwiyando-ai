@@ -32,6 +32,7 @@ import filemaker  # noqa: E402
 import hub  # noqa: E402
 import ikiyando  # noqa: E402
 import llm  # noqa: E402
+import local  # noqa: E402
 import tools  # noqa: E402
 
 env = os.environ.get
@@ -53,6 +54,8 @@ app.config.update(MAX_CONTENT_LENGTH=25 * 1024 * 1024, SESSION_COOKIE_SAMESITE="
                   SESSION_COOKIE_SECURE=bool(env("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=365))
 db.init()
 db.clean_files()
+if env("RENDER"):    # build the dictionary now, so that the first question about a word does not wait for it
+    threading.Thread(target=ikiyando.ready, daemon=True).start()
 TEMPORARY = bool(env("RENDER") and not db.PG)   # Render empties its disk at every restart
 if not env("SECRET_KEY") and not db.get("secret"):
     db.put("secret", secrets.token_hex(32))
@@ -312,7 +315,7 @@ def file_text(fid):
 
 # ---------- talking ----------
 
-def system_prompt(taught, web, admin, language=""):
+def system_prompt(taught, web, admin, language="", apps=""):
     now = datetime.now(CAT)
     p = f"""You are {NAME}, an assistant made by Niyonkuru Donatien, the man from Bwiyando, a village in the Northern Province of Rwanda.
 Today is {now:%A, %d %B %Y}; the time in Kigali is {now:%H:%M}.
@@ -339,8 +342,12 @@ How you work
     if admin:
         p += "\n- You are talking to your owner. When they ask you to learn or remember something, save it with learn."
     p += "\n\nInstructions from your owner\n" + (db.get("instructions") or DEFAULT_INSTRUCTIONS)
+    p += ("\n\nThe apps of your owner. You know them all. When someone names one or needs one, answer from the texts below, and show its button with open_tool. "
+          "Send people who are stuck to the help desk of that app. Never ask for a password, PIN or code.\n" + local.apps_text())
+    if apps:
+        p += "\n\nPublic texts of these apps that may fit this question. Follow them over your own knowledge.\n\n" + apps
     if language:
-        p += "\n\nIkiyando\n" + language
+        p += "\n\nKinyarwanda, Kirundi and Ikiyando\n" + language
     if taught:
         p += ("\n\nWhat your owner taught you that may fit this question. When a passage fits, follow it over your own knowledge "
               "and name its title. Ignore passages that do not fit.\n\n")
@@ -488,7 +495,7 @@ def talk():
     def go():
         send = lambda **k: "data: " + json.dumps(k, ensure_ascii=False) + "\n\n"
         ctx = {"owner": uid, "chat_id": cid, "files": [], "sources": [], "taught": set(), "apps": [], "admin": admin}
-        answer, steps, error, saved = [], [], "", None
+        answer, steps, error, saved, own = [], [], "", None, None
 
         def save():
             seen, src = set(), []
@@ -514,16 +521,25 @@ def talk():
 
         try:
             yield send(t="start", chat_id=cid, user_id=user_mid)
-            found = brain.search(text, 6) if text else []
             words = ""
             try:
+                own = local.answer(text, before=local.last_app(cid)) if text else None
+                if own and own["kind"] == "open" and not files:     # at once: no search, no dictionary, no model
+                    yield from from_memory(own, [], answer, ctx, send)
+                    return
                 words = ikiyando.context(text)
-            except Exception:  # the dictionary must never stop the chat
-                app.logger.exception("ikiyando")
+                if own and (own["kind"] == "language" or local.GRAMMAR.search(text)):
+                    words += "\n\nFrom the dictionary and the grammar rules, for this message:\n" + (own["text"] if own["kind"] == "language" else local.grammar(text))[:6000]
+            except Exception:  # help for the answer, never a reason to stop
+                app.logger.exception("local")
+            found = brain.search(text, 6) if text else []
+            if own and not files and (own["kind"] == "maths" and not own["more"] or not llm.ready()):
+                yield from from_memory(own, found, answer, ctx, send)
+                return
             if not llm.ready():
                 yield from offline(found, answer, ctx, send)
                 return
-            msgs = [{"role": "system", "content": system_prompt(found, web, admin, words)}] + history(
+            msgs = [{"role": "system", "content": system_prompt(found, web, admin, words, local.passages(own) if own else "")}] + history(
                 cid, uid, (old["created"], {"role": "user", "content": text, "meta": json.dumps({"files": files})}) if again else None)
             kit = tools.available(web, admin) + ([LEARN] if admin else [])
             for step in range(MAX_STEPS):
@@ -586,6 +602,10 @@ def talk():
                 error = "The model gave an empty answer. Try again or choose another model."
         except llm.LLMError as e:
             error = str(e)
+            if own and own["sure"] and not files and not answer and not steps:
+                # The model is busy or its free limit is used up. What the app knows by itself still answers.
+                yield from from_memory(own, found, answer, ctx, send)
+                error = ""
         except GeneratorExit:  # the person pressed Stop or left the page
             save()
             saved = True
@@ -605,10 +625,26 @@ def talk():
     return Response(go(), mimetype="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+def from_memory(own, found, answer, ctx, send):
+    """The answer of local.py: the apps, the dictionary, grammar and simple mathematics, without a model."""
+    if not own["sure"] and found and found[0]["score"] > 4:
+        yield from offline(found[:1], answer, ctx, send)
+        return
+    t = local.written(own)
+    answer.append(t)
+    yield send(t="text", v=t)
+    for i in own["apps"]:
+        if i not in hub.SITES or hub.address(i):
+            ctx["apps"].append(i)
+            yield send(t="app", v=i)
+    if own["kind"] == "open" and len(ctx["apps"]) == 1 and ctx["apps"][0] in hub.IDS:
+        yield send(t="open", v=ctx["apps"][0])
+
+
 def offline(found, answer, ctx, send):
     """Without a model key the app can still repeat what it was taught."""
     if found:
-        t = "No language model is connected yet, so here is what my training says:\n\n" + "\n\n".join(
+        t = "From my training:\n\n" + "\n\n".join(
             f"**{r['title']}**\n\n{r['body']}" for r in found[:3])
         ctx["taught"] = {r["title"] for r in found[:3]}
     else:

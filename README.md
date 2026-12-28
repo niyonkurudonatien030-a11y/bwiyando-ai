@@ -26,6 +26,7 @@ Press **Tools** to work by hand, or just ask: the chat uses the same engines and
 | Inyandiko | opens every Word, Excel, PowerPoint, PDF, CSV and text file from an answer | `/apps/inyandiko/`, edit, calculate, save as Word, Excel or PDF |
 | Ifoto Studio | opens every picture and drawing from an answer | `/apps/ifoto/`, layers, masks, repair, filters, export |
 | Kiyando Teacher | dictionary, text checker, grammar rules, proverbs | `/apps/kiyando/`, lessons, quizzes, exams |
+| Reference dictionary | "how do you say voltage in Kinyarwanda?" | `/apps/inkoranya/`, 68,000 words, grammar rules, sentences, proverbs |
 | Inganzo Studio | writes sheet music as picture, PDF, MusicXML and sound | `/apps/inganzo/`, poems, painting, scores |
 | Ingoma Studio | makes beats | `/apps/ingoma/`, mixing, DJ, recording |
 | Urubuga | web search and reading | `/apps/urubuga/`, plus the desktop browser to download |
@@ -46,6 +47,26 @@ Good to know:
   access with `STUDIO_PASSWORD`. `DAILY_PICTURES` (30) limits the whole site. The picture is sent to Google when AI changes it.
 - PDF pages are drawn by pdf.js of Mozilla (Apache 2.0 licence, in `apps/inyandiko/web/pdf`).
 - Circuits drawn by the chat join parts with name labels instead of long wires.
+
+## Your websites, the help and Kinyarwanda
+
+**Ingazi, AmataShield, Akera, Rusha School and IMPANZI** stand under Tools too, and open when someone writes "open Ingazi" or "fungura Ingazi".
+They keep their own accounts, so they open in a new tab. Ingazi, AmataShield and Rusha already have their address. For Akera and IMPANZI sign in as
+the owner, open **Tools** and press **Add the address**.
+
+**Without any AI key** Bwiyando AI still answers about every app, opens apps, looks up words, explains grammar rules and calculates (`local.py`).
+With a key, the same texts go to the model, which says them better. When the free limit of the model is used up, the app answers by itself again.
+
+- `knowledge/apps_qa.txt`: questions and answers in English and Kinyarwanda, written by hand. Correct or add them there.
+- `knowledge/apps_pages.json`: the public pages, terms, tips and FAQ of the five websites. Make it again with `training/build_app_knowledge.py`.
+  It reads only what visitors see. The Founding Book of IMPANZI and the answers for school staff are not in it.
+
+**Help** (`static/help.js`) is a button in every tool and in the five websites. Each website has a copy with its own questions, so it works while this server
+sleeps. Harder questions come here, to `/api/help`: no account, no cookie, nothing stored. When the own texts are not enough, the model answers, at most
+`HELP_DAILY_LIMIT` (150) times a day. "Contact the help desk" opens the contact page of the app; for the tools it opens `HELP_CONTACT`.
+
+**Ikinyarwanda** in the side menu changes the buttons and texts of the chat and the tools. The words are in `static/rw.json`: `"English": "Kinyarwanda"`.
+Technical words use your approved Ikiyando words, with the English word in brackets. It is a draft: a fluent speaker should read it.
 
 ## What thinks inside
 
@@ -141,12 +162,12 @@ fingerprint (Play Console, App signing) to the list in that file. Never put `sig
 
 ## Files
 
-`app.py` pages and chat, `llm.py` model connection, `brain.py` training, `tools.py` web and tools, `filemaker.py` files,
+`app.py` pages and chat, `llm.py` model connection, `brain.py` training, `local.py` answers without a model, `tools.py` web and tools, `filemaker.py` files,
 `db.py` storage, `static/` the screen. For the tools: `hub.py` opens them, `skills.py` gives them to the model,
 `ikiyando.py` dictionary and rules, `compilers.py` programs, `engine/engine.js` calculator and circuits, `apps/` their screens.
 
 To test PostgreSQL too, set `TEST_DATABASE_URL` to an **empty** test database, never to your real one, and run `python tests/test_app.py`.
 
-Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `python tests/test_docs.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
+Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `python tests/test_docs.py`, `python tests/test_local.py`, `python tests/test_help.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
 
 Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), DejaVu fonts (free licence).

@@ -90,6 +90,8 @@ def main():
 
     # Every tool opens, with its own policy, and can be shown inside the chat page only.
     for a in c.get("/api/apps").json:
+        if a.get("site"):
+            continue        # a website of its own
         r = c.get(f"/apps/{a['id']}/")
         assert r.status_code == 200 and "frame-ancestors 'self'" in r.headers["Content-Security-Policy"], a["id"]
     assert c.get("/apps/circuit").status_code == 302 and c.get("/apps/nothing/").status_code == 404

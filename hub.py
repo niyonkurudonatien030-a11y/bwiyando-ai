@@ -1,10 +1,11 @@
-"""The tools that open inside Bwiyando AI. Each one keeps its own screen in apps/<name>.
+"""The tools that open inside Bwiyando AI, and the sister websites. Each tool keeps its own screen in apps/<name>.
 
     /apps/calculator/  /apps/circuit/  /apps/p61/  /apps/urubuga/   plain pages
     /apps/indimi/      programs, run by compilers.py
     /apps/ingoma/      beats and mixing          (its server.py is loaded here)
     /apps/inganzo/     writing, painting, scores (its server.py is loaded here)
     /apps/kiyando/     language teacher, a Flask app of its own
+    /apps/inkoranya/   reference dictionary, on the words of Kiyando Teacher (ikiyando.py)
     /apps/inyandiko/   Word, Excel, PowerPoint, PDF and text files (docs.py)
     /apps/ifoto/       photo editor; its server.py asks the image model
 
@@ -31,26 +32,50 @@ DATA = os.environ.get("DATA_DIR") or os.path.join(HERE, "data")
 CODE = ("c cpp cc h hpp ino py js ts java cs go rs php rb pl sh lua r jl kt swift dart scala hs ml fs ex exs erl lisp pas f90 vb d nim zig cr "
         "groovy raku sql asm adb cob vim pony").split()
 
-# id, name, what it does (shown to people and to the model), group, colour, file endings it opens
-CATALOG = [dict(zip(("id", "name", "about", "group", "color", "opens"), x)) for x in [
+# id, name, what it does (shown to people and to the model), the same in Kinyarwanda, group, colour, file endings it opens.
+# The order here is the order that people see.
+CATALOG = [dict(zip(("id", "name", "about", "about_rw", "group", "color", "opens"), x)) for x in [
+    ("ingazi", "Ingazi", "Professional network: skills with evidence, jobs, services, market, groups and courses.",
+     "Ihuriro ry'abanyamwuga: ubushobozi bufite ibimenyetso, akazi, serivisi, isoko, amatsinda n'amasomo.", "Business and community", "blue", []),
+    ("amatashield", "AmataShield", "Milk deals that farmers, collectors, drivers and buyers record together.",
+     "Amasezerano y'amata yandikwa hamwe n'aborozi, abakusanya, abashoferi n'abaguzi.", "Business and community", "green", []),
+    ("akera", "Akera", "Farm market for food, animals and materials, with vets and agronomists.",
+     "Isoko ry'ibiribwa, amatungo n'ibikoresho by'ubuhinzi, hamwe na ba veterineri n'abagoronome.", "Business and community", "gold", []),
     ("calculator", "Engineering calculator", "Algebra, calculus, differential equations, matrices, statistics and 106 formulas, with every step.",
-     "Engineering", "blue", []),
+     "Aljebure, calculus, inganyagaciro diferansiyeli, matrice, ibarurishamibare n'amahame 106, n'intambwe zose.", "Engineering", "blue", []),
     ("circuit", "Circuit simulator", "Place parts, wire them and watch the circuit run, with oscilloscope, spectrum and Bode plot.",
-     "Engineering", "red", ["circuit"]),
-    ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.", "Engineering", "green", CODE + ["html", "htm"]),
-    ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Engineering", "orange", []),
-    ("inyandiko", "Inyandiko", "Open, edit and save Word, Excel, PowerPoint, CSV and text files, and read PDF files.", "Documents", "blue",
-     ["docx", "xlsx", "pptx", "pdf", "csv", "tsv", "md", "txt", "log", "json", "xml", "yaml", "yml", "ini", "toml", "css", "tex", "srt", "vtt"]),
-    ("kiyando", "Kiyando Teacher", "Lessons, a 68,000-entry dictionary, a text checker, quizzes and exams.", "Languages", "gold", []),
-    ("inganzo", "Inganzo Studio", "Write poems and songs, paint, and edit music scores with a piano.", "Music and art", "orange",
-     ["musicxml", "mxl", "abc", "inganzo", "mid", "midi"]),
-    ("ifoto", "Ifoto Studio", "Edit photos with layers, masks, repair, text and filters, and draw pictures from mathematics.", "Music and art", "gold",
+     "Shyiraho ibice, ubihuze urebe inzira y'amashanyarazi ikora, harimo oscilloscope, spectrum na Bode plot.", "Engineering", "red", ["circuit"]),
+    ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.",
+     "Andika kandi ukoreshe kode mu ndimi 42, harimo Python ifite windows, charts na turtle.", "Engineering", "green", CODE + ["html", "htm"]),
+    ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Amashusho ya piano ya elegitoroniki ushobora kwiyubakira.",
+     "Engineering", "orange", []),
+    ("inganzo", "Inganzo Studio", "Write poems and songs, paint, and edit music scores with a piano.",
+     "Andika imivugo n'indirimbo, shushanya, unandike amanota y'umuziki ukoresheje piano.", "Music and art", "orange", ["musicxml", "mxl", "abc", "inganzo", "mid", "midi"]),
+    ("ifoto", "Ifoto Studio", "Edit photos with layers, masks, repair, text and filters, and draw pictures from mathematics.",
+     "Hindura amafoto ukoresheje layers, masks, gusana, inyandiko na filters, unashushanye ukoresheje imibare.", "Music and art", "gold",
      ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "ifoto"]),
-    ("ingoma", "Ingoma Studio", "Make beats, mix, master, DJ and record your voice.", "Music and art", "red", ["ingoma"]),
-    ("urubuga", "Urubuga", "Search the web and read pages without adverts.", "Everyday", "blue", []),
+    ("ingoma", "Ingoma Studio", "Make beats, mix, master, DJ and record your voice.", "Kora beats, vanga, tunganya indirimbo, ba DJ kandi ufate ijwi ryawe.",
+     "Music and art", "red", ["ingoma"]),
+    ("kiyando", "Kiyando Teacher", "Lessons, a 68,000-entry dictionary, a text checker, quizzes and exams.",
+     "Amasomo, inkoranyamagambo y'amagambo 68.000, isuzuma ry'inyandiko, ibibazo n'ibizamini.", "Languages", "gold", []),
+    ("inkoranya", "Reference dictionary", "Search 68,000 entries in English, Kinyarwanda, Kirundi and Ikiyando, with grammar rules and proverbs.",
+     "Shakisha mu magambo 68.000 y'Icyongereza, Ikinyarwanda, Ikirundi n'Ikiyando, hamwe n'amategeko y'ikibonezamvugo n'imigani.", "Languages", "green", []),
+    ("inyandiko", "Inyandiko", "Open, edit and save Word, Excel, PowerPoint, CSV and text files, and read PDF files.",
+     "Fungura, hindura kandi ubike dosiye za Word, Excel, PowerPoint, CSV n'inyandiko, unasome PDF.", "Other apps", "blue",
+     ["docx", "xlsx", "pptx", "pdf", "csv", "tsv", "md", "txt", "log", "json", "xml", "yaml", "yml", "ini", "toml", "css", "tex", "srt", "vtt"]),
+    ("urubuga", "Urubuga", "Search the web and read pages without adverts.", "Shaka kuri interineti usome paji nta matangazo.", "Other apps", "green", []),
+    ("rusha", "Rusha School", "School website and system: news, library, applications, marks, fees and messages.",
+     "Urubuga na sisitemu by'ishuri: amakuru, isomero, gusaba umwanya, amanota, amafaranga y'ishuri n'ubutumwa.", "Other apps", "gold", []),
+    ("impanzi", "IMPANZI", "Community for wisdom, projects, courses, a library and shared equipment.",
+     "Umuryango w'ubwenge, imishinga, amasomo, isomero n'ibikoresho bisangiwe.", "Other apps", "red", []),
 ]]
+# Websites of their own, with their own accounts: they open in a new tab. (known address, page to write to people)
+# The owner can change an address inside Tools, or with INGAZI_URL, AMATASHIELD_URL, AKERA_URL, RUSHA_URL, IMPANZI_URL.
+SITES = {"ingazi": ("https://inggazi.onrender.com", "/help"), "amatashield": ("https://nizidukamirwe.onrender.com", "/legal.html#report"),
+         "akera": ("", "/legal.html#report"), "rusha": ("https://rusha.onrender.com", "/contact"), "impanzi": ("", "/contact")}
 WEB = ("ingoma", "inganzo", "inyandiko", "ifoto")     # their pages are in a folder web/, next to server code that nobody may download
-IDS = [a["id"] for a in CATALOG]
+ALL = [a["id"] for a in CATALOG]
+IDS = [i for i in ALL if i not in SITES]        # the tools inside this site
 bp = Blueprint("hub", __name__)
 heavy = threading.Semaphore(2)     # rendering songs and reading scanned scores needs much memory
 _mods, _lock = {}, threading.Lock()
@@ -61,13 +86,14 @@ SAFE = "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 POLICY = {
     "calculator": "default-src 'self'; " + FONTS + "img-src 'self' data:; " + SAFE,
     "circuit": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
-    "p61": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " + SAFE,
+    "p61": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " + SAFE,
     "urubuga": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "indimi": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "ingoma": "default-src 'self' blob: data:; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
     "inganzo": "default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
     "inyandiko": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; " + SAFE,
     "ifoto": "default-src 'self'; " + FONTS + "img-src 'self' blob: data:; " + SAFE,
+    "inkoranya": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "kiyando": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
 }
 # People's own programs run in these pages. "sandbox" gives them an empty origin: they cannot touch the chat.
@@ -110,14 +136,85 @@ def inganzo():
 
 # ---------- pages ----------
 
+def address(app):
+    """The website of a sister app, or "" when nobody has said it yet."""
+    return (db.get("site:" + app) or os.environ.get(app.upper() + "_URL") or SITES[app][0]).strip().rstrip("/")
+
+
+def catalog_now():
+    return [{**a, "site": True, "url": address(a["id"]), "contact": SITES[a["id"]][1]} if a["id"] in SITES else a for a in CATALOG]
+
+
 @bp.get("/api/apps")
 def catalog():
-    return jsonify(CATALOG)
+    return jsonify(catalog_now())
 
+
+@bp.post("/api/apps/<app>/url")
+def set_address(app):
+    G["owner"]()
+    if app not in SITES:
+        raise G["Problem"]("There is no such app.", 404)
+    url = str((request.get_json(silent=True) or {}).get("url", "")).strip().rstrip("/")
+    if url and not re.fullmatch(r"https://[a-z0-9-]+(\.[a-z0-9-]+)+(/[\w./-]*)?", url, re.I):
+        raise G["Problem"]("Write the full address, such as https://akera.onrender.com")
+    db.put("site:" + app, url)
+    return jsonify(url=address(app))
+
+
+# ---------- help in every app ----------
+
+@bp.get("/help.js")
+def help_script():
+    """Our tools and the five sister apps show the same help. Each sister app also keeps a copy of its own."""
+    r = send_from_directory(os.path.join(HERE, "static"), "help.js", mimetype="text/javascript")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
+@bp.route("/api/help", methods=["GET", "POST", "OPTIONS"])
+def help_answer():
+    """Answers about the apps for everybody, also from the sister websites. No cookies, no accounts, nothing is stored."""
+    import local
+    if request.method == "OPTIONS":
+        r = Response(status=204)
+    elif request.method == "GET":
+        app = request.args.get("app", "")
+        r = jsonify(local.pack(app if app in ALL else "bwiyando"))
+    else:
+        j = request.get_json(silent=True) or {}
+        text, app, lang = str(j.get("text") or "").strip()[:600], str(j.get("app") or ""), str(j.get("lang") or "")
+        if not text:
+            raise G["Problem"]("Write a question first.")
+        if too_many("help:" + str(request.remote_addr), 30):
+            r = jsonify(error="Too many questions in one minute. Wait a little." if lang != "rw" else "Ibibazo byinshi mu munota umwe. Tegereza gato.")
+            r.status_code = 429
+        else:
+            a = local.answer(text, lang=lang if lang in ("en", "rw") else "", app=app if app in ALL else "")
+            a = local.refine(text, a, app, G["today"]()) if j.get("more") or not a["sure"] else a
+            r = jsonify(text=a["text"], sure=a["sure"], more=a["more"], lang=a["lang"], go=a["go"],
+                        open=[{"id": x["id"], "name": x["name"], "url": x["url"] if x.get("site") else request.host_url.rstrip("/") + f"/apps/{x['id']}/"}
+                              for x in catalog_now() if x["id"] in a["apps"] and (x.get("url") or not x.get("site"))])
+    r.headers["Access-Control-Allow-Origin"] = "*"
+    r.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    r.headers["Access-Control-Max-Age"] = "86400"
+    return r
 
 @bp.get("/apps/<app>")
 def add_slash(app):
     return redirect(f"/apps/{app}/" + ("?" + request.query_string.decode() if request.query_string else "")) if app in IDS else ("Not found", 404)
+
+
+LIFT = {"ifoto": 128, "circuit": 52, "inganzo": 34, "calculator": 4}        # these tools have buttons at the bottom of a phone
+
+
+def with_help(app, r):
+    """The page of a tool, with the Help button. Inside the chat the chat shows its own button, so help.js stays quiet there."""
+    r.direct_passthrough = False
+    html = r.get_data(as_text=True)
+    tag = f'<script src="/static/lang.js" defer></script><script src="/help.js" data-app="{app}" data-tool data-lift="{LIFT.get(app, 0)}" defer></script>'
+    new = Response(html.replace("</body>", tag + "</body>", 1) if "</body>" in html else html + tag, mimetype="text/html")
+    return new
 
 
 @bp.get("/apps/<app>/", defaults={"path": "index.html"})
@@ -130,6 +227,8 @@ def page(app, path):
     G["me"]()
     folder = os.path.join(APPS, app, "web") if app in WEB else os.path.join(APPS, app)
     r = send_from_directory(folder, path)
+    if path == "index.html":
+        r = with_help(app, r)
     if app == "indimi" and path.startswith(("samples/", "python/")):
         r.headers["Content-Type"] = "text/plain; charset=utf-8"     # source code, never a page
     r.headers["Content-Security-Policy"] = FRAMES.get(path, POLICY[app]) if app == "indimi" else POLICY[app]
@@ -337,6 +436,24 @@ def indimi_run():
         return jsonify(error=f"The compiler service did not work: {e}. Try again shortly."), 502
     except ValueError as e:
         return jsonify(error=str(e)), 400
+
+
+# ---------- Reference dictionary ----------
+
+@bp.get("/apps/inkoranya/api/<what>")
+def dictionary(what):
+    G["me"]()
+    q = lambda k: str(request.args.get(k, "")).strip()[:120]
+    number = lambda k: max(0, min(int(q(k)) if q(k).isdigit() else 0, 100_000))
+    if what == "search":
+        return jsonify(ikiyando.search(q("q"), q("field"), q("only") == "1", number("from"), q("letter")[:1]))
+    if what == "word":
+        return jsonify(ikiyando.word(number("id")))
+    if what == "about":
+        return jsonify(ikiyando.about())
+    if what == "book":
+        return jsonify(ikiyando.book(q("part"), q("q")))
+    return jsonify(error="no such API"), 404
 
 
 # ---------- Urubuga ----------

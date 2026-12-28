@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ 'rw' if lang in ('rw','ky') else ('rn' if lang=='rn' else 'en') }}">
+<html data-ownlang="1" lang="{{ 'rw' if lang in ('rw','ky') else ('rn' if lang=='rn' else 'en') }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{{ t('app_name') }}{% endblock %} · Ikiyando</title>
@@ -44,4 +44,5 @@
 </div></footer>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}
+<script src="/help.js" data-app="kiyando" data-tool defer></script>
 </body></html>

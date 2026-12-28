@@ -197,3 +197,8 @@ main>.warn{margin:4px 14px 6px!important;font-size:14.5px;z-index:1}
 .picbox{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:100%}.picbox .svg{align-self:stretch}
 #vopen{flex:none;margin:0 4px}
 .files{align-items:flex-start}
+
+a.tool{text-decoration:none;color:inherit}.tool>svg:last-child:not(:first-child){width:16px;height:16px;margin-left:auto;color:var(--soft);flex:none}
+.site{display:flex;flex-direction:column;gap:2px}.site .tool{flex:1}
+.under{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 6px;align-items:center}.under button{padding:7px 4px;font-size:13.5px;color:var(--blue)}.under small{font-size:13px;color:var(--soft)}
+@media(max-width:430px){.bar{gap:2px}.pill{padding:6px 8px 6px 6px;gap:5px;font-size:13.5px}.bar .ic{width:36px}}

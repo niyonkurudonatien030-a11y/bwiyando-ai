@@ -18,7 +18,7 @@ button{cursor:pointer}
 /* ---------- menu bar ---------- */
 #menubar{display:flex;gap:2px;padding:2px 6px;background:var(--bg);flex:none;position:relative;z-index:30}
 .menu{position:relative}
-.menu>button{background:none;border:0;padding:5px 10px;border-radius:4px}
+.menu>button{white-space:nowrap;background:none;border:0;padding:5px 10px;border-radius:4px}
 .menu>button:hover,.menu.open>button{background:#ddd6cc}
 .dropdown{display:none;position:absolute;top:100%;left:0;min-width:240px;background:var(--white);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0002;padding:4px 0}
 .menu.open .dropdown{display:block}
@@ -110,3 +110,5 @@ dialog footer button.pri{background:var(--accent);border-color:var(--accent);col
   #menubar{overflow-x:auto;white-space:nowrap}
   #ribbon{overflow-x:auto}
 }
+
+@media(max-width:820px){[lang=rw] #menubar{flex-wrap:wrap}}

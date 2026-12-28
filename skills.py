@@ -58,8 +58,8 @@ TOOLS = [
         {"title": S, "bpm": I, "bars": D(I, "1 to 4 bars that repeat"), "repeats": D(I, "how many times, 1 to 8"),
          "drums": {"type": "object", "description": "Keys: kick, snare, clap, hat, openhat, tom, rim, shaker"},
          "bass": S, "chords": S, "melody": S, "swing": D(N, "0 to 0.5"), "chord_sound": D(S, "piano, epiano, organ, strings or inanga")}, ["title", "bpm", "bars"]),
-    _fn("open_tool", "Show a button that opens one of the tools in this site, when the person wants to work by hand: " + " ".join(
-        f"{a['id']}: {a['about']}" for a in hub.CATALOG), {"tool": {"type": "string", "enum": hub.IDS}}, ["tool"]),
+    _fn("open_tool", "Show a button that opens one of the apps: the tools in this site, when the person wants to work by hand, and the sister websites. " + " ".join(
+        f"{a['id']}: {a['about']}" for a in hub.CATALOG), {"tool": {"type": "string", "enum": hub.ALL}}, ["tool"]),
 ]
 OWNER = [_fn("read_my_code", "Read the source code of the owner's own projects: p61 (piano firmware in C) or urubuga (desktop browser in Python). "
              "Without a file it lists the files.", {"project": {"type": "string", "enum": ["p61", "urubuga"]}, "file": S, "offset": I}, ["project"])]
@@ -165,6 +165,8 @@ def run(name, a, ctx, save):
         t = next((x for x in hub.CATALOG if x["id"] == a["tool"]), None)
         if not t:
             raise ValueError("There is no such tool.")
+        if t["id"] in hub.SITES and not hub.address(t["id"]):
+            return f"The website address of {t['name']} is not known yet. The owner can add it under Tools."
         if t["id"] not in ctx["apps"]:
             ctx["apps"].append(t["id"])
         return f"The person sees a button that opens {t['name']}."
