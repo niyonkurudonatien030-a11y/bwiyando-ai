@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_about') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_about') }}</h1>
+<section class="card prose">
+<p><b>Ikiyando</b> (Kiyando) is a consistent scientific Kinyarwanda: Kinyarwanda and Kirundi grammar and words, plus the coined scientific vocabulary of Niyonkuru Donatien, "the man from Bwiyando", Electronics and Telecommunication Engineering student at the University of Rwanda, College of Science and Technology. Built with Claude (Anthropic) as AI assistant.</p>
+<p>Every coined term is offered as three alternatives on three different Bantu roots (A = ka/ha, I = n/ki/ri, U = ru/mu/bu/ku). Only the author chooses. This site marks his choices as <span class="tag ok">{{ t('approved') }}</span> and everything else as <span class="tag warn">{{ t('proposed') }}</span>.</p>
+<p>The naming conventions (SI units, elements, inorganic and organic compounds, biochemistry, taxonomy, genetics, medicine) are the architecture of the language. They are taught in the Lessons and tested in practice, quizzes and exams.</p>
+<h2>Database</h2>
+<ul>
+<li>{{ '{:,}'.format(m.entries|int) }} English headwords with Kinyarwanda and Kirundi words (sources: Iriza-Starter 2006, Kinyarwanda word lists, Cox Kirundi dictionary, Kirundi word lists, FSI Kirundi course, project records).</li>
+<li>{{ m.approved }} approved Ikiyando terms; {{ '{:,}'.format(m.alts|int) }} proposed alternatives.</li>
+<li>{{ m.rules }} grammar and naming rules with examples; {{ '{:,}'.format(m.sentences|int) }} sentences ({{ m.curated }} curated in four languages, {{ '{:,}'.format(m.generated|int) }} generated from templates with correct class agreement).</li>
+<li>Checks (sound rules, agreement, vocabulary status, foreign-word signals) are rows in the <code>check_rules</code> table; agreement forms are rows in <code>noun_classes</code>.</li>
+<li>Kinyarwanda grammar lessons R1–R11 follow the REB secondary syllabus (S4–S6): noun structure, sound rules, compound nouns, adjectives, pronouns, verb parts, tenses, moods, invariable words, sentence parts and oral-literature genres. They are written in our own words.</li>
+<li>{{ m.proverbs }} proverbs with meanings and {{ m.insigamigani }} insigamigani; {{ '{:,}'.format(m.corpus_words|int) }} Kinyarwanda word forms from the sources below are used by the checker so real Kinyarwanda words are not flagged as unknown ({{ '{:,}'.format(m.corpus_new|int) }} of them were new to the dictionary).</li>
+</ul>
+<h2>Kinyarwanda sources studied</h2>
+<ul>{% for s in sources %}<li>{{ s.title }} — {{ s.used_for }}</li>{% endfor %}</ul>
+<p class="muted">From copyrighted books only grammar facts and a word list are used; no passages are copied. The two readings are the author's own works.</p>
+<p class="muted">Database built {{ m.built }} UTC. Kirundi sentences are machine-drafted and await review by native speakers.</p>
+</section>
+{% endblock %}

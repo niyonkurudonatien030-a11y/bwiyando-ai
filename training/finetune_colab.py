@@ -1,12 +1,16 @@
-"""Fine-tune your own small model on training.jsonl (Train > Backup > Download training.jsonl).
+"""Fine-tune your own small model on the Ikiyando data and on your lessons.
 
-In Google Colab: Runtime > Change runtime type > GPU, upload this file and training.jsonl, then run:
+In Google Colab: Runtime > Change runtime type > GPU. Upload this file, data/ikiyando_sft.jsonl.gz and, if you have it,
+training.jsonl (Train > Backup > Download training.jsonl). Then run:
     !pip install -q -U transformers peft accelerate
     !python finetune_colab.py
 
-You need at least a few hundred good lessons before this beats the normal training panel.
 The result is the folder bwiyando-model: a complete model that vLLM can serve, or that you can convert for Ollama.
+Measure it with training/evaluate.py before you use it: a small model can learn the words and still reason worse.
+The preference pairs in data/ikiyando_dpo.jsonl.gz are for a second round with the DPOTrainer of the trl library.
 """
+import glob
+import gzip
 import json
 import random
 
@@ -15,7 +19,7 @@ from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 BASE = "Qwen/Qwen2.5-1.5B-Instruct"  # a small open model that fits a free Colab GPU
-EPOCHS, BATCH, RATE, MAX_LEN = 3, 4, 2e-4, 768
+EPOCHS, BATCH, RATE, MAX_LEN = 1, 4, 2e-4, 768  # use 3 epochs when you train only on a few hundred lessons
 
 tok = AutoTokenizer.from_pretrained(BASE)
 gpu = "cuda" if torch.cuda.is_available() else "cpu"
@@ -24,8 +28,13 @@ model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,
                                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj"]))
 model.print_trainable_parameters()
 
+files = [f for f in glob.glob("*sft.jsonl*") + glob.glob("data/*sft.jsonl*") + glob.glob("training.jsonl*")]
+if not files:
+    raise SystemExit("Upload ikiyando_sft.jsonl.gz or training.jsonl next to this file first.")
+print("Reading", files)
+lines = [x for f in files for x in (gzip.open if f.endswith(".gz") else open)(f, "rt", encoding="utf-8") if x.strip()]
 data = []
-for line in open("training.jsonl", encoding="utf-8"):
+for line in lines:
     m = json.loads(line)["messages"]
     before = tok.apply_chat_template(m[:-1], tokenize=False, add_generation_prompt=True)
     a = tok(before, add_special_tokens=False)["input_ids"]

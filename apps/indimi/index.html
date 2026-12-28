@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indimi: write and run code in many languages</title>
+  <meta name="description" content="Write, compile and run programs in many programming languages, and find the official site and documentation of each one.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#/"><img src="icon.svg" alt="" width="32" height="32"> Indimi</a>
+    <nav aria-label="Main">
+      <a href="#/code" data-view="code">Code</a>
+      <a href="#/compare" data-view="compare">Compare</a>
+      <a href="#/" data-view="languages">Languages</a>
+    </nav>
+  </header>
+
+  <main id="languages" hidden>
+    <div class="intro">
+      <h1>Pick a language</h1>
+      <p id="count"></p>
+    </div>
+    <div class="filters">
+      <label class="search">
+        <span class="visually-hidden">Search languages</span>
+        <input id="search" type="search" placeholder="Search by name or use, for example games" autocomplete="off">
+      </label>
+      <div id="groups" class="chips" role="group" aria-label="Kind of language"></div>
+    </div>
+    <div id="cards"></div>
+  </main>
+
+  <main id="code" hidden>
+    <h1 class="visually-hidden">Code</h1>
+    <div class="toolbar">
+      <label>Language <select id="language"></select></label>
+      <label>Version <select id="version"></select></label>
+      <span class="links"><a id="site" target="_blank" rel="noopener">Official site</a>
+        <a id="docs" target="_blank" rel="noopener">Documentation</a></span>
+      <button id="run" class="primary" title="Ctrl+Enter">Run</button>
+    </div>
+    <div class="workspace">
+      <section class="left" aria-label="Your code">
+        <div id="editor" class="editor">
+          <div id="gutter" aria-hidden="true"></div>
+          <div class="stack">
+            <pre id="paint" aria-hidden="true"></pre>
+            <textarea id="source" aria-label="Code editor. Press Escape, then Tab, to leave." spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <select id="examples" aria-label="Examples" hidden></select>
+          <button id="reset">Reset to example</button>
+          <button id="open">Open file</button>
+          <button id="download">Download</button>
+          <button id="copy">Copy</button>
+          <button id="share">Copy share link</button>
+          <input id="file" type="file" hidden>
+        </div>
+      </section>
+      <section class="right" aria-label="Result">
+        <details id="input-box">
+          <summary>Input for the program</summary>
+          <textarea id="stdin" aria-label="Input for the program" rows="4" spellcheck="false" placeholder="Type what the program should read, one value per line"></textarea>
+        </details>
+        <p id="status" role="status">Press Run to see the result here.</p>
+        <div id="result" tabindex="0" aria-label="Program output"></div>
+        <iframe id="preview" title="Page preview" sandbox="allow-scripts allow-modals allow-forms" hidden></iframe>
+        <div id="stage"></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="compare" hidden>
+    <div class="intro">
+      <h1>One program, two languages</h1>
+      <p>Both programs do the same thing: greet, print the squares of 1 to 5, then print their sum.</p>
+    </div>
+    <div class="pair">
+      <section><label>First language <select class="pick"></select></label>
+        <pre class="listing" tabindex="0"></pre><a class="button">Open in editor</a></section>
+      <section><label>Second language <select class="pick"></select></label>
+        <pre class="listing" tabindex="0"></pre><a class="button">Open in editor</a></section>
+    </div>
+  </main>
+
+  <footer class="for-local">Local mode: programs run on this computer when it has the compiler. Run only code that you trust.
+    Other languages go to Wandbox or Compiler Explorer. Programs save their files in the folder <b>my-files</b>.</footer>
+  <footer class="for-web">
+    Programs are sent to <a href="https://wandbox.org" target="_blank" rel="noopener">Wandbox</a> or
+    <a href="https://godbolt.org" target="_blank" rel="noopener">Compiler Explorer</a> to run, so leave out
+    passwords and private data. HTML, browser JavaScript, and Python with windows or charts stay on your device.
+  </footer>
+  <div id="toast" role="status"></div>
+</body>
+</html>

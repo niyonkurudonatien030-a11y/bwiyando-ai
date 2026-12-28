@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ cur.title if cur else t('nav_readings') }}{% endblock %}
+{% block body %}
+{% if cur %}
+<p><a href="{{ url_for('readings') }}">← {{ t('nav_readings') }}</a></p>
+<h1>{{ cur.title }}</h1>
+<p class="muted">{{ cur.kind }} · {{ cur.author }}</p>
+<p class="lead">{{ cur.intro_rw if lang in ('rw','rn','ky') else cur.intro_en }}</p>
+<section class="card reading"><pre class="poem">{{ cur.text }}</pre></section>
+<p class="muted">Paste any line into the <a href="{{ url_for('checker') }}">{{ t('nav_checker') }}</a> to see how each word is analysed.</p>
+{% else %}
+<h1>{{ t('nav_readings') }}</h1>
+<p class="lead">{{ t('readings_intro') }}</p>
+<div class="grid">{% for r in rows %}
+<a class="card tile" href="{{ url_for('readings', code=r.code) }}"><h3>{{ r.title }}</h3><p class="muted">{{ r.kind }} · {{ r.author }}</p><p>{{ r.intro_rw if lang in ('rw','rn','ky') else r.intro_en }}</p></a>
+{% endfor %}</div>
+{% endif %}
+{% endblock %}

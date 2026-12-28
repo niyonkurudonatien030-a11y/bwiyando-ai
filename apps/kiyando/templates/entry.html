@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ e['en'] }}{% endblock %}
+{% block body %}
+<p class="crumbs"><a href="{{ url_for('vocab') }}">{{ t('nav_vocab') }}</a> › {{ e['field'] }}</p>
+<h1>{{ e['en'] }}</h1>
+{% if e['approved'] %}
+<div class="bigword"><span class="tag ok">{{ t('approved') }}</span><b>{{ e['approved'] }}</b>
+  {% if e['plural'] %}<span>{{ t('plural_word') }}: {{ e['plural'] }}</span>{% endif %}
+  {% if e['cls'] %}<span>{{ t('class_word') }} {{ e['cls_all'] }}</span>{% endif %}
+  <small>{{ t('source') }}: {{ e['ap_source'] }}</small></div>
+{% elif alts %}<p class="tag warn">{{ t('proposed') }}</p>{% endif %}
+{% if nc %}{% set a = jl(nc['rw']) %}{% set w = e['approved'].split('/')[0].split(' (')[0]|trim %}
+<p class="agree"><b>{{ a.dem }}</b> {{ w[1:] if w[:1] in 'aiu' else w }} · {{ w }} <b>{{ a.conn_el }}</b>umunyeshuri · {{ w }} <b>{{ a.one }}</b> · {{ w }} <b>{{ 'nini' if a.adj=='n' else a.adj ~ 'nini' }}</b></p>{% endif %}
+<div class="cols2">
+  <div class="card"><h3>{{ t('kinyarwanda') }}</h3><p>{% for r in rw %}{{ r['word'] }}{{ ' · ' if not loop.last }}{% else %}—{% endfor %}</p></div>
+  <div class="card"><h3>{{ t('kirundi') }}</h3><p>{% for r in rn %}{{ r['word'] }}{{ ' · ' if not loop.last }}{% else %}—{% endfor %}</p></div>
+</div>
+{% if alts %}
+<h2>{{ t('alternatives') }}</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th></th><th>{{ t('kiyando') }}</th><th>{{ t('plural_word') }}</th><th>{{ t('definition') }}</th><th>{{ t('root') }}</th><th>{{ t('field') }}</th></tr></thead>
+<tbody>{% for a in alts %}<tr><td><b>{{ a['alt'] }}</b></td><td>{{ a['word'] }}</td><td>{{ a['plural'] }}</td><td>{{ a['def'] }}</td><td class="muted">{{ a['root'] }}</td><td class="muted">{{ a['field'] }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if sents %}<h2>{{ t('nav_sentences') }}</h2><div class="sentlist">{% for s in sents %}{% include '_sentence.html' %}{% endfor %}</div>{% endif %}
+{% endblock %}

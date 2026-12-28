@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_checker') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_checker') }}</h1>
+<p class="lead small">{{ t('checker_intro') }}</p>
+<form method="post" class="checkform">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <textarea name="text" rows="6" placeholder="Aka kabanguro karakora mu gasoro. Inshibe y'umubiri ni ingenzi.">{{ text }}</textarea>
+  <button class="btn">{{ t('check') }}</button>
+</form>
+{% if res %}
+<div class="checkout">
+  <p class="counts"><span class="tag ok">{{ res.approved }} {{ t('approved') }}</span>
+    {% for k, v in res.counts.items() %}<span class="tag {{ k }}">{{ v }} {{ k }}</span>{% endfor %}</p>
+  <div class="annot" id="annot" data-text="{{ text }}" data-marks='{{ (res.marks + res.issues)|tojson }}'></div>
+  {% if not res.issues %}<p class="ok big">{{ t('no_issues') }}</p>{% endif %}
+  <ul class="issues">{% for i in res.issues %}
+    <li class="{{ i.severity }}"><b>{{ i.word }}</b> <span class="tag {{ i.severity }}">{{ i.severity }}</span> {{ i.message }}
+    {% if i.rule_ref %}<a class="ruleref" href="{{ url_for('lesson', code=i.rule_ref) }}">{{ t('rule') }} {{ i.rule_ref }}</a>{% endif %}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}

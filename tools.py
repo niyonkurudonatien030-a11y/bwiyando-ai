@@ -13,6 +13,7 @@ import brain
 import db
 import filemaker
 import llm
+import skills
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; BwiyandoAI/1.0)", "Accept-Language": "en,rw;q=0.8,fr;q=0.6"}
 TAVILY = os.environ.get("TAVILY_API_KEY", "").strip()
@@ -55,11 +56,13 @@ IMAGE = _fn("create_image", "Paint a realistic picture or illustration from a de
             {"title": S, "description": S}, ["title", "description"])
 
 
-def available(web):
-    return BASE + ([IMAGE] if llm.IMAGE_MODEL else []) + (WEB if web else [])
+def available(web, admin=False):
+    return BASE + skills.TOOLS + (skills.OWNER if admin else []) + ([IMAGE] if llm.IMAGE_MODEL else []) + (WEB if web else [])
 
 
 def label(name, args):
+    if name in skills.NAMES:
+        return skills.label(name, args)
     a = lambda k: str(args.get(k) or "")[:80]
     return {
         "web_search": f"Searching the web for “{a('query')}”",
@@ -201,6 +204,8 @@ def save_file(ctx, name, data, text=""):
 
 def run(name, args, ctx):
     """Do the work and return text for the model. ctx collects files and sources for the page."""
+    if name in skills.NAMES:
+        return skills.run(name, args, ctx, save_file)
     if name == "web_search":
         found = web_search(args["query"])
         for t, u, _ in found[:6]:

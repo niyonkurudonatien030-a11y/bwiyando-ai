@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingoma Studio</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div id="brand"><span class="logo"></span>Ingoma <b>Studio</b></div>
+  <nav id="rooms">
+    <button data-room="studio" class="on">Studio</button>
+    <button data-room="dj">DJ</button>
+    <button data-room="record">Record</button>
+    <button data-room="player">Player</button>
+    <button data-room="feed">Feed</button>
+  </nav>
+  <div id="transport">
+    <button id="t-play" title="Play / stop (Space)">&#9654;</button>
+    <button id="t-rec" title="Record (R)">&#9679;</button>
+    <label class="mode"><input type="checkbox" id="t-song" checked> Song</label>
+    <label>BPM <input id="t-bpm" type="number" min="40" max="240" step="0.5" value="96"></label>
+    <span id="t-pos">1.1.1</span>
+    <canvas id="t-meter" width="120" height="18"></canvas>
+  </div>
+  <div id="title-box"><input id="p-title" value="Ingoma" title="Song title"><button id="b-save" title="Save (Ctrl+S)">Save</button><button id="b-export">Export &#9662;</button></div>
+</header>
+
+<div id="export-menu" class="pop hidden">
+  <button data-x="wav">Render WAV</button>
+  <button data-x="master">Render + master&hellip;</button>
+  <button data-x="stems">Export stems</button>
+  <button data-x="midi">Export MIDI</button>
+  <button data-x="json">Save project file (.ingoma.json)</button>
+  <button data-x="open">Open project file&hellip;</button>
+  <button data-x="share">Share page&hellip;</button>
+  <button data-x="publish">Publish to feed&hellip;</button>
+  <button data-x="demo">Load demo song</button>
+  <button data-x="new">New empty song</button>
+  <button data-x="backup">Download backup of everything (.zip)</button>
+  <button data-x="restore">Restore a backup&hellip;</button>
+</div>
+<div id="cloud-note" class="hidden">This free online server forgets files when it sleeps. Use <b>Export</b> to keep your project file before you leave, and open it again when you come back. <button id="cloud-x">OK</button></div>
+
+<main>
+<!-- ================================================================== STUDIO -->
+<section id="studio" class="room on">
+  <aside id="browser">
+    <h3>Browser</h3>
+    <div class="group"><h4>Drums</h4><div id="br-drums"></div></div>
+    <div class="group"><h4>Synth</h4><div id="br-synth"></div></div>
+    <div class="group"><h4>P61 piano</h4><div id="br-p61"></div></div>
+    <div class="group"><h4>Samples &amp; recordings</h4><div id="br-samples"></div><button id="br-import">Import audio&hellip;</button></div>
+  </aside>
+  <div id="studio-main">
+    <div class="panel" id="rack">
+      <div class="phead"><b>Channel rack</b>
+        <select id="pat-select"></select>
+        <button id="pat-new" title="New pattern">+ Pattern</button>
+        <select id="pat-len"><option>16</option><option>32</option><option>64</option></select>
+        <label class="sw">Swing <input id="swing" type="range" min="0" max="0.6" step="0.01" value="0.12"></label>
+        <button id="rack-clear">Clear</button>
+      </div>
+      <div id="rack-rows"></div>
+    </div>
+    <div class="panel" id="pianoroll">
+      <div class="phead"><b>Piano roll</b> <span id="pr-chan">&mdash;</span>
+        <label>Snap <select id="pr-snap"><option value="1">1/16</option><option value="2" selected>1/8</option><option value="4">1/4</option></select></label>
+        <label>Length <select id="pr-len"><option value="1">1/16</option><option value="2" selected>1/8</option><option value="4">1/4</option><option value="8">1/2</option><option value="16">1 bar</option></select></label>
+        <span class="hint">click: add &middot; drag right edge: length &middot; right-click: delete</span></div>
+      <div class="scroll"><canvas id="pr-canvas"></canvas></div>
+    </div>
+    <div class="panel" id="playlist">
+      <div class="phead"><b>Playlist</b> <span class="hint">click an empty place to paint the selected pattern &middot; drag to move &middot; right-click to delete</span></div>
+      <div class="scroll"><canvas id="pl-canvas"></canvas></div>
+    </div>
+    <div class="panel" id="mixer">
+      <div class="phead"><b>Mixer</b> <button id="mx-add">+ Track</button></div>
+      <div id="mx-strips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== DJ -->
+<section id="dj" class="room">
+  <div id="decks">
+    <div class="deck" id="deckA"></div>
+    <div id="djmixer">
+      <div class="vus"><canvas id="vuA" width="14" height="150"></canvas><canvas id="vuM" width="14" height="150"></canvas><canvas id="vuB" width="14" height="150"></canvas></div>
+      <label>Master <input id="dj-master" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+      <div class="xf"><span>A</span><input id="dj-xf" type="range" min="0" max="1" step="0.001" value="0.5"><span>B</span></div>
+      <select id="dj-curve"><option value="0">Smooth fade</option><option value="1">Scratch cut</option></select>
+      <button id="dj-video">Video out</button>
+      <button id="dj-rec">&#9679; Record mix</button>
+      <button id="dj-auto">Auto-mix</button>
+      <canvas id="dj-vmix" width="320" height="180"></canvas>
+    </div>
+    <div class="deck" id="deckB"></div>
+  </div>
+  <div class="panel" id="djlib">
+    <div class="phead"><b>Library</b> <input id="lib-search" placeholder="Search"> <button id="lib-add">Add music or video&hellip;</button>
+      <span class="hint">double-click to load into the free deck &middot; green key = mixes well with the playing track</span></div>
+    <table id="lib-table"><thead><tr><th>Title</th><th>BPM</th><th>Key</th><th>Length</th><th>LUFS</th><th>Type</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<!-- ================================================================== RECORD -->
+<section id="record" class="room">
+  <div class="panel rec-top">
+    <div class="phead"><b>Recorder</b> <span class="hint">records over the Studio song; each take lands on the playlist where it began</span></div>
+    <div class="rec-controls">
+      <label>Input <select id="rec-input"><option value="">default microphone</option></select></label>
+      <button id="rec-enable">Allow microphone</button>
+      <label>Track <select id="rec-track"></select></label>
+      <label>Start at bar <input id="rec-bar" type="number" min="1" value="3" style="width:60px"></label>
+      <label><input type="checkbox" id="rec-count" checked> 1-bar count-in</label>
+      <label><input type="checkbox" id="rec-click" checked> Metronome</label>
+      <label><input type="checkbox" id="rec-monitor"> Hear myself</label>
+      <label>Latency fix <input id="rec-lat" type="number" value="0" step="5" style="width:70px"> ms</label>
+      <button id="rec-go" class="big red">&#9679; Record</button>
+    </div>
+    <canvas id="rec-meter" width="600" height="26"></canvas>
+    <div id="rec-status" class="hint"></div>
+  </div>
+  <div class="panel"><div class="phead"><b>Takes</b></div><div id="takes"></div></div>
+</section>
+
+<!-- ================================================================== PLAYER -->
+<section id="player" class="room">
+  <div id="pl-left" class="panel">
+    <div class="phead"><b>Media</b> <input id="pm-search" placeholder="Search"> <button id="pm-add">Add&hellip;</button></div>
+    <div id="pm-list"></div>
+  </div>
+  <div id="pl-right">
+    <div id="pm-stage"><video id="pm-video" playsinline></video><canvas id="pm-vis"></canvas><div id="pm-title">Choose music or a video</div></div>
+    <div class="pm-controls">
+      <button id="pm-prev">&#9198;</button><button id="pm-play">&#9654;</button><button id="pm-next">&#9197;</button>
+      <input id="pm-seek" type="range" min="0" max="1000" value="0"><span id="pm-time">0:00 / 0:00</span>
+      <label>Speed <select id="pm-speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+      <button id="pm-shuffle" title="Shuffle">&#8644;</button><button id="pm-repeat" title="Repeat">&#8635;</button>
+      <button id="pm-ab" title="A-B loop for practice">A-B</button>
+      <button id="pm-full" title="Full screen">&#9974;</button>
+      <input id="pm-vol" type="range" min="0" max="1" step="0.01" value="0.9">
+    </div>
+    <div class="panel"><div class="phead"><b>Queue</b></div><div id="pm-queue"></div></div>
+  </div>
+</section>
+
+<!-- ================================================================== FEED -->
+<section id="feed" class="room">
+  <div class="panel"><div class="phead"><b>Feed</b> <span class="hint">songs published from this computer; fork one to remix it</span></div><div id="feed-list"></div></div>
+  <div class="panel"><div class="phead"><b>My projects</b></div><div id="proj-list"></div></div>
+</section>
+</main>
+
+<div id="toast"></div>
+<div id="dlg" class="hidden"><div class="box"><h3 id="dlg-title"></h3><div id="dlg-body"></div><div class="btns"><button id="dlg-cancel">Cancel</button><button id="dlg-ok" class="primary">OK</button></div></div></div>
+<input type="file" id="file-in" class="hidden">
+<script src="app.js"></script>
+</body>
+</html>

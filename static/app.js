@@ -68,9 +68,10 @@ function fileCard(f) {
     return b;
   }
   const what = [icon("file"), el("span", {}, el("b", { textContent: f.name, title: f.name }), el("small", { textContent: `${ext(f.name).toUpperCase() || "File"}, ${size(f.size)}` }))];
-  const down = el("a", { className: "ic", href: url, download: f.name, title: "Download" }, icon("down"));
+  const down = el("a", { className: "ic", href: url, download: f.name, title: "Download" }, icon("down")), home = toolFor(f);
   down.setAttribute("aria-label", "Download " + f.name);
-  const card = el("div", { className: "file" }, NOVIEW.includes(ext(f.name)) ? el("div", { className: "what" }, ...what) : el("button", { type: "button", onclick: () => view(f) }, ...what), down);
+  const card = el("div", { className: "file" }, NOVIEW.includes(ext(f.name)) ? el("div", { className: "what" }, ...what) : el("button", { type: "button", onclick: () => view(f) }, ...what),
+    home && el("button", { type: "button", className: "openin", textContent: "Open in " + home.name.split(" ")[0], onclick: () => openTool(home.id, f) }), down);
   if (!f.mime.startsWith("audio/") || ext(f.name) === "mid") return card;
   const box = el("div", { style: "width:100%" }, card);
   box.append(el("audio", { controls: true, preload: "none", src: url + "?view=1", style: "margin-top:8px" }));
@@ -145,7 +146,9 @@ function mine(m) {
 function ai() {
   const n = { box: el("div", { className: "ai" }), steps: el("ul", { className: "steps", hidden: true }), wait: el("div", { className: "wait" }, ...Array.from({ length: 5 }, () => el("i"))), body: el("div"), files: el("div", { className: "files", hidden: true }), end: el("div") };
   n.wait.setAttribute("aria-label", "Thinking");
-  n.box.append(n.steps, n.body, n.wait, n.files, n.end);
+  n.apps = el("div", { className: "files", hidden: true });
+  n.box.append(n.steps, n.body, n.wait, n.files, n.apps, n.end);
+  n.app = (id) => { const t = tool(id); if (!t) return; n.apps.hidden = false; n.apps.append(toolCard(t)); };
   n.step = (t) => { n.steps.hidden = false; n.steps.append(el("li", { textContent: t })); };
   n.file = (f) => { n.files.hidden = false; n.files.append(fileCard(f)); };
   n.text = (t) => n.body.replaceChildren(md(t));
@@ -173,7 +176,7 @@ function draw() {
   document.body.classList.toggle("empty", !S.msgs.length);
   $("msgs").replaceChildren(...S.msgs.map((m) => {
     if (m.role === "user") return mine(m);
-    const n = ai(); (m.meta.steps || []).forEach(n.step); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); n.finish(m);
+    const n = ai(); (m.meta.steps || []).forEach(n.step); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); (m.meta.apps || []).forEach(n.app); n.finish(m);
     return n.box;
   }));
 }
@@ -205,6 +208,7 @@ async function ask({ text = "", files = null, redo = null }) {
         else if (e.t === "text") { out.content += e.v; timer ??= setTimeout(paint, 70); }
         else if (e.t === "step") { n.step(e.v); stick(); }
         else if (e.t === "file") { n.file(e.v); stick(); }
+        else if (e.t === "app") { n.app(e.v); stick(); }
         else if (e.t === "done") { out.id = e.id; out.meta = e.meta; done = true; }
       }
     }
@@ -276,7 +280,7 @@ async function loadList() {
   }
   if (!rows.length) list.append(el("p", { textContent: q ? "No chat has these words." : "Your chats will be listed here." }));
 }
-function leave() { S.busy?.abort(); S.busy = null; S.redo = null; $("vclose").onclick(); if ("speechSynthesis" in window) speechSynthesis.cancel(); if (phone()) side(false); }
+function leave() { hideTool(); S.busy?.abort(); S.busy = null; S.redo = null; $("vclose").onclick(); if ("speechSynthesis" in window) speechSynthesis.cancel(); if (phone()) side(false); }
 function fresh() { leave(); S.chat = null; S.msgs = []; history.replaceState(null, "", location.pathname); $("title").textContent = S.me.name || "Bwiyando AI"; draw(); ready(); document.querySelectorAll(".chat.on").forEach((x) => x.classList.remove("on")); if (!phone()) box.focus(); }
 async function open(id) {
   leave();
@@ -288,9 +292,55 @@ $("new").onclick = $("new2").onclick = fresh;
 function side(on) { document.body.classList.toggle("closed", !on); if (!phone()) store.set("side", on ? "1" : "0"); }
 $("show").onclick = () => side(true); $("hide").onclick = $("shade").onclick = () => side(false);
 
+/* ---------- Tools ---------- */
+const tool = (id) => (S.tools || []).find((t) => t.id === id);
+const toolFor = (f) => (S.tools || []).find((t) => t.opens.includes(ext(f.name)));
+const frames = {};
+let shown = null;
+function toolCard(t) {
+  const b = el("button", { type: "button", className: "tool", onclick: () => openTool(t.id) }, icon("t-" + t.id), el("span", {}, el("b", { textContent: t.name }), el("small", { textContent: t.about })));
+  b.style.setProperty("--c", `var(--${t.color})`);
+  return b;
+}
+function openTool(id, file) {
+  const t = tool(id); if (!t) return;
+  if (file && frames[id]) {
+    if (!confirm(`Open ${file.name} in ${t.name}? Work there that you have not saved will be lost.`)) return;
+    frames[id].remove(); delete frames[id];
+  }
+  const address = `/apps/${id}/` + (file ? `?file=${encodeURIComponent(file.id)}&name=${encodeURIComponent(file.name)}` : "");
+  if (!frames[id]) {
+    const f = frames[id] = el("iframe", { title: t.name, src: address });
+    f.allow = "microphone; autoplay; clipboard-write; fullscreen; midi";
+    f.onload = () => dress(f);
+    $("aframes").append(f);
+  }
+  for (const k in frames) frames[k].hidden = k !== id;
+  $("aname").textContent = t.name; $("anew").href = `/apps/${id}/`;
+  $("tools").close(); $("appview").hidden = false; if (phone()) side(false);
+  if (shown !== id) { shown = id; history.pushState({ tool: id }, "", location.href); }
+  frames[id].focus();
+}
+// The same light or dark look as the chat, for the tools that have both.
+function dress(f) { try { f.contentDocument.documentElement.dataset.theme = document.documentElement.dataset.theme; } catch {} }
+function hideTool() { shown = null; $("appview").hidden = true; }
+$("aback").onclick = hideTool;
+$("aclose").onclick = () => { const id = shown; if (!confirm("Close this tool? Work that you have not saved will be lost.")) return; hideTool(); frames[id]?.remove(); delete frames[id]; };
+addEventListener("popstate", hideTool);
+$("opentools").onclick = $("pilltools").onclick = () => { if (phone()) side(false); $("tools").showModal(); };
+function drawTools() {
+  const groups = [...new Set(S.tools.map((t) => t.group))];
+  $("toolgrid").replaceChildren(...groups.flatMap((g) => [el("h3", { textContent: g }), el("div", { className: "toolrow" }, ...S.tools.filter((t) => t.group === g).map(toolCard))]));
+}
+// A tool can send text to the chat, such as "explain this page". The person still presses Send.
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || typeof e.data?.ask !== "string" || !Object.values(frames).some((f) => f.contentWindow === e.source)) return;
+  hideTool(); box.value = e.data.ask.slice(0, 20000); grow(); box.focus();
+});
+
 /* ---------- Theme and sign-in ---------- */
 function theme(t) { document.documentElement.dataset.theme = t; document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#1a211d" : "#ffffff"; $("theme").lastElementChild.textContent = t === "dark" ? "Light mode" : "Dark mode"; }
-$("theme").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; theme(t); store.set("theme", t); };
+$("theme").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; theme(t); store.set("theme", t); Object.values(frames).forEach(dress); };
 theme(document.documentElement.dataset.theme);
 
 document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => b.closest("dialog").close(); });
@@ -337,10 +387,12 @@ async function loadModels() { if (got) return; try { const m = await api("/train
 
 /* ---------- Start ---------- */
 const IDEAS = [
-  ["Explain Ohm’s law with an example", "Explain Ohm’s law step by step with an example of a solar lamp."],
+  ["Solve a circuit", "A 12 V battery feeds a red LED through a 470 Ω resistor. Solve the circuit step by step and let me open it in the simulator."],
+  ["Integrate x² sin x, with every step", "Integrate x^2 * sin(x) and show every step."],
+  ["Translate science into Ikiyando", "What are the Ikiyando words for voltage, mineral and matrix? Use each one in a short sentence."],
+  ["Make a beat", "Make a 4-bar beat at 100 BPM with drums, a bass line, chords on the inanga and a melody."],
   ["Make a business plan in Word", "Make a Word document: a two-page business plan for a small bakery in Musanze. Ask me nothing, use sensible examples and mark them as examples."],
   ["Find today’s news from Rwanda", "Search the web for today’s most important news from Rwanda and summarise it with links."],
-  ["Compose a short melody", "Compose a calm 8-bar melody for piano with left-hand chords."],
 ];
 $("ideas").append(...IDEAS.map(([t, q]) => el("button", { type: "button", textContent: t, onclick: () => { box.value = q; grow(); box.focus(); } })));
 async function start() {
@@ -348,6 +400,7 @@ async function start() {
   document.title = S.me.name; document.querySelector("[data-name]").textContent = S.me.name;
   $("train").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
   if (S.me.locked) { fresh(); return askLogin(true); }
+  try { S.tools = await api("/apps"); drawTools(); } catch (e) { toast(e.message); }
   loadList();
   const id = location.hash.slice(1);
   if (id) open(id); else fresh();

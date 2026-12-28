@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_' ~ kind) }}{% endblock %}
+{% block body %}
+<section class="card narrow center">
+  <h1>{{ t('nav_' ~ kind) }}</h1>
+  <p class="lead small">{{ t(kind ~ '_intro') }}</p>
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if kind=='quiz' %}<p><select name="field"><option value="">{{ t('all_fields') }}</option>{% for f in fields %}<option>{{ f }}</option>{% endfor %}</select></p>{% endif %}
+    <button class="btn big">{{ t('start') }}</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_vocab') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_vocab') }}</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}" autofocus>
+  <select name="status">
+    <option value="approved" {{ 'selected' if status=='approved' }}>{{ t('approved') }}</option>
+    <option value="proposed" {{ 'selected' if status=='proposed' }}>{{ t('proposed') }}</option>
+    <option value="everyday" {{ 'selected' if status=='everyday' }}>{{ t('everyday') }}</option>
+    <option value="all" {{ 'selected' if status=='all' }}>{{ t('mixed') }}</option>
+  </select>
+  <select name="field"><option value="">{{ t('all_fields') }}</option>{% for f in fields %}<option {{ 'selected' if f==field }}>{{ f }}</option>{% endfor %}</select>
+  <button class="btn">{{ t('search') }}</button>
+</form>
+<p class="muted">{{ '{:,}'.format(total) }} {{ t('entries') }}</p>
+<div class="tablewrap"><table class="tbl vocab">
+<thead><tr><th>{{ t('english') }}</th><th>{{ t('kiyando') }}</th><th>{{ t('kinyarwanda') }}</th><th>{{ t('kirundi') }}</th><th>{{ t('field') }}</th></tr></thead>
+<tbody>{% for r in rows %}{% set x = extra[r['id']] %}
+<tr><td><a href="{{ url_for('entry', eid=r['id']) }}">{{ r['en'] }}</a></td>
+<td>{% if r['approved'] %}<b class="okw">{{ r['approved'] }}</b>{% elif x.alts %}<span class="prop">{% for a in x.alts %}{{ a['alt'] }}: {{ a['word'] }}{{ ', ' if not loop.last }}{% endfor %}</span>{% else %}—{% endif %}</td>
+<td>{{ x.rw|join(', ') }}</td><td>{{ x.rn|join(', ') }}</td><td class="muted">{{ r['field'] }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include '_pager.html' %}
+{% endblock %}

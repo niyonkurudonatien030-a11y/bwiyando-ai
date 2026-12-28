@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Squares</title>
+  <style>
+    body   { font-family: sans-serif; margin: 2rem; color: #12407a; }
+    li     { margin: .3rem 0; }
+    strong { color: #1e8449; }
+  </style>
+</head>
+<body>
+  <h1>Muraho!</h1>
+  <ul id="squares"></ul>
+  <p><strong>Sum: <span id="total"></span></strong></p>
+
+  <script>
+    const list = document.getElementById("squares");
+    let total = 0;
+    for (let n = 1; n <= 5; n++) {
+      const item = document.createElement("li");
+      item.textContent = n * n;
+      list.append(item);
+      total += n * n;
+    }
+    document.getElementById("total").textContent = total;
+  </script>
+</body>
+</html>

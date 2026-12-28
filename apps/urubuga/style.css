@@ -1,0 +1,23 @@
+:root{color-scheme:light;--bg:#fff;--ink:#1b2430;--soft:#5b6675;--zone:#f3f5f8;--line:#d9dfe8;--blue:#12407A;--link:#12407A;--gold:#F2B705;--green:#1E8449;--red:#C0392B;--orange:#E67E22}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151a21;--ink:#eaeff6;--soft:#a3afbf;--zone:#1f2630;--line:#333d4a;--link:#8db8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+.band{height:10px;background:repeating-linear-gradient(135deg,var(--blue) 0 20px,var(--gold) 20px 40px,var(--green) 40px 60px,var(--red) 60px 80px,var(--orange) 80px 100px)}
+#bar{position:sticky;top:0;display:flex;gap:6px;padding:8px;background:var(--blue)}
+button,input{font:inherit;color:inherit}
+#bar button{min-width:44px;height:44px;border:0;border-radius:8px;background:#ffffff1f;color:#fff;font-size:19px;cursor:pointer}
+#bar button:disabled{opacity:.4;cursor:default}
+#bar .go{background:var(--gold);color:#1b2430;font-size:16px;font-weight:600;padding:0 16px}
+#bar input{flex:1;min-width:0;height:44px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:#1b2430;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:26px 18px 60px;overflow-wrap:anywhere}
+h1{font-size:30px;line-height:1.25;margin:0 0 14px}h2{font-size:21px;line-height:1.35;margin:30px 0 8px}
+a{color:var(--link)}p{margin:0 0 15px}li{margin:5px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tiles button{padding:14px;text-align:left;border:0;border-bottom:4px solid var(--c);border-radius:6px;background:var(--zone);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hit{padding:15px 0;border-top:1px solid var(--line)}
+.hit button{border:0;background:none;padding:0;text-align:left;font-size:18px;font-weight:600;color:var(--link);cursor:pointer}
+.hit small{display:block;color:var(--green);font-size:14px}[data-theme=dark] .hit small{color:#6fcf97}.hit p{margin:4px 0 0;color:var(--soft);font-size:15.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.acts button,.acts a{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 14px;text-decoration:none;color:var(--ink);cursor:pointer;font-size:15px}
+.soft{color:var(--soft);font-size:15px}

@@ -1,0 +1,7 @@
+<article class="card sent{{ ' gen' if s['source']=='template' }}">
+  <p class="field">{{ s['field'] }} · {{ s['level'] }}{% if s['source']=='template' %} · <span class="muted">{{ t('generated') }}</span>{% endif %}</p>
+  <p><span class="lg">EN</span>{{ s['en'] }}</p>
+  {% if s['rw'] %}<p><span class="lg rw">RW</span>{{ s['rw'] }}</p>{% endif %}
+  <p><span class="lg rn" title="{{ t('not_reviewed') }}">RN*</span>{{ s['rn'] }}</p>
+  <p class="ky"><span class="lg ky">KY</span>{{ s['ky'] }}</p>
+</article>

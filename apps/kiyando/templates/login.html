@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('login') }}{% endblock %}
+{% block body %}
+<div class="cols2">
+<section class="card">
+  <h1>{{ t('login') }}</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ t('username') }}<input name="username" required autocomplete="username"></label>
+    <label>{{ t('password') }}<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn">{{ t('login') }}</button>
+  </form>
+  <p><a href="{{ url_for('register') }}">{{ t('register') }}</a></p>
+</section>
+<section class="card">
+  <h2>{{ t('demo_accounts') }}</h2>
+  <p class="muted">Students: password <code>demo2026</code>. The teacher page is opened by the owner.</p>
+  <div class="demos">{% for d in demos %}
+    <form method="post" action="{{ url_for('demo_login', username=d['username']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="demo {{ d['role'] }}"><b>{{ d['full_name'] }}</b><span>{{ d['role'] }} · {{ d['country'] }}</span></button></form>
+  {% endfor %}</div>
+</section>
+</div>
+{% endblock %}

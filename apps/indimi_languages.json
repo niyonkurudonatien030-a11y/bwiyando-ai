@@ -1,0 +1,369 @@
+[
+ {
+  "id": "html",
+  "name": "HTML and CSS",
+  "file": "html.html",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "javascript",
+  "name": "JavaScript",
+  "file": "javascript.js",
+  "wandbox": "JavaScript",
+  "prefer": "^nodejs-",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "typescript",
+  "name": "TypeScript",
+  "file": "typescript.ts",
+  "wandbox": "TypeScript",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "php",
+  "name": "PHP",
+  "file": "php.php",
+  "wandbox": "PHP",
+  "prefer": "^php-8",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "dart",
+  "name": "Dart",
+  "file": "dart.dart",
+  "godbolt": "dart",
+  "pick": "^Dart [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "python",
+  "name": "Python",
+  "file": "python.py",
+  "wandbox": "Python",
+  "godbolt": "python",
+  "prefer": "^cpython-3\\.\\d+\\.\\d+$",
+  "pick": "^Python [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "java",
+  "name": "Java",
+  "file": "java.java",
+  "wandbox": "Java",
+  "prefer": "^openjdk-jdk-\\d",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "csharp",
+  "name": "C#",
+  "file": "csharp.cs",
+  "wandbox": "C#",
+  "prefer": "^dotnetcore-8",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "kotlin",
+  "name": "Kotlin",
+  "file": "kotlin.kt",
+  "godbolt": "kotlin",
+  "pick": "^kotlinc [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "swift",
+  "name": "Swift",
+  "file": "swift.swift",
+  "wandbox": "Swift",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "ruby",
+  "name": "Ruby",
+  "file": "ruby.rb",
+  "wandbox": "Ruby",
+  "prefer": "^ruby-",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "groovy",
+  "name": "Groovy",
+  "file": "groovy.groovy",
+  "wandbox": "Groovy",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "perl",
+  "name": "Perl",
+  "file": "perl.pl",
+  "wandbox": "Perl",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "raku",
+  "name": "Raku",
+  "file": "raku.raku",
+  "godbolt": "raku",
+  "pick": "^Rakudo ",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "lua",
+  "name": "Lua",
+  "file": "lua.lua",
+  "wandbox": "Lua",
+  "prefer": "^lua-",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "bash",
+  "name": "Bash",
+  "file": "bash.sh",
+  "wandbox": "Bash script",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "pascal",
+  "name": "Pascal",
+  "file": "pascal.pas",
+  "wandbox": "Pascal",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "vb",
+  "name": "Visual Basic",
+  "file": "vb.vb",
+  "godbolt": "vb",
+  "pick": "^\\.NET [\\d.]+ CoreCLR$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "cobol",
+  "name": "COBOL",
+  "file": "cobol.cob",
+  "godbolt": "cobol",
+  "pick": "^GnuCOBOL [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "crystal",
+  "name": "Crystal",
+  "file": "crystal.cr",
+  "wandbox": "Crystal",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "vim",
+  "name": "Vim script",
+  "file": "vim.vim",
+  "wandbox": "Vim script",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "c",
+  "name": "C",
+  "file": "c.c",
+  "wandbox": "C",
+  "godbolt": "c",
+  "prefer": "^gcc-\\d.*-c$",
+  "pick": "^x86-64 gcc [\\d.]+$",
+  "options": "-Wall\n-lm",
+  "flags": ""
+ },
+ {
+  "id": "cpp",
+  "name": "C++",
+  "file": "cpp.cpp",
+  "wandbox": "C++",
+  "godbolt": "c++",
+  "prefer": "^gcc-\\d",
+  "pick": "^x86-64 gcc [\\d.]+$",
+  "options": "-Wall",
+  "flags": ""
+ },
+ {
+  "id": "rust",
+  "name": "Rust",
+  "file": "rust.rs",
+  "wandbox": "Rust",
+  "godbolt": "rust",
+  "prefer": "^rust-\\d",
+  "pick": "^rustc [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "go",
+  "name": "Go",
+  "file": "go.go",
+  "wandbox": "Go",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "zig",
+  "name": "Zig",
+  "file": "zig.zig",
+  "wandbox": "Zig",
+  "prefer": "^zig-\\d",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "nim",
+  "name": "Nim",
+  "file": "nim.nim",
+  "wandbox": "Nim",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "d",
+  "name": "D",
+  "file": "d.d",
+  "wandbox": "D",
+  "prefer": "^dmd-\\d",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "ada",
+  "name": "Ada",
+  "file": "ada.adb",
+  "godbolt": "ada",
+  "pick": "^x86-64 gnat [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "pony",
+  "name": "Pony",
+  "file": "pony.pony",
+  "wandbox": "Pony",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "sql",
+  "name": "SQL",
+  "file": "sql.sql",
+  "wandbox": "SQL",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "r",
+  "name": "R",
+  "file": "r.R",
+  "wandbox": "R",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "julia",
+  "name": "Julia",
+  "file": "julia.jl",
+  "wandbox": "Julia",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "fortran",
+  "name": "Fortran",
+  "file": "fortran.f90",
+  "godbolt": "fortran",
+  "pick": "^x86-64 gfortran [\\d.]+$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "haskell",
+  "name": "Haskell",
+  "file": "haskell.hs",
+  "wandbox": "Haskell",
+  "prefer": "^ghc-\\d",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "scala",
+  "name": "Scala",
+  "file": "scala.scala",
+  "wandbox": "Scala",
+  "prefer": "^scala-3",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "elixir",
+  "name": "Elixir",
+  "file": "elixir.exs",
+  "wandbox": "Elixir",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "erlang",
+  "name": "Erlang",
+  "file": "erlang.erl",
+  "wandbox": "Erlang",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "ocaml",
+  "name": "OCaml",
+  "file": "ocaml.ml",
+  "wandbox": "OCaml",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "fsharp",
+  "name": "F#",
+  "file": "fsharp.fs",
+  "godbolt": "fsharp",
+  "pick": "^\\.NET [\\d.]+ CoreCLR$",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "lisp",
+  "name": "Common Lisp",
+  "file": "lisp.lisp",
+  "wandbox": "Lisp",
+  "prefer": "^sbcl-",
+  "options": "",
+  "flags": ""
+ },
+ {
+  "id": "assembly",
+  "name": "Assembly (NASM)",
+  "file": "assembly.asm",
+  "godbolt": "assembly",
+  "pick": "^NASM [\\d.]+$",
+  "options": "",
+  "flags": ""
+ }
+]

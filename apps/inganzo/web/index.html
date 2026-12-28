@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inganzo Studio</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg">
+</head>
+<body>
+<header id="titlebar">
+  <div id="logo"><i></i>Inganzo Studio</div>
+  <button class="doctab" data-doc="writer"><b style="background:var(--blue)">W</b>Writer</button>
+  <button class="doctab" data-doc="paint"><b style="background:var(--orange)">P</b>Paint</button>
+  <button class="doctab" data-doc="score"><b style="background:var(--red)">&#9835;</b>Score</button>
+  <span class="grow"></span>
+  <span id="proj-title">Untitled</span>
+  <button id="share-btn">Share</button>
+</header>
+<nav id="menubar"></nav>
+<div id="ribbon-tabs"></div>
+<div id="ribbon"></div>
+
+<main id="workspace">
+  <section class="view" id="writer-view"><div id="page" contenteditable="true" spellcheck="true"></div></section>
+
+  <section class="view" id="paint-view">
+    <div id="paint-stage"><div id="canvas-wrap">
+      <canvas id="display" width="1200" height="800"></canvas>
+      <canvas id="overlay" width="1200" height="800"></canvas>
+    </div></div>
+    <aside id="layers"><h3>Layers</h3><div id="layer-list"></div>
+      <div id="layer-buttons">
+        <button class="rb" data-cmd="layer.add" title="New layer">+</button>
+        <button class="rb" data-cmd="layer.delete" title="Delete layer">&minus;</button>
+        <button class="rb" data-cmd="layer.up" title="Move up">&uarr;</button>
+        <button class="rb" data-cmd="layer.down" title="Move down">&darr;</button>
+        <button class="rb" data-cmd="layer.merge" title="Merge down">Merge</button>
+      </div></aside>
+  </section>
+
+  <section class="view" id="score-view">
+    <div id="score-scroll"><div id="score-paper"></div></div>
+    <div id="piano">
+      <div id="piano-bar"><span>Piano: click a key to hear it; with <b>Note input</b> on, it is written at the cursor.</span>
+        <span class="grow"></span><span id="play-pos"></span></div>
+      <div id="keys"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="status"><span id="st-doc">Writer</span><span id="st-info"></span><span class="grow"></span>
+  <span id="st-saved">Not saved</span><span>Zoom</span><input id="zoom" type="range" min="40" max="200" value="100"><span id="zoom-val">100%</span></footer>
+
+<dialog id="dlg"><header id="dlg-title"></header><div class="body" id="dlg-body"></div>
+  <footer><button id="dlg-cancel">Cancel</button><button class="pri" id="dlg-ok">OK</button></footer></dialog>
+<input type="file" id="file-open" hidden>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

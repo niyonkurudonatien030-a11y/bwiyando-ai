@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ r['code'] }} · {{ r['title'] }}{% endblock %}
+{% block body %}
+<p class="crumbs"><a href="{{ url_for('learn') }}">{{ t('nav_learn') }}</a> › {{ r['part_name'] }}</p>
+<h1><span class="code">{{ r['code'] }}</span> {{ r['title'] }}</h1>
+<div class="statement">
+  {% if lang in ('rw','rn','ky') and r['statement_rw'] %}<p>{{ r['statement_rw'] }}</p><p class="muted">{{ r['statement'] }}</p>
+  {% else %}<p>{{ r['statement'] }}</p>{% if r['statement_rw'] %}<p class="muted">{{ r['statement_rw'] }}</p>{% endif %}{% endif %}
+</div>
+{% for n in notes %}<p class="note">{{ n }}</p>{% endfor %}
+{% if rows %}
+<h2>{{ t('examples') }}</h2>
+<div class="tablewrap"><table class="tbl">
+<thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% if nc %}
+<h2>{{ t('class_word') }} · concords (Kinyarwanda / Kirundi)</h2>
+<div class="tablewrap"><table class="tbl small">
+<thead><tr><th>{{ t('class_word') }}</th><th>prefix</th><th>{{ t('examples') }}</th><th>this</th><th>of</th><th>big</th><th>subject</th><th>one / two</th></tr></thead>
+<tbody>{% for c in nc %}{% set a = jl(c['rw']) %}{% set b = jl(c['rn']) %}
+<tr><td>{{ c['cls'] }}</td><td>{{ jl(c['prefixes'])|join(', ') }}-</td><td>{{ c['example'] }} <span class="muted">({{ c['gloss'] }})</span></td>
+<td>{{ a.dem }}</td><td>{{ a.conn }}{% if b.conn != a.conn %} / {{ b.conn }}{% endif %}</td><td>{{ 'n' if a.adj=='n' else a.adj }}-nini</td><td>{{ a.sp }}-</td>
+<td>{{ a.one or a.two }}{% if b.two and b.two != a.two %} / {{ b.two }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if sents %}
+<h2>{{ t('nav_sentences') }}</h2>
+<div class="sentlist">{% for s in sents %}{% include '_sentence.html' %}{% endfor %}</div>
+{% endif %}
+<form method="post" action="{{ url_for('practice') }}" class="actions">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if r['code'] in ('K1',) %}<input type="hidden" name="skill" value="class">
+  {% elif r['code'] in ('K2','K3','K4','K5','K6') %}<input type="hidden" name="skill" value="agreement">
+  {% else %}<input type="hidden" name="skill" value="rule"><input type="hidden" name="rule" value="{{ r['code'] }}">{% endif %}
+  {% if prev %}<a class="btn ghost" href="{{ url_for('lesson', code=prev) }}">‹ {{ prev }}</a>{% endif %}
+  <button class="btn">{{ t('practice_rule') }}</button>
+  {% if nxt %}<a class="btn ghost" href="{{ url_for('lesson', code=nxt) }}">{{ nxt }} ›</a>{% endif %}
+</form>
+{% endblock %}

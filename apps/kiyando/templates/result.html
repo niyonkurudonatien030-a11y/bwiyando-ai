@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('result') }}{% endblock %}
+{% block body %}
+<h1>{{ t('result') }} · {{ t('nav_' ~ a['kind']) }}</h1>
+{% set pct = (100 * a['score'] / a['total'])|round|int if a['total'] else 0 %}
+<div class="scorebox {{ 'good' if pct>=70 else ('mid' if pct>=50 else 'low') }}"><b>{{ pct }}%</b><span>{{ '%.1f'|format(a['score']) }} / {{ a['total'] }}</span></div>
+<h2>{{ t('mastery') }}</h2>
+<div class="bars">{% for s, v in by.items() %}{% set p = (100*v[0]/v[1])|round|int %}
+  <div class="barrow"><span>{{ t('skill_' ~ s) }}</span><div class="barbg"><div class="barfill s-{{ s }}" style="width:{{ p }}%"></div></div><b>{{ p }}%</b></div>{% endfor %}</div>
+<h2>{{ t('review') }}</h2>
+<ol class="review">{% for i in items %}
+  <li class="{{ 'ok' if i.credit>=1 else ('almost' if i.credit>0 else 'bad') }}">
+    <p class="q">{{ i.prompt }}</p>
+    <p>{{ t('your_answer') }}: <b>{{ i.given }}</b></p>
+    {% if i.credit < 1 %}<p>{{ t('answer_is') }}: <b>{{ i.right }}</b></p>{% endif %}
+    <p class="muted">{{ i.explain }}{% if i.rule %} · <a href="{{ url_for('lesson', code=i.rule.split(',')[0]) }}">{{ t('rule') }} {{ i.rule }}</a>{% endif %}</p>
+  </li>{% endfor %}</ol>
+<p><a class="btn" href="{{ url_for('practice') }}">{{ t('nav_practice') }}</a> <a class="btn ghost" href="{{ url_for('dashboard') }}">{{ t('nav_dashboard') }}</a></p>
+{% endblock %}

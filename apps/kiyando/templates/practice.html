@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_practice') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_practice') }}</h1>
+<p class="lead small">{{ t('practice_intro') }}</p>
+<form method="post" class="skillpick">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if rule %}<input type="hidden" name="rule" value="{{ rule }}">{% endif %}
+  <div class="skills">
+    {% if rule %}<label class="skill"><input type="radio" name="skill" value="rule" checked><b>{{ t('rule') }} {{ rule }}</b></label>{% endif %}
+    {% for s in skills %}<label class="skill s-{{ s }}"><input type="radio" name="skill" value="{{ s }}" {{ 'checked' if request.args.get('skill')==s or (loop.first and not rule and not request.args.get('skill')) }}><b>{{ t('skill_' ~ s) }}</b></label>{% endfor %}
+    <label class="skill s-mixed"><input type="radio" name="skill" value="mixed"><b>{{ t('mixed') }}</b></label>
+  </div>
+  <div class="filters">
+    <select name="field"><option value="">{{ t('all_fields') }}</option>{% for f in fields %}<option>{{ f }}</option>{% endfor %}</select>
+    <select name="level"><option value="">{{ t('level') }} ({{ t('skill_translation') }})</option>{% for l in ['A1','A2','B1','B2'] %}<option>{{ l }}</option>{% endfor %}</select>
+    <button class="btn">{{ t('start') }}</button>
+  </div>
+</form>
+{% endblock %}

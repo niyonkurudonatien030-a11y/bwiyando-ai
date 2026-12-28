@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_teacher') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_teacher') }}</h1>
+<section class="card">
+<h2>{{ t('students') }} ({{ studs|length }})</h2>
+<div class="tablewrap"><table class="tbl">
+<thead><tr><th>{{ t('full_name') }}</th><th>Country</th><th>{{ t('xp') }}</th><th>{{ t('streak') }}</th><th>{{ t('history') }}</th><th>{{ t('score') }}</th><th></th></tr></thead>
+<tbody>{% for s in studs %}<tr><td>{{ s['full_name'] }} <span class="muted">@{{ s['username'] }}</span></td><td>{{ s['country'] or '' }}</td><td>{{ s['xp'] }}</td><td>{{ s['streak'] }}</td>
+<td>{{ s['n_att'] }}</td><td>{{ '%.0f%%'|format(100*s['avg_score']) if s['avg_score'] is not none else '—' }}</td><td><a href="{{ url_for('teacher_student', uid=s['id']) }}">{{ t('details') }}</a></td></tr>{% endfor %}</tbody></table></div>
+</section>
+<div class="cols2">
+<section class="card"><h2>{{ t('mastery') }}</h2>
+<div class="bars">{% for k in skills %}{% set p = (100*k['c']/k['n'])|round|int %}<div class="barrow"><span>{{ t('skill_' ~ k['skill']) }}</span><div class="barbg"><div class="barfill s-{{ k['skill'] }}" style="width:{{ p }}%"></div></div><b>{{ p }}%</b></div>{% endfor %}</div></section>
+<section class="card"><h2>{{ t('weak_skills') }} · {{ t('rule') }}</h2>
+<table class="tbl small"><tbody>{% for r in rules %}<tr><td><a href="{{ url_for('lesson', code=r['rule_ref'].split(',')[0]) }}">{{ r['rule_ref'] }}</a></td><td>{{ '%.0f%%'|format(100*r['c']/r['n']) }}</td><td class="muted">{{ r['n'] }}</td></tr>{% endfor %}</tbody></table></section>
+</div>
+{% endblock %}

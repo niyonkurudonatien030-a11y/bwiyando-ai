@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering calculator</title>
+<meta name="description" content="Programmable engineering calculator with every step shown: equations, ILATE integrals, ODE, PDE, matrices, statistics and circuits from resistors to chips.">
+<meta name="theme-color" content="#1746b8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#101828,#eef2fb);--soft:light-dark(#4a5568,#a9b4c9);--zone:light-dark(#eef3ff,#161f33);--line:light-dark(#c9d5ee,#2c3a57);--blue:#1746b8;--bl:light-dark(#1746b8,#8db2ff);--red:#c81e2c;--or:#c2500a;--gold:#f5b700;--gr:#0f7a43;--grt:light-dark(#0f7a43,#57cf92);--rdt:light-dark(#b91c28,#ff8f8f);--s1:light-dark(#1d4ed8,#7ba6ff);--s2:light-dark(#d9480f,#ff9a56);--s3:light-dark(#15803d,#4fcf88);--s4:light-dark(#c01c28,#ff8080);--s5:light-dark(#8a6100,#f5c542)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:32px;margin-bottom:10px}h3{font-size:19px;margin:22px 0 8px}p{margin:8px 0;max-width:68ch}
+.scroll{overflow-x:auto}.wrap{max-width:1240px;margin:auto;padding:0 16px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+textarea{line-height:1.45;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--zone);font-weight:500}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff}header .wrap{padding-top:14px;padding-bottom:0}
+h1{font-size:24px}
+nav{position:sticky;top:0;z-index:5;background:var(--blue)}
+nav div{display:flex;gap:4px;padding:8px 16px;max-width:1240px;margin:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-weight:500}
+nav a[aria-current]{background:#fff;color:#1746b8}
+</style>
+<header><div class="wrap"><h1>Engineering calculator</h1></div></header>
+<nav aria-label="Tools"><div class="scroll" id="tabs"></div></nav>
+<main>
+<style>
+#calc{background:var(--blue);color:#fff;padding-bottom:28px}
+.body{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.body{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.lcd{background:#dcebc8;color:#14210d;border-radius:12px;padding:10px 14px 12px;margin-top:6px}
+.lcd input{background:none;border:0;padding:4px 0;font-size:22px;color:#14210d}.lcd input:focus{outline:0}
+.lcd .pv{min-height:34px;color:#3b4f2c;overflow-x:auto;white-space:nowrap}
+#cres{font-size:30px;font-weight:600;text-align:right;overflow-x:auto;white-space:nowrap;min-height:46px}
+#cres math{font-size:26px}#cinfo{font-size:14px;text-align:right;min-height:21px;color:#3b4f2c}
+.flags{display:flex;gap:6px;margin:10px 0}.flags button{flex:1;background:#0f3390;color:#fff;font-size:15px;padding:4px}.flags button[aria-pressed=true]{background:#fff;color:#1746b8}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.keys button{padding:0;font-size:17px;min-height:46px;color:#fff;background:#0f3390;box-shadow:inset 0 -3px #0003}
+.keys .n{background:#fff;color:#101828;font-size:21px}.keys .o{background:var(--or);font-size:21px}.keys .r{background:var(--red)}.keys .g{background:var(--gr)}.keys .e{background:var(--gold);color:#101828;font-size:23px;font-weight:600}
+.keys button:active{translate:0 2px}
+#tape{list-style:none;margin:0;padding:0}#tape li{border-top:1px solid #ffffff4d}#tape button{display:block;width:100%;background:none;color:#fff;text-align:left;padding:8px 0;border-radius:0}#tape b{float:right;font-weight:600;margin-left:14px}
+#calc h3{margin-top:8px}#calc select{background:#0f3390;border-color:#0f3390;color:#fff}
+</style>
+<section id="calc"><div class="wrap body"><div>
+<div class="lcd"><input id="cin" class="k" aria-label="Expression" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" value="2*sqrt(3)+sin(pi/6)"><div class="pv" id="cpv"></div><div id="cres" aria-live="polite"></div><div id="cinfo"></div></div>
+<div class="flags"><button id="fang" aria-pressed="false">RAD</button><button id="f2nd" aria-pressed="false">2nd</button><button id="fkb" aria-pressed="false">Keyboard</button><button id="fsd" aria-pressed="false">Exact</button></div>
+<div class="keys" id="keys"></div></div>
+<div><h3>History</h3><ul id="tape"></ul>
+<h3>Insert a constant</h3><select id="cconst" aria-label="Insert a constant"></select>
+<p>Store a value with A = 5. Define a function with f(x) = x^2 + 1, then use f(3). Tap a history line to use it again. Matrices: [[1,2],[3,4]]. Complex numbers use i.</p></div></div></section>
+
+<style>
+.p{padding:24px 0 40px}.p[hidden],#calc[hidden]{display:none}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end;margin:12px 0}
+label{display:block;font-weight:500;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.go{background:var(--gold);color:#101828;font-weight:600;font-size:17px;min-width:130px}
+.pv{min-height:26px;overflow-x:auto;white-space:nowrap;color:var(--soft);padding:4px 2px}.pv.bad{color:var(--rdt);white-space:normal;font-size:14px}
+.ex{display:flex;gap:6px;padding:6px 0 10px}.ex button{flex:none;font-size:15px;padding:6px 12px}
+.sym{display:flex;gap:5px;padding:6px 0}.sym button{flex:none;min-width:42px;padding:4px 8px;background:var(--blue);color:#fff}
+.two{display:grid;gap:8px 36px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.out{margin-top:16px}.ans{background:var(--gr);color:#fff;border-radius:12px;padding:14px 16px;font-size:21px}.ans div{overflow-x:auto;overflow-y:hidden;padding:4px 0}.ans math,.out li math,.giv math{padding:3px 0}.ans h3{margin:0 0 4px;font-size:16px}
+.out ol{padding:0;margin:0;list-style:none;counter-reset:s}.out ol>li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line)}.out ol>li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--zone);color:var(--bl);font-weight:600;text-align:center;line-height:28px;font-size:14px}
+.out ol>li>div{overflow-x:auto;overflow-y:hidden;padding:5px 0;font-size:19px}
+.giv{overflow-x:auto;padding:2px 0}.giv small{color:var(--soft);font-size:14px}
+.ck{color:var(--grt);font-weight:500}.ck.no{color:var(--rdt)}.err{background:var(--red);color:#fff;border-radius:10px;padding:12px 16px;margin-top:16px}
+.note{border-radius:10px;background:var(--gold);color:#101828;padding:10px 14px;max-width:none}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.t th,.t td{text-align:left;padding:7px 12px 7px 0;border-top:1px solid var(--line)}.t th{border:0;font-weight:600}
+.plot{margin:18px 0 0}.plot svg{display:block;width:100%;touch-action:pan-y}.plot text{fill:var(--soft);font-size:13px}.plot .k1{font-weight:500;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}.plot i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0;color:var(--bl)}
+</style>
+<section id="solve" class="p" hidden><div class="wrap two"><div><h2>Equations and algebra</h2>
+<label>What to do<select id="s-op"><option value="eq">Solve one equation</option><option value="sys">Solve a system of equations</option><option value="factor">Factor</option><option value="expand">Expand</option><option value="simplify">Simplify</option><option value="apart">Partial fractions</option></select></label>
+<div class="ex scroll" id="s-ex"></div>
+<div id="s-one"><label>Equation or expression<input id="s-t" class="m" value="x^2 - 5x + 6 = 0"></label></div>
+<div id="s-many" hidden><label>One equation per line<textarea id="s-m" rows="4">2x + y - z = 8
+-3x - y + 2z = -11
+-2x + y + 2z = -3</textarea></label></div>
+<div class="g2" id="s-v"><label>Unknown<input id="s-x" value="x" autocapitalize="off"></label><label>Search from<input id="s-a" value="-50"></label><label>to<input id="s-b" value="50"></label></div>
+<button class="go" data-run="solve">Solve</button></div><div id="solve-out" class="out"></div></div></section>
+
+<section id="calculus" class="p" hidden><div class="wrap two"><div><h2>Calculus</h2>
+<label>What to do<select id="c-op"><option value="int">Integral (table, substitution, ILATE by parts)</option><option value="diff">Derivative</option><option value="lim">Limit</option><option value="taylor">Taylor series</option><option value="lap">Laplace transform</option><option value="ilap">Inverse Laplace transform</option><option value="four">Fourier series</option></select></label>
+<div class="ex scroll" id="c-ex"></div><label>Function<input id="c-t" class="m" value="x^2 * sin(x)"></label>
+<div class="g2"><label id="c-xl">Variable<input id="c-x" value="x" autocapitalize="off"></label><label id="c-al">Lower limit (empty = none)<input id="c-a" value=""></label><label id="c-bl">Upper limit<input id="c-b" value=""></label></div>
+<button class="go" data-run="calculus">Calculate</button>
+<details open><summary>ILATE: which part becomes u</summary><p>In ∫ u dv = u·v − ∫ v du, choose u as the first type in this list that appears:</p><p><b>I</b> inverse trig (tan⁻¹x), <b>L</b> logarithm (ln x), <b>A</b> algebraic (x²), <b>T</b> trigonometric (sin x), <b>E</b> exponential (eˣ). The rest becomes dv.</p></details></div><div id="calculus-out" class="out"></div></div></section>
+
+<section id="ode" class="p" hidden><div class="wrap two"><div><h2>Differential equations (ODE)</h2><div class="ex scroll" id="o-ex"></div>
+<label>Equation, with y′ typed as y' and y″ as y''<input id="o-t" value="y'' + 3y' + 2y = e^(-x)" autocapitalize="off" spellcheck="false"></label>
+<div class="g2"><label>Start at<input id="o-x0" value="0"></label><label>y, y′ … there (empty = general solution)<input id="o-y0" value="1, 0"></label><label>Plot up to<input id="o-x1" value="8"></label></div><button class="go" data-run="ode">Solve</button>
+<p>Exact methods: constant coefficients of any order, first-order linear, separable. Everything else gets a numerical solution.</p></div><div id="ode-out" class="out"></div></div></section>
+
+<section id="pde" class="p" hidden><div class="wrap two"><div><h2>Partial differential equations (PDE)</h2>
+<label>Equation<select id="p-kind"><option value="heat">Heat: uₜ = α uₓₓ</option><option value="wave">Wave: uₜₜ = c² uₓₓ</option><option value="laplace">Laplace and Poisson: uₓₓ + u_yy = f</option><option value="adv">Advection–diffusion: uₜ + c uₓ = D uₓₓ</option><option value="class">Classify A uₓₓ + B uₓᵧ + C u_yy</option></select></label><div class="g2" id="p-f"></div><button class="go" data-run="pde">Solve</button></div><div id="pde-out" class="out"></div></div></section>
+
+<section id="matrix" class="p" hidden><div class="wrap two"><div><h2>Matrices</h2>
+<label>What to do<select id="m-op"><option value="solve">Solve A·X = B</option><option value="det">Determinant</option><option value="inv">Inverse</option><option value="eig">Eigenvalues and eigenvectors</option><option value="rref">Row reduction and rank</option><option value="mul">Multiply A × B</option><option value="add">Add A + B</option><option value="sub">Subtract A − B</option><option value="tr">Transpose</option></select></label>
+<div class="g2"><label>Matrix A, one row per line<textarea id="m-a" rows="4">2 1 -1
+-3 -1 2
+-2 1 2</textarea></label><label id="m-bl">Matrix B<textarea id="m-b" rows="4">8
+-11
+-3</textarea></label></div><button class="go" data-run="matrix">Calculate</button></div><div id="matrix-out" class="out"></div></div></section>
+
+<section id="stats" class="p" hidden><div class="wrap two"><div><h2>Probability and statistics</h2>
+<label>What to do<select id="t-op"><option value="desc">Describe data: mean, median, deviation</option><option value="reg">Regression: fit a line or curve</option><option value="dist">Probability distribution</option><option value="count">Permutations and combinations</option><option value="bayes">Bayes’ theorem</option><option value="ci">Confidence interval</option><option value="t1">t-test, one group</option><option value="t2">t-test, two groups</option><option value="anova">ANOVA, several groups</option><option value="chi">Chi-square test on a table</option></select></label><div class="g2" id="t-f"></div><button class="go" data-run="stats">Calculate</button></div><div id="stats-out" class="out"></div></div></section>
+
+<style>
+.sch{background:var(--zone);border-radius:12px;padding:8px;margin:12px 0}.sch svg{display:block}.sch text{fill:var(--ink);font-size:13px}.sch .v{fill:var(--bl);font-weight:600}.sch .s{fill:var(--soft);font-size:12px}
+.parts{display:grid;gap:8px}.part{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;align-items:end;background:var(--zone);border-radius:10px;padding:10px}.part label{font-size:13px}.part b{grid-column:1/-1;font-size:15px;display:flex;justify-content:space-between;align-items:center}.part b button{min-height:36px;padding:4px 10px;background:none;color:var(--rdt)}
+@media(max-width:899px){#circuits-out{order:-1}}
+</style>
+<section id="circuits" class="p" hidden><div class="wrap"><h2>Circuit solver</h2><p>Resistors, capacitors, coils, diodes, transistors, op-amps, 555 timers, regulators and logic chips. Points with the same node name are joined. Node 0 is ground.</p>
+<div class="g2"><label>Start from an example<select id="k-pre"></select></label><label>Analysis<select id="k-an"><option value="dc">DC: voltages, currents, power</option><option value="tran">Time: waveforms (oscilloscope)</option><option value="ac">AC: gain against frequency (Bode)</option><option value="phasor">AC: phasors at one frequency</option><option value="sweep">DC sweep: change one source</option><option value="thev">Thévenin and Norton</option></select></label></div>
+<div class="g2" id="k-f"></div><button class="go" data-run="circuits">Solve circuit</button>
+<div class="sch scroll" id="k-svg"></div><div class="two"><div><h3>Parts</h3><div class="parts" id="k-parts"></div><div class="g2"><label>Add a part<select id="k-add"></select></label></div>
+<details><summary>Edit as text (netlist)</summary><textarea id="k-net" rows="10" aria-label="Netlist" autocapitalize="off" spellcheck="false"></textarea><p>One part per line: name, nodes, value. The first letter sets the type. Values accept p n u m k M G, so 4.7k or 4k7 is 4,700 and 10m is 0.01.</p></details></div><div id="circuits-out" class="out"></div></div></div></section>
+
+<section id="digital" class="p" hidden><div class="wrap two"><div><h2>Number bases and logic</h2>
+<div class="g2"><label>Number<input id="d-n" value="255" autocapitalize="characters"></label><label>Its base (2 to 36)<input id="d-b" type="number" min="2" max="36" value="10"></label><label>Bits for signed form<select id="d-w"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label></div><button class="go" data-run="digital">Convert</button><div id="digital-out" class="out"></div></div>
+<div><h3>Logic expression to truth table and simplest form</h3><label>Expression<input id="d-e" value="A'B'C + A'BC + AB'C + ABC' + ABC" spellcheck="false"></label><p>Use A' for NOT, + for OR, letters side by side for AND, ^ for XOR.</p><button class="go" data-run="logic">Simplify</button><div id="logic-out" class="out"></div></div></div></section>
+
+<section id="formulas" class="p" hidden><div class="wrap two"><div><h2>Engineering formulas</h2><p>Choose any quantity as the unknown. The formula is rearranged for you.</p>
+<div class="g2"><label>Search<input id="f-q" type="search" placeholder="torque, 555, stress …"></label><label>Formula<select id="f-s"></select></label></div><div id="f-own"><label>Your own formula<input id="f-eq" class="m" value="P = V*I*cos(phi*pi/180)"></label></div><div class="g2"><label>Find<select id="f-u"></select></label></div><div class="g2" id="f-v"></div><button class="go" data-run="formulas">Solve</button></div><div id="formulas-out" class="out"></div></div></section>
+
+<section id="graph" class="p" hidden><div class="wrap"><h2>Graphs</h2><div class="g2"><label>Function 1<input id="g-1" value="sin(x)"></label><label>Function 2<input id="g-2" value="x/3"></label><label>Function 3<input id="g-3" value=""></label></div><div class="g2"><label>From<input id="g-a" value="-2pi"></label><label>to<input id="g-b" value="2pi"></label></div><p>For a polar curve type r = 2cos(3t). For a parametric curve type [cos(t), sin(2t)]. In both, t runs from the first to the second limit.</p><button class="go" data-run="graph">Draw</button> <button id="g-in">Zoom in</button> <button id="g-out">Zoom out</button><div id="graph-out" class="out"></div></div></section>
+
+<section id="program" class="p" hidden><div class="wrap two"><div><h2>Programs</h2><label>Open<select id="r-s"></select></label><label style="margin-top:12px">Program<textarea id="r-t" rows="15" autocapitalize="off" spellcheck="false" style="white-space:pre;overflow-x:auto"></textarea></label><div class="g2" id="r-in"></div><button class="go" data-run="program">Run</button> <button id="r-copy">Copy</button>
+<div class="g2"><label>Save as<input id="r-n" placeholder="Program name"></label><button id="r-save">Save</button><button id="r-del">Delete saved</button></div><p id="r-msg" role="status"></p>
+<details><summary>Language guide</summary><p>input R = 100 "Resistance" makes a box to fill in. print "text", x shows results. for k = 1 to 10 step 2, while x &lt; 5, if x &gt; 0, elif, else, end. def f(x) = x^2 makes a function; longer functions use return and end. solve x^2 = 2 for x. plot sin(x), x, 0, 10. Lists start at 1: a = [4, 5, 6], a[2]. Text after # is a comment.</p><p>Functions: sin cos tan asin acos atan sinh ln log log2 sqrt abs floor ceil round mod max min sum mean stdev det inv linsolve int(f,x,a,b) diff(f,x,a) sum(f,k,a,b) nCr normcdf and more. Programs are kept in this browser only.</p></details></div><div id="program-out" class="out"></div></div></section>
+</main>
+<script src="cas.js"></script><script src="numeric.js"></script><script src="circuit.js"></script><script src="formulas.js"></script><script src="app.js"></script>
+</body>
+</html>

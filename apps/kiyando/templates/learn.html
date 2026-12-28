@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_learn') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_learn') }}</h1>
+{% for p in parts %}
+<section class="part">
+  <h2><span class="pnum">{{ 'K' if p.part==-1 else p.part }}</span> {{ p.name }}</h2>
+  <div class="rulelist">
+  {% for r in p.rules %}<a href="{{ url_for('lesson', code=r['code']) }}"><b>{{ r['code'] }}</b> {{ r['title'] }}</a>{% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

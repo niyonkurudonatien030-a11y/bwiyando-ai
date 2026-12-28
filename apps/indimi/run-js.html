@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JavaScript runner</title>
+<script>
+// Runs the visitor's JavaScript in a worker, away from the main page.
+const WORKER = `
+const send = (kind, text) => self.postMessage({ kind, text });
+const show = (value, depth = 0) => {
+  if (typeof value === "string") return depth ? JSON.stringify(value) : value;
+  if (value instanceof Error) {
+    // Chrome counts two extra lines that the runner adds above the program.
+    const place = /<anonymous>:(\\d+):\\d+/.exec(value.stack || "");
+    return String(value) + (place && place[1] > 2 ? " (line " + (place[1] - 2) + ")" : "");
+  }
+  if (typeof value === "function") return "[Function " + (value.name || "anonymous") + "]";
+  if (typeof value === "bigint") return value + "n";
+  if (Object.is(value, -0)) return "-0";
+  if (value === null || typeof value !== "object") return String(value);
+  if (depth > 3) return Array.isArray(value) ? "[Array]" : "[Object]";
+  const next = (item) => show(item, depth + 1);
+  if (value instanceof Map) return "Map(" + value.size + ") {" + [...value].map(([k, v]) => next(k) + " => " + next(v)).join(", ") + "}";
+  if (value instanceof Set) return "Set(" + value.size + ") {" + [...value].map(next).join(", ") + "}";
+  if (value instanceof Date) return value.toISOString();
+  if (value instanceof RegExp || value instanceof Promise) return String(value);
+  if (Array.isArray(value) || ArrayBuffer.isView(value)) return "[" + Array.from(value, next).join(", ") + "]";
+  const inside = Object.entries(value).map(([k, v]) => k + ": " + next(v)).join(", ");
+  const name = value.constructor && value.constructor !== Object ? value.constructor.name + " " : "";
+  return name + (inside ? "{ " + inside + " }" : "{}");
+};
+const print = (kind) => (...values) => send(kind, values.map((v) => show(v)).join(" ") + "\\n");
+console.log = console.info = console.debug = print("out");
+console.warn = console.error = print("err");
+console.table = print("out");
+
+let waiting = 0, finished = false;
+const check = () => { if (finished && !waiting) send("done"); };
+const later = self.setTimeout, stop = self.clearTimeout, live = new Set();
+self.setTimeout = (run, ms, ...rest) => {
+  const id = later(() => { live.delete(id); try { run(...rest); } finally { waiting--; check(); } }, ms);
+  live.add(id); waiting++;
+  return id;
+};
+self.clearTimeout = (id) => { if (live.delete(id)) { waiting--; stop(id); check(); } };
+const every = self.setInterval, stopEvery = self.clearInterval, repeating = new Set();
+self.setInterval = (...all) => { const id = every(...all); repeating.add(id); waiting++; return id; };
+self.clearInterval = (id) => { if (repeating.delete(id)) { waiting--; stopEvery(id); check(); } };
+
+const fail = (error) => send("fail", show(error) + "\\n");
+self.onerror = (message, file, line, column, error) => { fail(error || message); return true; };
+self.onunhandledrejection = (event) => { event.preventDefault(); fail(event.reason); };
+
+self.onmessage = async ({ data }) => {
+  const lines = data.stdin ? data.stdin.split("\\n") : [];
+  self.readline = self.prompt = () => (lines.length ? lines.shift() : null);
+  const AsyncFunction = (async () => {}).constructor;
+  try { await new AsyncFunction(data.code)(); } catch (error) { fail(error); }
+  finished = true;
+  check();
+};`;
+
+addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const worker = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })));
+  let buffer = [], size = 0, over = false;
+  const reply = (message) => parent.postMessage(message, "*");
+  const flush = () => { if (buffer.length) reply({ parts: buffer }); buffer = []; };
+  const timer = setInterval(flush, 50);
+  const end = (reason) => {
+    if (over) return;
+    over = true;
+    worker.terminate();
+    clearInterval(timer);
+    clearTimeout(limit);
+    flush();
+    reply({ done: true, reason });
+  };
+  const limit = setTimeout(() => end("Stopped after 10 seconds"), 10000);
+  worker.onmessage = ({ data }) => {
+    if (over) return;
+    if (data.kind === "done") return end("");
+    size += data.text.length;
+    buffer.push(data);
+    if (size > 200000) end("Stopped: too much output");
+  };
+  worker.onerror = (error) => { buffer.push({ kind: "fail", text: error.message + "\n" }); end(""); };
+  worker.postMessage(event.data);
+});
+parent.postMessage({ ready: true }, "*");
+</script>

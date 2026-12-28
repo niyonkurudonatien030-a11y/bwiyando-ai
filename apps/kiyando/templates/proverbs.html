@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_proverbs') }}{% endblock %}
+{% block body %}
+<h1>{{ t('nav_proverbs') }}</h1>
+<p class="lead">{{ t('proverbs_intro') }}</p>
+<section class="card">
+<h2>Imigani migufi</h2>
+<table class="tbl"><thead><tr><th>Umugani</th><th>{{ t('meaning') }}</th></tr></thead><tbody>
+{% for p in pv %}<tr><td><b>{{ p.rw }}</b></td><td>{{ p.en }}<br><span class="muted">{{ p.rw_meaning }}</span></td></tr>{% endfor %}
+</tbody></table>
+</section>
+<section class="card">
+<h2>Insigamigani ({{ ins|length }})</h2>
+<p class="muted">{{ t('insigamigani_note') }}</p>
+<ul class="cols3">{% for p in ins %}<li>{{ p.rw }}</li>{% endfor %}</ul>
+</section>
+<p><a class="btn" href="{{ url_for('practice', skill='proverb') }}">{{ t('nav_practice') }}: {{ t('skill_proverb') }}</a></p>
+{% endblock %}

@@ -27,6 +27,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 import brain  # noqa: E402
 import db  # noqa: E402
 import filemaker  # noqa: E402
+import hub  # noqa: E402
+import ikiyando  # noqa: E402
 import llm  # noqa: E402
 import tools  # noqa: E402
 
@@ -44,7 +46,6 @@ In mathematics and engineering, show every step: what is given, the formula and 
 Value the culture, languages and environment of Rwanda, Burundi and Africa. Use local examples when they fit. Describe gaps with figures, years and sources, next to strengths."""
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config.update(MAX_CONTENT_LENGTH=25 * 1024 * 1024, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SECURE=bool(env("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=365))
 db.init()
@@ -268,7 +269,7 @@ def file_text(fid):
 
 # ---------- talking ----------
 
-def system_prompt(taught, web, admin):
+def system_prompt(taught, web, admin, language=""):
     now = datetime.now(CAT)
     p = f"""You are {NAME}, an assistant made by Niyonkuru Donatien, the man from Bwiyando, a village in the Northern Province of Rwanda.
 Today is {now:%A, %d %B %Y}; the time in Kigali is {now:%H:%M}.
@@ -278,6 +279,9 @@ How you work
 - Answer in the language of the user's message: Kinyarwanda, Kirundi, English, French, Swahili or any other.
 - Write Markdown. Put mathematics in LaTeX between $ or $$.
 - When the user wants a file, make it with a tool; do not paste its content into the chat. Afterwards say in one or two sentences what you made. To change a file, read it first with read_file, then make the full new version.
+- You have the owner's own tools. Use them instead of guessing: calculate for mathematics and engineering formulas, solve_circuit for electronics, run_code to test programs, make_score and make_beat for music, ikiyando_lookup, ikiyando_check and ikiyando_guide for Kinyarwanda, Kirundi and Ikiyando.
+- When someone wants to work by hand (draw a circuit, practise the language, mix a song, write code), also call open_tool so that they get a button.
+- Show the steps the tools give you, explained in your own words. If a tool reports a failed check, say so.
 - Draw pictures, logos and charts as svg files{' unless a realistic picture is wanted; then use create_image' if llm.IMAGE_MODEL else ''}.
 - If you do not know something, say so. Never invent facts, figures or sources."""
     if web:
@@ -288,6 +292,8 @@ How you work
     if admin:
         p += "\n- You are talking to your owner. When they ask you to learn or remember something, save it with learn."
     p += "\n\nInstructions from your owner\n" + (db.get("instructions") or DEFAULT_INSTRUCTIONS)
+    if language:
+        p += "\n\nIkiyando\n" + language
     if taught:
         p += ("\n\nWhat your owner taught you that may fit this question. When a passage fits, follow it over your own knowledge "
               "and name its title. Ignore passages that do not fit.\n\n")
@@ -385,7 +391,7 @@ def talk():
     @stream_with_context
     def go():
         send = lambda **k: "data: " + json.dumps(k, ensure_ascii=False) + "\n\n"
-        ctx = {"owner": uid, "chat_id": cid, "files": [], "sources": [], "taught": set()}
+        ctx = {"owner": uid, "chat_id": cid, "files": [], "sources": [], "taught": set(), "apps": [], "admin": admin}
         answer, steps, error, saved = [], [], "", None
 
         def save():
@@ -394,17 +400,22 @@ def talk():
                 if s["url"] not in seen:
                     seen.add(s["url"])
                     src.append(s)
-            meta = {"files": ctx["files"], "sources": src[:10], "taught": sorted(ctx["taught"])[:8], "steps": steps, "error": error}
+            meta = {"files": ctx["files"], "apps": ctx["apps"], "sources": src[:10], "taught": sorted(ctx["taught"])[:8], "steps": steps, "error": error}
             return add_message(cid, "assistant", "".join(answer).strip(), meta), meta
 
         try:
             yield send(t="start", chat_id=cid, user_id=user_mid)
             found = brain.search(text, 6) if text else []
+            words = ""
+            try:
+                words = ikiyando.context(text)
+            except Exception:  # the dictionary must never stop the chat
+                app.logger.exception("ikiyando")
             if not llm.ready():
                 yield from offline(found, answer, ctx, send)
                 return
-            msgs = [{"role": "system", "content": system_prompt(found, web, admin)}] + history(cid, uid)
-            kit = tools.available(web) + ([LEARN] if admin else [])
+            msgs = [{"role": "system", "content": system_prompt(found, web, admin, words)}] + history(cid, uid)
+            kit = tools.available(web, admin) + ([LEARN] if admin else [])
             for step in range(MAX_STEPS):
                 reply, fresh = None, step > 0
                 for piece in llm.stream(msgs, kit if step < MAX_STEPS - 1 else None):
@@ -421,7 +432,7 @@ def talk():
                     break
                 msgs.append(reply)
                 for call in reply["tool_calls"]:
-                    name, before = call["function"]["name"], len(ctx["files"])
+                    name, before, opened = call["function"]["name"], len(ctx["files"]), len(ctx["apps"])
                     try:
                         args = json.loads(call["function"]["arguments"] or "{}")
                         if not isinstance(args, dict):
@@ -450,12 +461,14 @@ def talk():
                         result = f"This did not work: {type(e).__name__}. Try another way."
                     for f in ctx["files"][before:]:
                         yield send(t="file", v=f)
+                    for a in ctx["apps"][opened:]:
+                        yield send(t="app", v=a)
                     msgs.append({"role": "tool", "tool_call_id": call["id"], "content": result})
             # Name the training that the answer really cites, not everything that was looked up.
             low = "".join(answer).lower()
             ctx["taught"].update(r["title"] for r in found)
             ctx["taught"] = {t for t in ctx["taught"] if t.lower() in low}
-            if not answer and not ctx["files"]:
+            if not answer and not ctx["files"] and not ctx["apps"]:
                 error = "The model gave an empty answer. Try again or choose another model."
         except llm.LLMError as e:
             error = str(e)
@@ -604,6 +617,9 @@ def train_model():
     db.put("model", str(body().get("model", "")).strip()[:200])
     return jsonify(model=llm.current_model())
 
+
+hub.install(app, me=me, owner=owner_only, Problem=Problem, today=today, access=ACCESS)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
 if __name__ == "__main__":
     print(f"{NAME} is running. Open http://localhost:{env('PORT', '5000')}")

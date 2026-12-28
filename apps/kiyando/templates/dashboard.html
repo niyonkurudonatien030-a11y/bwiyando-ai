@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_dashboard') }}{% endblock %}
+{% block body %}
+{% if teacher_view %}<p class="crumbs"><a href="{{ url_for('teacher') }}">{{ t('nav_teacher') }}</a></p>{% endif %}
+<h1>{{ t('welcome') }}, {{ u['full_name'] }}</h1>
+<section class="stats small">
+  <div><b>{{ u['xp'] }}</b><span>{{ t('xp') }}</span></div>
+  <div class="c2"><b>{{ u['streak'] }}</b><span>{{ t('streak') }}</span></div>
+  <div class="c3"><b>{{ attempts|length }}</b><span>{{ t('history') }}</span></div>
+</section>
+<div class="cols2">
+<section class="card">
+  <h2>{{ t('mastery') }}</h2>
+  <div class="bars">{% for m in mastery %}{% set p = (100*m['correct']/m['total'])|round|int if m['total'] else 0 %}
+    <div class="barrow"><span>{{ t('skill_' ~ m['skill']) }}</span><div class="barbg"><div class="barfill s-{{ m['skill'] }}" style="width:{{ p }}%"></div></div><b>{{ p }}%</b><small>{{ m['total'] }}</small></div>
+  {% else %}<p class="muted">—</p>{% endfor %}</div>
+  {% if weak and not teacher_view %}<h3>{{ t('weak_skills') }}</h3>
+  <div class="weak">{% for w in weak %}<form method="post" action="{{ url_for('practice') }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="skill" value="{{ w['skill'] }}"><button class="btn small">{{ t('nav_practice') }}: {{ t('skill_' ~ w['skill']) }}</button></form>{% endfor %}</div>{% endif %}
+</section>
+<section class="card">
+  <h2>{{ t('history') }}</h2>
+  <table class="tbl small"><tbody>{% for a in attempts %}
+    <tr><td>{{ a['started'][:10] }}</td><td>{{ t('nav_' ~ a['kind']) }}</td><td>{{ t('skill_' ~ a['skill']) if a['skill'] not in ('mixed','rule') else (t('mixed') if a['skill']=='mixed' else a['rule']) }}</td>
+    <td>{% if a['finished'] %}<a href="{{ url_for('result', aid=a['id']) }}">{{ '%.0f'|format(100*a['score']/a['total'] if a['total'] else 0) }}%</a>{% elif not teacher_view %}<a href="{{ url_for('attempt', aid=a['id']) }}">…</a>{% else %}…{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+</section>
+</div>
+{% endblock %}

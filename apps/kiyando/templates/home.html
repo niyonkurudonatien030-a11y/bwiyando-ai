@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="hero">
+  <div>
+    <p class="kicker">Ikiyando · Ikinyarwanda · Ikirundi · English</p>
+    <h1>{{ t('app_name') }}</h1>
+    <p class="lead">{{ t('tagline') }}</p>
+    <p><a class="btn" href="{{ url_for('learn') }}">{{ t('begin_learning') }}</a>
+       <a class="btn ghost" href="{{ url_for('checker') }}">{{ t('nav_checker') }}</a></p>
+  </div>
+  {% if word %}
+  <a class="wordcard" href="{{ url_for('entry', eid=word['id']) }}">
+    <span class="tag ok">{{ t('approved') }}</span>
+    <b>{{ word['approved'] }}</b>
+    <span>{{ word['en'] }}</span>
+    <small>{{ t('class_word') }} {{ word['cls'] }}{% if word['plural'] %} · {{ t('plural_word') }}: {{ word['plural'] }}{% endif %}</small>
+  </a>
+  {% endif %}
+</section>
+<section class="stats">
+  <div><b>{{ '{:,}'.format(m.entries|int) }}</b><span>{{ t('entries') }}</span></div>
+  <div class="c2"><b>{{ m.approved }}</b><span>{{ t('approved') }}</span></div>
+  <div class="c3"><b>{{ '{:,}'.format(m.alts|int) }}</b><span>{{ t('alternatives') }}</span></div>
+  <div class="c4"><b>{{ m.rules }}</b><span>{{ t('rules_count') }}</span></div>
+  <div class="c5"><b>{{ '{:,}'.format(m.sentences|int) }}</b><span>{{ t('sentences_count') }}</span></div>
+</section>
+<section class="grid3">
+  {% for s in sample %}
+  <article class="card sent">
+    <p class="field">{{ s['field'] }} · {{ s['level'] }}</p>
+    <p><span class="lg">EN</span>{{ s['en'] }}</p>
+    <p><span class="lg rw">RW</span>{{ s['rw'] }}</p>
+    <p><span class="lg rn">RN</span>{{ s['rn'] }}</p>
+    <p class="ky"><span class="lg ky">KY</span>{{ s['ky'] }}</p>
+  </article>
+  {% endfor %}
+</section>
+<section class="grid4 links">
+  <a class="card" href="{{ url_for('learn') }}"><b>{{ t('nav_learn') }}</b><span>K1–K9 · F · S · E · I · O · B · T · G · M · A</span></a>
+  <a class="card" href="{{ url_for('practice') }}"><b>{{ t('nav_practice') }}</b><span>{{ t('practice_intro') }}</span></a>
+  <a class="card" href="{{ url_for('quiz') }}"><b>{{ t('nav_quiz') }}</b><span>{{ t('quiz_intro') }}</span></a>
+  <a class="card" href="{{ url_for('exam') }}"><b>{{ t('nav_exam') }}</b><span>{{ t('exam_intro') }}</span></a>
+</section>
+{% endblock %}

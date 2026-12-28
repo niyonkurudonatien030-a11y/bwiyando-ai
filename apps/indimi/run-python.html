@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python windows</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #dfe5ee; font: 12px "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #000; }
+#desk { position: relative; min-height: 100%; overflow: auto; height: 100%; }
+.win { position: absolute; background: #f0f0f0; border: 1px solid #7d8a9c; border-radius: 6px 6px 0 0; box-shadow: 0 6px 20px rgb(20 40 80 / .25); }
+.bar { display: flex; align-items: center; height: 32px; padding-left: 10px; background: #fff; border-radius: 5px 5px 0 0; cursor: move; touch-action: none; user-select: none; }
+.bar b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 13px; }
+.bar button { height: 32px; min-width: 40px; border: 0; background: none; font: 14px inherit; cursor: pointer; }
+.bar button:hover { background: #e3e8f0; }
+.bar .x { font-size: 18px; border-radius: 0 5px 0 0; }
+.bar .x:hover { background: #c42b1c; color: #fff; }
+.grip { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; z-index: 5; }
+.w { position: absolute; margin: 0; outline-offset: -1px; }
+.body { position: absolute; inset: 0; }
+.client { position: relative; overflow: hidden; }
+.menus { display: flex; flex-wrap: wrap; background: #fff; border-bottom: 1px solid #d5dce6; }
+.menus button, .drop button { border: 0; background: none; padding: 5px 10px; font: 13px "Segoe UI", Roboto, Arial, sans-serif; text-align: left; cursor: pointer; }
+.menus button:hover, .drop button:hover:not(:disabled) { background: #d6e6fa; }
+.drop { position: absolute; z-index: 9999; min-width: 150px; padding: 3px; background: #fff; border: 1px solid #a8b3c2; box-shadow: 0 4px 12px rgb(0 0 0 / .2); display: flex; flex-direction: column; }
+.drop button { display: flex; justify-content: space-between; gap: 24px; white-space: pre; }
+.drop hr { width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #d5dce6; }
+.text { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: pre; line-height: 1.25; }
+.text > span { flex: none; overflow: hidden; }
+button.w { font: inherit; cursor: default; user-select: none; }
+button.w:not(:disabled):active { filter: brightness(.92); }
+button.w:focus-visible, .check input:focus-visible { outline: 2px solid #12407a; }
+.check { gap: 4px; padding: 2px 4px; user-select: none; }
+.check input { margin: 0; flex: none; }
+input.w, .field input { font: inherit; padding: 1px 3px; border-radius: 0; line-height: 1.25; }
+.field { display: flex; }
+.field input { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: transparent; outline: 0; color: inherit; }
+.field select { position: absolute; right: 0; top: 0; width: 20px; height: 100%; opacity: 0; font-size: 16px; }
+.field.readonly select { width: 100%; }
+.field i { width: 18px; flex: none; display: grid; place-items: center; font: 9px sans-serif; background: #e9edf2; }
+.spin { display: flex; flex-direction: column; width: 18px; flex: none; }
+.spin button { flex: 1; min-height: 0; padding: 0; border: 0; background: #e9edf2; font-size: 6px; line-height: 1; }
+textarea.w { resize: none; padding: 1px 3px; line-height: 1.3; border-radius: 0; }
+.list { overflow: auto; line-height: 1.35; user-select: none; white-space: pre; }
+.list div { padding: 0 3px; min-height: 1.35em; }
+.list .on, .tree .on td { background: #0078d7 !important; color: #fff !important; }
+.scale { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.scale.vertical { flex-direction: row; }
+.scale.vertical input { writing-mode: vertical-lr; }
+.scale input { margin: 2px; }
+.progress { background: #e6e6e6; border: 1px solid #bcbcbc; }
+.progress div { position: absolute; left: 0; bottom: 0; background: #06b025; }
+.tabs { position: absolute; left: 0; top: 0; right: 0; display: flex; }
+.tabs button { height: 24px; padding: 0 10px; border: 1px solid #c3cad4; background: #e4e8ee; font: inherit; }
+.tabs button.on { background: #f0f0f0; border-bottom-color: #f0f0f0; font-weight: 600; }
+.legend { position: absolute; left: 8px; top: 0; padding: 0 3px; line-height: 1.25; white-space: pre; }
+.tree { overflow: auto; background: #fff; border: 1px solid #8c96a3; }
+.tree table { border-collapse: collapse; table-layout: fixed; }
+.tree th { position: sticky; top: 0; background: #f3f5f8; border: 1px solid #d5dce6; font-weight: 400; height: 22px; padding: 0 4px; overflow: hidden; }
+.tree td { height: 20px; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.canvas { overflow: hidden; outline: 0; touch-action: none; }
+.canvas canvas { position: absolute; left: 0; top: 0; }
+.canvas .scroller { position: absolute; inset: 0; overflow: auto; }
+.canvas .layer { position: absolute; inset: 0; pointer-events: none; }
+.canvas .layer > * { pointer-events: auto; }
+.figure img { display: block; max-width: 100%; }
+.shade { position: absolute; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgb(20 40 80 / .25); }
+.dialog { width: min(340px, 92%); background: #fff; border: 1px solid #7d8a9c; border-radius: 6px; font-size: 14px; }
+.dialog h2 { margin: 0; padding: 10px 14px; font-size: 14px; border-bottom: 1px solid #e3e8ef; }
+.dialog p { margin: 0; padding: 16px 14px 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialog p::before { margin-right: 8px; font-weight: 700; }
+.dialog.error p::before { content: "✕"; color: #c0392b; } .dialog.warning p::before { content: "!"; color: #d9660c; }
+.dialog.info p::before { content: "i"; color: #12407a; } .dialog.question p::before { content: "?"; color: #12407a; }
+.dialog input { display: block; width: calc(100% - 28px); min-height: 34px; margin: 6px 14px; font-size: 16px; }
+.dialog div { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px; }
+.dialog div button { min-width: 76px; min-height: 34px; font: 14px inherit; }
+</style>
+<div id="desk"></div>
+
+<script type="text/plain" id="worker">
+// Python runs here, away from the page, so that Stop always works.
+let HOME = "https://cdn.jsdelivr.net/pyodide/v0.28.0/full/";
+const queue = [];
+let waiter = null, python = null, ticking = null, size = 0;
+
+self.indimiSend = (text) => postMessage({ ops: text });
+self.indimiWait = (ms) => new Promise((done) => {
+  if (queue.length) return done(queue.shift());
+  const timer = ms < 0 ? 0 : setTimeout(() => { waiter = null; done(""); }, ms);
+  waiter = (text) => { clearTimeout(timer); waiter = null; done(text); };
+});
+self.indimiSleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function writer(kind) {
+  const decoder = new TextDecoder();
+  return { write(bytes) {
+    const text = decoder.decode(bytes, { stream: true });
+    size += text.length;
+    if (size < 200000) postMessage({ parts: [{ kind, text }] });
+    else if (size - text.length < 200000) postMessage({ parts: [{ kind: "err", text: "\n[The output was too long and was cut here.]\n" }] });
+    return bytes.length;
+  } };
+}
+
+// Used when this browser cannot pause Python: the page drives the events.
+let timer;
+function tick(text) {
+  const wait = ticking(text);
+  clearTimeout(timer);
+  if (wait === -2) postMessage({ done: true, ok: true });
+  else if (wait >= 0) timer = setTimeout(() => tick(""), wait);
+}
+
+async function start({ code, stdin, files, width, home }) {
+  if (home) HOME = home;
+  const say = (text) => postMessage({ status: text });
+  say("Loading Python. The first time can take a minute…");
+  try {
+    importScripts(HOME + "pyodide.js");
+    python = await loadPyodide({ indexURL: HOME });
+  } catch (error) {
+    return postMessage({ done: true, ok: false,
+      reason: "Python could not be loaded. Check your internet connection, then run again" });
+  }
+  const lines = stdin ? stdin.replace(/\n$/, "").split("\n") : [];
+  python.setStdin({ stdin: () => (lines.length ? lines.shift() : null) });
+  python.setStdout(writer("out"));
+  python.setStderr(writer("err"));
+  for (const [name, text] of Object.entries(files)) {
+    const path = "/indimi/" + name;
+    python.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+    python.FS.writeFile(path, text);
+  }
+  try {
+    say("Loading the libraries this program uses…");
+    await python.loadPackagesFromImports(code, { messageCallback() {}, errorCallback() {} });
+  } catch { /* the program will show which import failed */ }
+  say("Running…");
+  python.globals.set("indimi_source", code);
+  python.globals.set("indimi_width", String(width));
+  let ok = false;
+  try {
+    ok = await python.runPythonAsync(`
+import os, sys
+sys.path.insert(0, "/indimi")
+sys.stdout.reconfigure(line_buffering=True)
+os.environ["INDIMI_WIDTH"] = indimi_width
+os.environ["MPLBACKEND"] = "module://indimi_mpl"
+import indimi_loop
+indimi_loop.prepare(indimi_source)
+indimi_loop.main(indimi_source)
+`);
+  } catch (error) {
+    postMessage({ parts: [{ kind: "err", text: String(error.message || error) + "\n" }] });
+  }
+  const loop = python.pyimport("indimi_loop");
+  if (ok && loop.detached) {
+    ticking = loop.tick;
+    postMessage({ detached: true });
+    tick("");
+    while (queue.length) tick(queue.shift());
+  } else {
+    postMessage({ done: true, ok });
+  }
+}
+
+onmessage = ({ data }) => {
+  if (data.start) start(data.start);
+  else if (ticking) tick(data.event);
+  else if (waiter) waiter(data.event);
+  else queue.push(data.event);
+};
+</script>
+
+<script>
+"use strict";
+// Draws the windows that Python asks for and reports what the visitor does.
+const desk = document.getElementById("desk");
+const widgets = new Map();
+const images = new Map();
+const figures = new Map();
+let worker = null, wantMotion = false, focusId = 0, front = 10, detached = false, shown = false;
+
+const tell = (message) => parent.postMessage(message, "*");
+const toPython = (event) => worker?.postMessage({ event: JSON.stringify(event) });
+const make = (tag, className = "", text = "") => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+};
+
+// ---- fonts and colours
+
+const FAMILIES = { courier: '"Courier New", Courier, monospace', consolas: 'Consolas, "Courier New", monospace',
+  helvetica: "Helvetica, Arial, sans-serif", times: '"Times New Roman", Times, serif' };
+function cssFont(font) {
+  if (!font) return '12px "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+  const name = font.family;
+  const low = name.toLowerCase();
+  const family = name.startsWith("Tk") ? '"Segoe UI", Roboto, "Noto Sans", Arial, sans-serif'
+    : FAMILIES[low] || `"${name.replace(/["\\;{}]/g, "")}", ${/mono|courier|code/i.test(name) ? "monospace" : "Arial, sans-serif"}`;
+  const size = font.size < 0 ? -font.size : (font.size || 9) * 96 / 72;
+  return `${font.styles.includes("italic") ? "italic " : ""}${font.styles.includes("bold") ? "bold " : ""}${size}px ${family}`;
+}
+const decoration = (font) => [font?.styles.includes("underline") && "underline",
+  font?.styles.includes("overstrike") && "line-through"].filter(Boolean).join(" ");
+const RELIEF = { raised: "outset", sunken: "inset", groove: "groove", ridge: "ridge", solid: "solid" };
+
+// ---- making widgets
+
+const LEAVES = new Set(["Label", "Message", "Button", "Menubutton", "Checkbutton", "Radiobutton", "Entry",
+  "Spinbox", "Combobox", "Optionmenu", "Text", "Listbox", "Scale", "Progressbar", "Separator", "Treeview", "Canvas"]);
+const isTop = (w) => w.kind === "Tk" || w.kind === "Toplevel";
+
+function create(id, kind, parentId, options) {
+  const w = { id, kind, parent: widgets.get(parentId), options: {}, manager: "", geo: {}, order: [],
+    tracks: { column: {}, row: {} }, propagate: true, natural: null, x: 0, y: 0, width: 0, height: 0 };
+  widgets.set(id, w);
+  const command = () => toPython({ id, type: "command" });
+  if (isTop(w)) makeWindow(w);
+  else if (kind === "Button") {
+    w.el = make("button", "w text"); w.el.type = "button";
+    w.el.append(w.label = make("span"));
+    w.el.addEventListener("click", command);
+  } else if (["Label", "Message", "Menubutton"].includes(kind)) {
+    w.el = make("div", "w text");
+    w.el.append(w.label = make("span"));
+    if (kind === "Menubutton") w.el.addEventListener("click", () => {
+      const box = w.el.getBoundingClientRect();
+      if (w.options.menu) openMenu(w.options.menu, box.left, box.bottom);
+    });
+  } else if (kind === "Checkbutton" || kind === "Radiobutton") {
+    w.el = make("label", "w text check");
+    w.input = make("input"); w.input.type = kind === "Radiobutton" ? "radio" : "checkbox";
+    w.el.append(w.input, w.label = make("span"));
+    // Python decides if it is on, so the browser's own change is undone.
+    w.input.addEventListener("click", (event) => { event.preventDefault(); command(); });
+  } else if (["Entry", "Spinbox", "Combobox"].includes(kind)) makeEntry(w);
+  else if (kind === "Text") {
+    w.el = w.input = make("textarea", "w"); w.input.spellcheck = false;
+    listenToText(w);
+  } else if (kind === "Optionmenu") {
+    w.el = w.input = make("select", "w");
+    w.input.addEventListener("change", () => toPython({ id, type: "pick", value: w.input.value }));
+  } else if (kind === "Listbox") makeList(w);
+  else if (kind === "Treeview") makeTree(w);
+  else if (kind === "Scale") {
+    w.el = make("div", "w scale");
+    w.title = make("span"); w.number = make("span"); w.input = make("input"); w.input.type = "range";
+    w.el.append(w.title, w.number, w.input);
+    w.input.addEventListener("input", () => {
+      const value = Number(w.input.value) * (w.flip ? -1 : 1);
+      toPython({ id, type: "slide", value });
+    });
+  } else if (kind === "Progressbar") { w.el = make("div", "w progress"); w.el.append(w.fill = make("div")); }
+  else if (kind === "Canvas") makeCanvas(w);
+  else if (kind === "Notebook") { w.el = make("div", "w"); w.el.append(w.body = make("div", "body"), w.tabBar = make("div", "tabs")); }
+  else if (kind === "Menu") { w.el = make("div"); w.entries = []; }
+  else {
+    w.el = make("div", "w");
+    w.el.append(w.body = make("div", "body"));
+    if (kind === "Labelframe") w.el.append(w.legend = make("span", "legend"));
+  }
+  w.el.dataset.id = id;
+  set(w, options);
+}
+
+function makeWindow(w) {
+  w.win = make("div", "win"); w.title = make("b", "", "tk");
+  const bar = make("div", "bar"), close = make("button", "x", "×");
+  close.ariaLabel = "Close window";
+  close.addEventListener("click", () => toPython({ id: w.id, type: "close" }));
+  bar.append(w.title, close);
+  w.menus = make("div", "menus"); w.menus.hidden = true; w.menus.style.display = "none";
+  w.el = make("div", "client"); w.el.append(w.body = make("div", "body"));
+  const grip = make("div", "grip");
+  w.win.append(bar, w.menus, w.el, grip);
+  w.win.addEventListener("pointerdown", () => raise(w.win));
+  drag(bar, (dx, dy) => moveWindow(w.win, dx, dy));
+  drag(grip, (dx, dy) => {
+    if (w.resizable && !w.resizable[0]) dx = 0;
+    if (w.resizable && !w.resizable[1]) dy = 0;
+    w.userWidth = Math.max(w.minwidth || 60, w.width + dx);
+    w.userHeight = Math.max(w.minheight || 30, w.height + dy);
+    layout();
+  });
+  w.grip = grip;
+  const place = 12 + 24 * ([...widgets.values()].filter(isTop).length - 1) % 200;
+  w.win.style.left = w.win.style.top = `${place}px`;
+  raise(w.win);
+  desk.append(w.win);
+  show();
+}
+
+const raise = (element) => { element.style.zIndex = ++front; };
+function moveWindow(element, dx, dy) {
+  element.style.left = `${Math.max(0, element.offsetLeft + dx)}px`;
+  element.style.top = `${Math.max(0, element.offsetTop + dy)}px`;
+}
+function drag(handle, move) {
+  handle.addEventListener("pointerdown", (event) => {
+    if (event.target.tagName === "BUTTON") return;
+    event.preventDefault(); event.stopPropagation();
+    handle.setPointerCapture(event.pointerId);
+    let { clientX: x, clientY: y } = event;
+    const go = (now) => { move(now.clientX - x, now.clientY - y); x = now.clientX; y = now.clientY; };
+    handle.addEventListener("pointermove", go);
+    handle.addEventListener("lostpointercapture", () => handle.removeEventListener("pointermove", go), { once: true });
+  });
+}
+
+function listenToText(w) {
+  const place = () => ({ start: w.input.selectionStart, end: w.input.selectionEnd });
+  w.input.addEventListener("input", () =>
+    toPython({ id: w.id, type: "input", value: w.input.value, cursor: place().end }));
+  for (const name of ["keyup", "pointerup", "select"]) w.input.addEventListener(name, () => {
+    const now = place(), text = `${now.start},${now.end}`;
+    if (text !== w.lastPlace) { w.lastPlace = text; toPython({ id: w.id, type: "select", ...now }); }
+  });
+}
+
+function makeEntry(w) {
+  if (w.kind === "Entry") w.el = w.input = make("input", "w");
+  else {
+    w.el = make("div", "w field"); w.input = make("input"); w.el.append(w.input);
+    if (w.kind === "Spinbox") {
+      const box = make("div", "spin");
+      for (const [text, up] of [["▲", true], ["▼", false]]) {
+        const button = make("button", "", text); button.type = "button"; button.tabIndex = -1;
+        button.ariaLabel = up ? "More" : "Less";
+        button.addEventListener("click", () => toPython({ id: w.id, type: "spin", up }));
+        box.append(button);
+      }
+      w.el.append(box);
+    } else {
+      w.select = make("select"); w.select.ariaLabel = "Choose";
+      w.select.addEventListener("pointerdown", () => toPython({ id: w.id, type: "open" }));
+      w.select.addEventListener("change", () => toPython({ id: w.id, type: "pick", value: w.select.value }));
+      w.el.append(make("i", "", "▼"), w.select);
+    }
+  }
+  w.input.spellcheck = false; w.input.autocomplete = "off";
+  listenToText(w);
+}
+
+// Choosing rows works the same way in Listbox and Treeview.
+function choose(w, key, keys, event) {
+  const mode = w.options.selectmode, chosen = new Set(w.chosen);
+  if (mode === "none") return;
+  if (mode === "multiple" || (mode === "extended" && (event.ctrlKey || event.metaKey))) {
+    chosen.has(key) ? chosen.delete(key) : chosen.add(key);
+  } else if (mode === "extended" && event.shiftKey && w.last !== undefined) {
+    const [a, b] = [keys.indexOf(w.last), keys.indexOf(key)].sort((x, y) => x - y);
+    chosen.clear(); keys.slice(a, b + 1).forEach((item) => chosen.add(item));
+  } else { chosen.clear(); chosen.add(key); }
+  if (!event.shiftKey) w.last = key;
+  w.chosen = keys.filter((item) => chosen.has(item));
+}
+
+function makeList(w) {
+  w.el = make("div", "w list"); w.el.tabIndex = 0; w.el.setAttribute("role", "listbox");
+  w.items = []; w.chosen = []; w.colours = {};
+  const pick = (index, event) => {
+    if (index < 0 || index >= w.items.length || w.options.state === "disabled") return;
+    choose(w, index, w.items.map((_, i) => i), event);
+    drawList(w);
+    w.el.children[index].scrollIntoView({ block: "nearest" });
+    toPython({ id: w.id, type: "choose", chosen: w.chosen, active: index });
+  };
+  w.el.addEventListener("click", (event) => pick([...w.el.children].indexOf(event.target), event));
+  w.el.addEventListener("keydown", (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) { event.preventDefault(); pick((w.last ?? -step) + step, event); }
+  });
+}
+function drawList(w) {
+  w.el.replaceChildren(...w.items.map((text, index) => {
+    const row = make("div", w.chosen.includes(index) ? "on" : "", text);
+    row.setAttribute("role", "option"); row.ariaSelected = String(w.chosen.includes(index));
+    Object.assign(row.style, { background: w.colours[index]?.background || "", color: w.colours[index]?.foreground || "" });
+    return row;
+  }));
+}
+
+function makeTree(w) {
+  w.el = make("div", "w tree"); w.el.tabIndex = 0; w.rows = []; w.heads = []; w.chosen = [];
+  w.el.addEventListener("pointerdown", (event) => {
+    const cell = event.target.closest("td");
+    toPython({ id: w.id, type: "over", row: cell?.parentNode.dataset.row ?? "", column: cell ? `#${cell.cellIndex + (w.heads[0]?.name === "#0" ? 0 : 1)}` : "" });
+  });
+  w.el.addEventListener("click", (event) => {
+    const head = event.target.closest("th"), row = event.target.closest("tr[data-row]");
+    if (head) toPython({ id: w.id, type: "heading", name: w.heads[head.cellIndex].name });
+    if (!row) return;
+    choose(w, row.dataset.row, w.rows.map((r) => r.id), event);
+    drawTree(w);
+    toPython({ id: w.id, type: "choose", chosen: w.chosen });
+  });
+}
+const ALIGN = { w: "left", center: "center", e: "right" };
+function drawTree(w) {
+  const table = make("table");
+  table.style.width = `${w.heads.reduce((sum, head) => sum + Number(head.width), 0)}px`;
+  const top = make("tr");
+  for (const head of w.heads) { const cell = make("th", "", head.text); cell.style.width = `${head.width}px`; top.append(cell); }
+  if (!w.headings) top.style.visibility = "collapse";
+  table.append(top);
+  for (const row of w.rows) {
+    const line = make("tr", w.chosen.includes(row.id) ? "on" : ""); line.dataset.row = row.id;
+    row.cells.forEach((text, i) => {
+      const cell = make("td", "", text);
+      cell.style.textAlign = ALIGN[w.heads[i]?.anchor] || "left";
+      if (!i && row.depth) cell.style.paddingLeft = `${4 + row.depth * 18}px`;
+      Object.assign(cell.style, { background: row.style.background || "", color: row.style.foreground || "" });
+      line.append(cell);
+    });
+    table.append(line);
+  }
+  const place = w.el.scrollTop; w.el.replaceChildren(table); w.el.scrollTop = place;
+}
+
+// ---- options
+
+function set(w, options) {
+  Object.assign(w.options, options);
+  const o = w.options, el = w.el, style = el.style, changed = (name) => name in options;
+  w.natural = null;
+  if (w.kind === "Menu") {
+    if (options.entries) { w.entries = options.entries; for (const other of widgets.values()) if (isTop(other)) drawMenuBar(other); }
+    return;
+  }
+  if (w.kind === "Canvas") return void (w.dirty = true);
+  if (changed("background")) style.background = o.background;
+  if (changed("foreground")) style.color = o.foreground;
+  if (changed("font")) { style.font = cssFont(o.font); style.lineHeight = ""; style.textDecoration = decoration(o.font); }
+  if (changed("cursor")) style.cursor = { hand2: "pointer", hand1: "pointer", cross: "crosshair", watch: "wait", arrow: "default", xterm: "text" }[o.cursor] || "";
+  if (isTop(w)) { if (changed("menu")) drawMenuBar(w); return; }
+  // Borders. A highlight with its own colour is drawn as the border.
+  if (o.highlightthickness > 0 && o.highlightbackground) {
+    w.border = o.highlightthickness; style.border = `${w.border}px solid ${o.highlightbackground}`;
+  } else {
+    w.border = o.borderwidth || 0;
+    style.border = `${w.border}px ${RELIEF[o.relief] || "solid"} ${RELIEF[o.relief] ? (o.relief === "solid" ? "#6f7a88" : "#d0d0d0") : "transparent"}`;
+    if (!RELIEF[o.relief]) style.backgroundClip = "border-box";
+  }
+  const off = o.state === "disabled";
+  if (w.label) {
+    const image = o.image ? images.get(o.image) : null;
+    w.label.textContent = o.text ?? "";
+    w.label.style.display = image && !o.compound ? "none" : "";
+    w.picture?.remove(); w.picture = null;
+    if (image?.element) {
+      w.picture = image.element.cloneNode(); w.picture.draggable = false;
+      if (image.element.tagName === "CANVAS") w.picture.getContext("2d").drawImage(image.element, 0, 0);
+      ["bottom", "right"].includes(o.compound) ? el.append(w.picture) : el.prepend(w.picture);
+      style.flexDirection = ["top", "bottom"].includes(o.compound) ? "column" : "";
+    }
+    const text = w.label.style;
+    text.width = o.width && !image ? `${Math.abs(o.width)}ch` : "";
+    text.minHeight = o.height && !image ? `${o.height * 1.25}em` : "";
+    const wrap = o.wraplength || (w.kind === "Message" ? o.width || 200 : 0);
+    text.whiteSpace = wrap ? "pre-wrap" : ""; text.maxWidth = wrap ? `${wrap}px` : "";
+    if (w.kind === "Message") text.width = "";
+    const anchor = o.anchor || "center";
+    const across = anchor.includes("w") && anchor !== "center" ? "flex-start" : anchor !== "center" && anchor.includes("e") ? "flex-end" : "center";
+    style.justifyContent = across;
+    style.alignItems = anchor[0] === "n" ? "flex-start" : anchor[0] === "s" ? "flex-end" : "center";
+    text.textAlign = o.width || wrap ? (o.width && !changed("justify") && !o.justify ? { "flex-start": "left", "flex-end": "right", center: "center" }[across] : o.justify || "left") : o.justify || "center";
+    const pad = o.padding ? sides(o.padding) : null;
+    if (!w.input) style.padding = pad ? pad.map((p) => `${p}px`).join(" ") : `${o.pady ?? 1}px ${o.padx ?? (w.kind === "Button" ? 4 : 1)}px`;
+    if (off) style.color = o.disabledforeground || "#8a8a8a"; else style.color = o.foreground || "";
+  }
+  if (w.input) w.input.disabled = off;
+  if (el.tagName === "BUTTON") el.disabled = off;
+  if (w.legend) { w.legend.textContent = o.text ?? ""; w.legend.style.background = o.background; }
+  if (changed("checked")) w.input.checked = options.checked;
+  if (["Entry", "Spinbox", "Combobox", "Text"].includes(w.kind)) {
+    if (changed("value") && w.input.value !== options.value) w.input.value = options.value;
+    if (changed("cursor")) w.input.setSelectionRange(options.cursor, options.cursor);
+    if (changed("selection")) { w.input.focus({ preventScroll: true }); w.input.setSelectionRange(...options.selection); }
+    w.input.readOnly = o.state === "readonly";
+    if (w.kind === "Combobox") {
+      el.classList.toggle("readonly", o.state === "readonly");
+      if (changed("values")) w.select.replaceChildren(...o.values.map((v) => new Option(v, v)));
+      w.select.disabled = off; w.select.value = w.input.value;
+    }
+    if (changed("show")) w.input.type = o.show ? "password" : "text";
+    if (changed("justify")) w.input.style.textAlign = o.justify;
+    if (changed("insertbackground")) w.input.style.caretColor = o.insertbackground;
+    if (w.kind === "Text") w.input.style.whiteSpace = o.wrap === "none" ? "pre" : "pre-wrap";
+  }
+  if (w.kind === "Optionmenu") {
+    if (options.values) w.input.replaceChildren(...o.values.map((v) => new Option(v, v)));
+    if (changed("value")) {
+      if (![...w.input.options].some((x) => x.value === o.value)) w.input.prepend(new Option(o.value, o.value));
+      w.input.value = o.value;
+    }
+  }
+  if (w.kind === "Listbox" && options.items) { w.items = options.items; w.chosen = options.chosen; drawList(w); }
+  if (w.kind === "Treeview" && options.rows) {
+    w.rows = options.rows; w.heads = options.heads; w.headings = options.headings; w.chosen = options.chosen; drawTree(w);
+  }
+  if (w.kind === "Scale") {
+    const [from, to] = [Number(o.from_), Number(o.to)];
+    w.flip = from > to;
+    w.input.min = w.flip ? -from : from; w.input.max = w.flip ? -to : to;
+    w.input.step = Number(o.resolution) || "any";
+    if (o.value !== undefined) w.input.value = w.flip ? -o.value : o.value;
+    w.title.textContent = o.label || ""; w.number.textContent = Number(o.showvalue) ? o.value ?? "" : "";
+    const vertical = o.orient === "vertical";
+    el.classList.toggle("vertical", vertical);
+    w.input.style.width = vertical ? "18px" : `${o.length}px`; w.input.style.height = vertical ? `${o.length}px` : "18px";
+  }
+  if (w.kind === "Progressbar") {
+    const part = `${Math.max(0, Math.min(1, o.value / (o.maximum || 100))) * 100}%`;
+    const vertical = o.orient === "vertical";
+    w.fill.style.width = vertical ? "100%" : part; w.fill.style.height = vertical ? part : "100%";
+  }
+  if (w.kind === "Notebook" && options.tabs) {
+    w.tabBar.replaceChildren(...options.tabs.map(([id, text]) => {
+      const button = make("button", id === options.current ? "on" : "", text); button.type = "button";
+      button.addEventListener("click", () => toPython({ id: w.id, type: "tab", tab: id }));
+      return button;
+    }));
+  }
+}
+const sides = (list) => {   // left, top, right, bottom -> CSS order
+  const [l, t = l, r = l, b = t] = list.map((n) => parseFloat(n) || 0);
+  return [t, r, b, l];
+};
+
+// ---- menus
+
+function drawMenuBar(w) {
+  const menu = widgets.get(w.options.menu);
+  w.menus.style.display = menu ? "" : "none";
+  w.menus.replaceChildren(...(menu?.entries ?? []).map((entry, index) => {
+    const button = make("button", "", entry.label); button.type = "button";
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const box = button.getBoundingClientRect();
+      if (entry.menu) openMenu(entry.menu, box.left, box.bottom);
+      else toPython({ id: menu.id, type: "menu", index });
+    });
+    return button;
+  }));
+}
+function closeMenus() { document.querySelectorAll(".drop").forEach((menu) => menu.remove()); }
+function openMenu(id, x, y, nested = false) {
+  if (!nested) closeMenus();
+  const menu = widgets.get(id);
+  if (!menu) return;
+  const box = make("div", "drop");
+  menu.entries.forEach((entry, index) => {
+    if (entry.type === "separator") return box.append(make("hr"));
+    const mark = ["checkbutton", "radiobutton"].includes(entry.type) ? (entry.checked ? "✓ " : "   ") : "";
+    const button = make("button"); button.type = "button"; button.disabled = entry.disabled;
+    button.append(make("span", "", mark + entry.label), make("span", "", entry.menu ? "›" : entry.accelerator));
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const place = button.getBoundingClientRect();
+      if (entry.menu) return openMenu(entry.menu, place.right - 8, place.top, true);
+      closeMenus();
+      toPython({ id, type: "menu", index });
+    });
+    box.append(button);
+  });
+  desk.append(box);
+  box.style.left = `${Math.max(0, Math.min(x + desk.scrollLeft, desk.clientWidth - box.offsetWidth + desk.scrollLeft))}px`;
+  box.style.top = `${y + desk.scrollTop}px`;
+}
+addEventListener("click", closeMenus);
+
+// ---- layout: the same rules as Tk's pack, grid and place
+
+const pads = (value) => (Array.isArray(value) ? value : [value || 0, value || 0]);
+const managed = (w, manager) => w.order.map((id) => widgets.get(id)).filter((c) => c && c.manager === manager);
+
+function inset(w) {
+  const o = w.options, base = isTop(w) ? 0 : w.border || 0;
+  const [t, r, b, l] = o.padding && !w.label ? sides(o.padding) : [o.pady || 0, o.padx || 0, o.pady || 0, o.padx || 0].map(Number);
+  const top = w.legend ? Math.max(base, w.legend.offsetHeight) : base;
+  return { left: base + l, right: base + r, top: top + t, bottom: base + b };
+}
+
+function measureLeaf(w) {
+  const style = w.el.style, o = w.options;
+  if (w.kind === "Canvas") {
+    const edge = 2 * canvasEdge(w);
+    return [o.width + edge, o.height + edge];
+  }
+  if (w.kind === "Separator") return [2, 2];
+  if (w.kind === "Progressbar") return o.orient === "vertical" ? [20, o.length] : [o.length, 20];
+  if (w.kind === "Treeview") {
+    const total = w.heads.reduce((sum, head) => sum + Number(head.width), 0);
+    return [total + 4, o.height * 20 + (w.headings ? 24 : 2)];
+  }
+  if (!w.el.isConnected) return [1, 1];
+  const text = { Entry: 8, Spinbox: 28, Combobox: 28, Listbox: 10, Text: 10 }[w.kind];
+  style.height = "auto";
+  if (text !== undefined) {
+    style.width = `calc(${o.width || 20}ch + ${text + 2 * (w.border || 0)}px)`;
+    if (w.kind === "Text" || w.kind === "Listbox") style.height = `calc(${o.height * (w.kind === "Text" ? 1.3 : 1.35)}em + ${4 + 2 * (w.border || 0)}px)`;
+    if (w.kind === "Spinbox" || w.kind === "Combobox" || w.kind === "Entry") style.height = `calc(1.25em + ${6 + 2 * (w.border || 0)}px)`;
+  } else style.width = "max-content";
+  let size = [Math.ceil(w.el.getBoundingClientRect().width), Math.ceil(w.el.getBoundingClientRect().height)];
+  if (w.label && o.image && images.get(o.image)) {   // with a picture, sizes are in pixels
+    if (o.width) size[0] = o.width; if (o.height) size[1] = o.height;
+  }
+  return size;
+}
+
+function request(w) {
+  if (w.natural) return w.natural;
+  if (LEAVES.has(w.kind)) return (w.natural = measureLeaf(w));
+  if (w.kind === "Scrollbar" || w.kind === "Menu") return [0, 0];
+  const o = w.options, edge = inset(w);
+  const packed = managed(w, "pack"), gridded = managed(w, "grid");
+  let size;
+  if (w.kind === "Notebook") {
+    const pages = managed(w, "notebook").map(request);
+    size = [Math.max(0, ...pages.map((p) => p[0])) + 2, Math.max(0, ...pages.map((p) => p[1])) + 26];
+    return [o.width || size[0], o.height ? o.height + 26 : size[1]];
+  }
+  if (!w.propagate || (!packed.length && !gridded.length)) {
+    size = [o.width || (isTop(w) ? 200 : edge.left + edge.right), o.height || (isTop(w) ? 200 : edge.top + edge.bottom)];
+  } else {
+    const inside = packed.length ? packRequest(packed) : gridRequest(w, gridded).size;
+    size = [inside[0] + edge.left + edge.right, inside[1] + edge.top + edge.bottom];
+  }
+  if (w.legend) size[0] = Math.max(size[0], w.legend.offsetWidth + 20);
+  return size;
+}
+
+function outer(child) {     // the size a child asks for, with its padding
+  const g = child.geo, [w, h] = request(child), [pl, pr] = pads(g.padx), [pt, pb] = pads(g.pady);
+  const width = w + 2 * (g.ipadx || 0), height = h + 2 * (g.ipady || 0);
+  return { width, height, pl, pt, w: width + pl + pr, h: height + pt + pb, px: pl + pr, py: pt + pb };
+}
+const upright = (child) => child.geo.side === "top" || child.geo.side === "bottom";
+
+function packRequest(children) {
+  let w = 0, h = 0, most = [0, 0];
+  for (const child of children) {
+    const size = outer(child);
+    if (upright(child)) { most[0] = Math.max(most[0], size.w + w); h += size.h; }
+    else { most[1] = Math.max(most[1], size.h + h); w += size.w; }
+  }
+  return [Math.max(most[0], w), Math.max(most[1], h)];
+}
+
+function expansion(children, from, space, vertical) {
+  let least = space, count = 0;
+  for (const child of children.slice(from)) {
+    const size = outer(child), need = vertical ? size.h : size.w;
+    if (upright(child) !== vertical) { if (count) least = Math.min(least, (space - need) / count); }
+    else { space -= need; if (child.geo.expand) count++; }
+  }
+  if (count) least = Math.min(least, space / count);
+  return Math.max(0, Math.floor(least));
+}
+
+function packArrange(children, x, y, width, height) {
+  children.forEach((child, i) => {
+    const g = child.geo, size = outer(child);
+    let fx, fy, fw, fh;
+    if (upright(child)) {
+      fw = width; fh = size.h + (g.expand ? expansion(children, i, height, true) : 0);
+      fh = Math.min(fh, height); height -= fh; fx = x;
+      if (g.side === "top") { fy = y; y += fh; } else fy = y + height;
+    } else {
+      fh = height; fw = size.w + (g.expand ? expansion(children, i, width, false) : 0);
+      fw = Math.min(fw, width); width -= fw; fy = y;
+      if (g.side === "left") { fx = x; x += fw; } else fx = x + width;
+    }
+    const roomW = Math.max(0, fw - size.px), roomH = Math.max(0, fh - size.py);
+    const w = ["x", "both"].includes(g.fill) ? roomW : Math.min(size.width, roomW);
+    const h = ["y", "both"].includes(g.fill) ? roomH : Math.min(size.height, roomH);
+    const a = g.anchor === "center" ? "" : g.anchor;
+    place(child, fx + size.pl + (a.includes("w") ? 0 : a.includes("e") ? roomW - w : (roomW - w) / 2),
+      fy + size.pt + (a.includes("n") ? 0 : a.includes("s") ? roomH - h : (roomH - h) / 2), w, h);
+  });
+}
+
+function gridTracks(w, children, axis) {
+  const [start, span, need] = axis === "column" ? ["column", "columnspan", "w"] : ["row", "rowspan", "h"];
+  const known = w.tracks[axis], all = known.all || {};
+  const count = Math.max(0, ...children.map((c) => c.geo[start] + c.geo[span]), ...Object.keys(known).map((k) => Number(k) + 1).filter(Boolean));
+  const size = Array(count).fill(0), weight = Array(count).fill(0);
+  for (let i = 0; i < count; i++) {
+    const track = { ...all, ...known[i] };
+    size[i] = track.minsize || 0; weight[i] = track.weight || 0;
+  }
+  for (const child of [...children].sort((a, b) => a.geo[span] - b.geo[span])) {
+    const from = child.geo[start], n = child.geo[span], pad = known[from]?.pad || 0;
+    const missing = outer(child)[need] + (n === 1 ? pad * 2 : 0) - size.slice(from, from + n).reduce((a, b) => a + b, 0);
+    if (missing > 0) share(size, weight, from, from + n, missing, true);
+  }
+  return { size, weight };
+}
+function share(size, weight, from, to, amount, always) {
+  const total = weight.slice(from, to).reduce((a, b) => a + b, 0);
+  if (!total && !always) return;
+  for (let i = from; i < to; i++) size[i] = Math.max(0, size[i] + amount * (total ? weight[i] / total : 1 / (to - from)));
+}
+function gridRequest(w, children) {
+  const columns = gridTracks(w, children, "column"), rows = gridTracks(w, children, "row");
+  const sum = (list) => list.reduce((a, b) => a + b, 0);
+  return { columns, rows, size: [Math.ceil(sum(columns.size)), Math.ceil(sum(rows.size))] };
+}
+function gridArrange(w, children, x, y, width, height) {
+  const { columns, rows, size } = gridRequest(w, children);
+  share(columns.size, columns.weight, 0, columns.size.length, width - size[0]);
+  share(rows.size, rows.weight, 0, rows.size.length, height - size[1]);
+  const upTo = (list, n) => list.slice(0, n).reduce((a, b) => a + b, 0);
+  for (const child of children) {
+    const g = child.geo, s = outer(child), sticky = g.sticky;
+    const left = upTo(columns.size, g.column), top = upTo(rows.size, g.row);
+    const roomW = Math.max(0, upTo(columns.size, g.column + g.columnspan) - left - s.px);
+    const roomH = Math.max(0, upTo(rows.size, g.row + g.rowspan) - top - s.py);
+    const both = (a, b) => sticky.includes(a) && sticky.includes(b);
+    const cw = both("e", "w") ? roomW : Math.min(s.width, roomW), ch = both("n", "s") ? roomH : Math.min(s.height, roomH);
+    place(child, x + left + s.pl + (sticky.includes("w") ? 0 : sticky.includes("e") ? roomW - cw : (roomW - cw) / 2),
+      y + top + s.pt + (sticky.includes("n") ? 0 : sticky.includes("s") ? roomH - ch : (roomH - ch) / 2), cw, ch);
+  }
+}
+
+let moved = [];
+function place(w, x, y, width, height) {
+  [x, y, width, height] = [x, y, width, height].map(Math.round);
+  const style = w.el.style, base = w.inside && !isTop(w.inside) && w.inside.kind !== "Canvas" ? w.inside.border || 0 : 0;
+  style.left = `${x - base}px`; style.top = `${y - base}px`; style.width = `${width}px`; style.height = `${height}px`;
+  style.display = "";
+  size(w, x, y, width, height);
+}
+function size(w, x, y, width, height) {
+  if (w.x !== x || w.y !== y || w.width !== width || w.height !== height || !w.placed) {
+    Object.assign(w, { x, y, width, height, placed: true });
+    moved.push([w.id, x, y, width, height]);
+    if (w.kind === "Canvas") w.dirty = true;
+  }
+  if (LEAVES.has(w.kind) && w.kind !== "Canvas") return;
+  if (w.kind === "Canvas") return arrangeCanvas(w);
+  const edge = inset(w);
+  const area = [edge.left, edge.top, Math.max(0, width - edge.left - edge.right), Math.max(0, height - edge.top - edge.bottom)];
+  const packed = managed(w, "pack"), gridded = managed(w, "grid");
+  if (packed.length) packArrange(packed, ...area);
+  if (gridded.length) gridArrange(w, gridded, ...area);
+  for (const child of managed(w, "place")) {
+    const g = child.geo, [rw, rh] = request(child);
+    const cw = g.width !== undefined || g.relwidth !== undefined ? (g.width || 0) + (g.relwidth || 0) * width : rw;
+    const ch = g.height !== undefined || g.relheight !== undefined ? (g.height || 0) + (g.relheight || 0) * height : rh;
+    const [ax, ay] = anchorShift(g.anchor, cw, ch);
+    place(child, g.x + g.relx * width + ax, g.y + g.rely * height + ay, cw, ch);
+  }
+  if (w.kind === "Notebook") for (const page of managed(w, "notebook")) {
+    page.id === w.options.current ? place(page, 1, 25, width - 2, height - 26) : (page.el.style.display = "none");
+  }
+}
+const anchorShift = (anchor, w, h) => {
+  const a = !anchor || anchor === "center" ? "" : anchor;
+  return [a.includes("w") ? 0 : a.includes("e") ? -w : -w / 2, a.includes("n") ? 0 : a.includes("s") ? -h : -h / 2];
+};
+
+function layout() {
+  // Sizes of containers depend on their children, so only leaves are remembered.
+  for (const w of widgets.values()) {
+    if (!isTop(w)) continue;
+    const wanted = request(w);
+    const width = Math.round(Math.max(w.minwidth || 1, w.userWidth ?? wanted[0]));
+    const height = Math.round(Math.max(w.minheight || 1, w.userHeight ?? wanted[1]));
+    w.el.style.width = `${width}px`; w.el.style.height = `${height}px`;
+    w.win.style.width = `${width + 2}px`;
+    w.win.style.display = w.hidden ? "none" : "";
+    w.grip.style.display = w.resizable && !w.resizable[0] && !w.resizable[1] ? "none" : "";
+    size(w, 0, 0, width, height);
+  }
+  for (const w of widgets.values()) if (w.kind === "Canvas" && w.dirty) { w.dirty = false; drawCanvas(w); }
+  if (moved.length) { toPython({ type: "sizes", sizes: moved }); moved = []; }
+  fit();
+}
+
+let fitted = 0;
+function fit() {    // ask the page around for enough height
+  let bottom = 0;
+  for (const win of document.querySelectorAll(".win")) if (win.style.display !== "none") bottom = Math.max(bottom, win.offsetTop + win.offsetHeight);
+  if (bottom && Math.abs(bottom - fitted) > 4) { fitted = bottom; tell({ height: bottom + 20 }); }
+}
+
+// ---- canvas
+
+const canvasEdge = (w) => (w.options.borderwidth || 0) + (w.options.highlightthickness || 0);
+
+function makeCanvas(w) {
+  w.el = make("div", "w canvas"); w.el.tabIndex = 0;
+  w.paper = make("canvas"); w.scroller = make("div", "scroller"); w.spacer = make("div"); w.layer = make("div", "layer");
+  w.scroller.append(w.spacer);
+  w.el.append(w.paper, w.scroller, w.layer);
+  w.body = w.layer; w.items = new Map(); w.sequence = []; w.part = { x: 0, y: 0 }; w.offset = { x: 0, y: 0 };
+  w.scroller.addEventListener("scroll", () => {
+    const region = w.options.scrollregion;
+    if (!region?.length || w.scroller.style.display === "none") return;
+    // Only a direction that really scrolls may change the position.
+    if (w.scroller.style.overflowX === "auto") w.part.x = w.scroller.scrollLeft / (region[2] - region[0]);
+    if (w.scroller.style.overflowY === "auto") w.part.y = w.scroller.scrollTop / (region[3] - region[1]);
+    arrangeCanvas(w); drawCanvas(w);
+  });
+}
+
+function arrangeCanvas(w) {
+  const region = w.options.scrollregion, edge = canvasEdge(w);
+  const view = [w.width - 2 * edge, w.height - 2 * edge];
+  let offset = { x: 0, y: 0 }, bars = false;
+  if (region?.length === 4) {
+    const full = [region[2] - region[0], region[3] - region[1]];
+    ["x", "y"].forEach((axis, i) => {
+      if (full[i] > view[i]) w.part[axis] = Math.max(0, Math.min(w.part[axis], 1 - view[i] / full[i]));
+      offset[axis] = Math.round(region[i] + w.part[axis] * full[i]) - edge;
+    });
+    bars = (w.options.xscroll && full[0] > view[0] + 1) || (w.options.yscroll && full[1] > view[1] + 1);
+    w.spacer.style.width = `${full[0]}px`; w.spacer.style.height = `${full[1]}px`;
+    w.scroller.style.overflowX = w.options.xscroll && full[0] > view[0] + 1 ? "auto" : "hidden";
+    w.scroller.style.overflowY = w.options.yscroll && full[1] > view[1] + 1 ? "auto" : "hidden";
+  }
+  w.scroller.style.display = bars ? "" : "none";
+  if (bars) {
+    const [left, top] = [w.part.x * w.spacer.offsetWidth, w.part.y * w.spacer.offsetHeight];
+    if (Math.abs(w.scroller.scrollLeft - left) > 1) w.scroller.scrollLeft = left;
+    if (Math.abs(w.scroller.scrollTop - top) > 1) w.scroller.scrollTop = top;
+  }
+  if (offset.x !== w.offset.x || offset.y !== w.offset.y || !w.told) {
+    w.offset = offset; w.told = true; w.dirty = true;
+    toPython({ id: w.id, type: "offset", ...offset });
+  }
+  for (const item of w.items.values()) {
+    const child = item.kind === "window" && widgets.get(item.options.window);
+    if (!child) continue;
+    if (child.el.parentNode !== w.layer) w.layer.append(child.el);
+    child.inside = w;
+    const [rw, rh] = request(child), cw = item.options.width || rw, ch = item.options.height || rh;
+    const [ax, ay] = anchorShift(item.options.anchor, cw, ch);
+    place(child, item.points[0] - w.offset.x + ax, item.points[1] - w.offset.y + ay, cw, ch);
+    if (item.options.state === "hidden") child.el.style.display = "none";
+  }
+}
+
+function drawCanvas(w) {
+  const scale = Math.min(3, devicePixelRatio || 1), paper = w.paper;
+  if (paper.width !== w.width * scale || paper.height !== w.height * scale) {
+    paper.width = w.width * scale; paper.height = w.height * scale;
+    paper.style.width = `${w.width}px`; paper.style.height = `${w.height}px`;
+  }
+  const g = paper.getContext("2d"), o = w.options;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.fillStyle = o.background || "#f0f0f0"; g.fillRect(0, 0, w.width, w.height);
+  g.save(); g.translate(-w.offset.x, -w.offset.y);
+  for (const id of w.sequence) { const item = w.items.get(id); if (item && item.options.state !== "hidden") drawItem(g, item); }
+  g.restore();
+  const hl = o.highlightthickness || 0, bd = o.borderwidth || 0;
+  const frame = (at, thick, colour) => { if (thick) { g.strokeStyle = colour; g.lineWidth = thick; g.setLineDash([]); g.strokeRect(at + thick / 2, at + thick / 2, w.width - 2 * at - thick, w.height - 2 * at - thick); } };
+  frame(0, hl, o.highlightbackground || o.background);
+  if (o.relief && o.relief !== "flat") frame(hl, bd, o.relief === "solid" ? "#000" : "#a0a8b4"); else frame(hl, bd, o.background);
+}
+
+function drawItem(g, item) {
+  const p = item.points, o = item.options, kind = item.kind;
+  if (!p.length || kind === "window") return;
+  g.setLineDash(o.dash ?? []);
+  g.lineWidth = o.width ?? 1;
+  g.lineCap = { round: "round", projecting: "square" }[o.capstyle] || "butt";
+  g.lineJoin = o.joinstyle || (kind === "line" ? "round" : "miter");
+  if (kind === "text") return drawText(g, item);
+  if (kind === "image") {
+    const image = images.get(o.image)?.element;
+    if (!image || !(image.naturalWidth ?? image.width)) return;
+    const [ax, ay] = anchorShift(o.anchor, image.width, image.height);
+    return void g.drawImage(image, p[0] + ax, p[1] + ay, image.width, image.height);
+  }
+  g.beginPath();
+  if (kind === "line" || kind === "polygon") {
+    const closed = kind === "polygon";
+    const smooth = o.smooth && !["0", "false", "False"].includes(String(o.smooth)) && p.length > 4;
+    smooth ? curve(g, p, closed) : p.forEach((_, i) => { if (i % 2 === 0) g.lineTo(p[i], p[i + 1]); });
+    if (closed) g.closePath();
+  } else if (kind === "rectangle") g.rect(p[0], p[1], p[2] - p[0], p[3] - p[1]);
+  else {
+    const [cx, cy, rx, ry] = [(p[0] + p[2]) / 2, (p[1] + p[3]) / 2, Math.abs(p[2] - p[0]) / 2, Math.abs(p[3] - p[1]) / 2];
+    if (kind === "oval") g.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI);
+    else {
+      const start = -(Number(o.start) || 0) * Math.PI / 180, extent = -(Number(o.extent ?? 90)) * Math.PI / 180;
+      if ((o.style || "pieslice") === "pieslice") g.moveTo(cx, cy);
+      g.ellipse(cx, cy, rx, ry, 0, start, start + extent, extent < 0);
+      if (o.style !== "arc") g.closePath();
+    }
+  }
+  if (kind === "line") {
+    const colour = o.fill ?? "#000";
+    if (!colour) return;
+    g.strokeStyle = g.fillStyle = colour; g.lineWidth = Math.max(1, g.lineWidth);
+    g.stroke(); g.setLineDash([]);
+    const n = p.length;
+    if (["first", "both"].includes(o.arrow)) arrow(g, p[2], p[3], p[0], p[1], g.lineWidth);
+    if (["last", "both"].includes(o.arrow)) arrow(g, p[n - 4], p[n - 3], p[n - 2], p[n - 1], g.lineWidth);
+    return;
+  }
+  const fill = o.fill ?? (kind === "polygon" ? "#000" : ""), edge = o.outline ?? (kind === "polygon" ? "" : "#000");
+  if (fill && o.style !== "arc") { g.fillStyle = fill; g.fill("evenodd"); }
+  if (edge && g.lineWidth && o.width !== 0) { g.strokeStyle = edge; g.stroke(); }
+}
+function curve(g, p, closed) {
+  const n = p.length / 2, at = (i) => [p[(i % n) * 2], p[(i % n) * 2 + 1]];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  if (closed) {
+    g.moveTo(...mid(at(0), at(1)));
+    for (let i = 1; i <= n; i++) g.quadraticCurveTo(...at(i), ...mid(at(i), at(i + 1)));
+  } else {
+    g.moveTo(...at(0));
+    for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(...at(i), ...(i === n - 2 ? at(n - 1) : mid(at(i), at(i + 1))));
+  }
+}
+function arrow(g, x1, y1, x2, y2, width) {
+  const turn = Math.atan2(y2 - y1, x2 - x1), long = 10 + width, half = 3 + width;
+  g.save(); g.translate(x2, y2); g.rotate(turn);
+  g.beginPath(); g.moveTo(width / 2, 0); g.lineTo(-long, -half); g.lineTo(-long * .8, 0); g.lineTo(-long, half); g.fill();
+  g.restore();
+}
+function drawText(g, item) {
+  const o = item.options, font = o.font;
+  g.font = cssFont(font); g.fillStyle = o.fill ?? "#000"; g.textBaseline = "alphabetic";
+  if (o.fill === "") return;
+  const lines = [];
+  for (const line of String(o.text ?? "").split("\n")) {
+    if (!o.width) { lines.push(line); continue; }
+    let now = "";
+    for (const word of line.split(/(?<= )/)) {
+      if (now && g.measureText(now + word.trimEnd()).width > o.width) { lines.push(now); now = word; } else now += word;
+    }
+    lines.push(now);
+  }
+  const px = parseFloat(g.font.match(/([\d.]+)px/)[1]), step = px * 1.25;
+  const wide = Math.max(...lines.map((line) => g.measureText(line).width)), high = lines.length * step;
+  const [ax, ay] = anchorShift(o.anchor, wide, high);
+  g.save(); g.translate(item.points[0], item.points[1]);
+  if (o.angle) g.rotate(-Number(o.angle) * Math.PI / 180);
+  lines.forEach((line, i) => {
+    const own = g.measureText(line).width;
+    const x = ax + (o.justify === "center" ? (wide - own) / 2 : o.justify === "right" ? wide - own : 0);
+    const y = ay + i * step + px * .98;
+    g.fillText(line, x, y);
+    if (font?.styles.includes("underline")) g.fillRect(x, y + 2, own, Math.max(1, px / 14));
+    if (font?.styles.includes("overstrike")) g.fillRect(x, y - px * .3, own, Math.max(1, px / 14));
+  });
+  g.restore();
+}
+
+// ---- pictures
+
+function usersOf(id) {
+  for (const w of widgets.values()) {
+    if (w.options.image === id) set(w, {});
+    if (w.kind === "Canvas") w.dirty = true;
+  }
+}
+function pixels(id, width, height) {
+  let image = images.get(id);
+  if (!image?.element || image.element.tagName !== "CANVAS" || image.element.width !== width || image.element.height !== height) {
+    const element = make("canvas"); element.width = Math.max(1, width); element.height = Math.max(1, height);
+    if (image?.element) element.getContext("2d").drawImage(image.element, 0, 0);
+    images.set(id, image = { element });
+  }
+  return image.element;
+}
+async function loadImage(id, address) {
+  if (!address) { images.delete(id); return usersOf(id); }
+  const element = new Image(); element.src = address;
+  const ready = element.decode().catch(() => {});
+  images.set(id, { ...images.get(id), ready });
+  await ready;
+  images.set(id, { element, ready });
+  usersOf(id); layout();
+}
+
+function drawFigure(number, title, address) {
+  let f = figures.get(number);
+  if (!f) {
+    f = { win: make("div", "win figure"), title: make("b"), image: make("img") };
+    const bar = make("div", "bar"), save = make("button", "", "Save"), close = make("button", "x", "×");
+    close.ariaLabel = "Close figure"; save.type = close.type = "button";
+    save.addEventListener("click", () => { const link = make("a"); link.href = f.image.src; link.download = `${f.title.textContent}.png`; link.click(); });
+    close.addEventListener("click", () => { f.win.remove(); figures.delete(number); toPython({ type: "figure-closed", id: number }); });
+    bar.append(f.title, save, close); f.win.append(bar, f.image);
+    f.win.addEventListener("pointerdown", () => raise(f.win));
+    drag(bar, (dx, dy) => moveWindow(f.win, dx, dy));
+    const place = 12 + 24 * figures.size;
+    f.win.style.left = `${place}px`; f.win.style.top = `${place}px`; f.win.style.maxWidth = `calc(100% - ${place + 8}px)`;
+    f.image.addEventListener("load", fit);
+    raise(f.win); desk.append(f.win); figures.set(number, f);
+    show();
+  }
+  f.title.textContent = f.image.alt = title; f.image.src = address;
+}
+
+function dialog(number, options) {
+  show();
+  const shade = make("div", "shade"), box = make("div", `dialog ${options.icon}`), row = make("div");
+  const answer = (value) => { shade.remove(); toPython({ type: "answer", number, value }); };
+  let field = null;
+  box.append(make("h2", "", options.title || "Message"));
+  if (options.message) box.append(make("p", "", options.message));
+  if ("field" in options) {
+    field = make("input"); field.type = options.color ? "color" : options.secret ? "password" : "text"; field.value = options.field;
+    field.ariaLabel = options.message || options.title; box.append(field);
+  }
+  for (const name of options.buttons) {
+    const button = make("button", "", name[0].toUpperCase() + name.slice(1));
+    button.type = "button";
+    button.addEventListener("click", () => answer(field && name === options.buttons[0] ? { text: field.value } : name));
+    row.append(button);
+  }
+  field?.addEventListener("keydown", (event) => { if (event.key === "Enter") answer({ text: field.value }); });
+  box.append(row); shade.append(box); desk.append(shade);
+  if (desk.clientHeight < 260) tell({ height: 280 });
+  (field || row.firstChild).focus();
+}
+
+// ---- messages from Python
+
+const actions = {
+  new: create,
+  set(id, options) { const w = widgets.get(id); if (w) set(w, options); },
+  arrange(id, manager, geo) {
+    const w = widgets.get(id);
+    if (!w) return;
+    if (w.inside && (!manager || w.inside.id !== (geo.in ?? w.parent.id))) w.inside.order = w.inside.order.filter((x) => x !== id);
+    w.manager = manager; w.geo = geo; w.placed = false;
+    if (!manager) { w.el.style.display = "none"; w.inside = null; return; }
+    const inside = w.inside = widgets.get(geo.in) ?? w.parent;
+    const near = geo.before ?? geo.after;
+    if (near !== undefined) {
+      inside.order = inside.order.filter((x) => x !== id);
+      inside.order.splice(inside.order.indexOf(near) + (geo.before === undefined ? 1 : 0), 0, id);
+    } else if (!inside.order.includes(id)) inside.order.push(id);
+    if (w.el.parentNode !== inside.body && w.kind !== "Scrollbar") inside.body?.append(w.el);
+    w.el.style.display = ""; w.natural = null;
+  },
+  propagate(id, on) { widgets.get(id).propagate = on; },
+  track(id, axis, index, options) { const t = widgets.get(id).tracks[axis]; t[index] = { ...t[index], ...options }; },
+  window(id, options) {
+    const w = widgets.get(id);
+    if (!w) return;
+    if (options.title !== undefined) w.title.textContent = options.title;
+    if ("width" in options) { w.userWidth = options.width ?? undefined; w.userHeight = options.height ?? undefined; }
+    if ("x" in options && options.x >= 0) {
+      w.win.style.left = `${Math.max(0, Math.min(options.x, desk.clientWidth - (w.userWidth || 200) - 8))}px`;
+      w.win.style.top = `${Math.max(0, Math.min(options.y, 60))}px`;
+    }
+    for (const key of ["resizable", "minwidth", "minheight", "hidden"]) if (key in options) w[key] = options[key];
+  },
+  destroy(id) {
+    const w = widgets.get(id);
+    if (!w) return;
+    if (w.inside) w.inside.order = w.inside.order.filter((x) => x !== id);
+    (w.win || w.el).remove(); widgets.delete(id);
+    if (focusId === id) focusId = 0;
+    if (detached && ![...widgets.values()].some(isTop)) finish({ done: true, ok: true });
+  },
+  motion() { wantMotion = true; },
+  focus(id) { const w = widgets.get(id); focusId = id; if (w) (w.input || w.el).focus?.({ preventScroll: true }); },
+  lift(id) { const w = widgets.get(id); if (w?.win) raise(w.win); else if (w) w.el.style.zIndex = ++front; },
+  lower(id) { const w = widgets.get(id); if (w && !w.win) w.el.style.zIndex = 0; },
+  clipboard(text) { navigator.clipboard?.writeText(text).catch(() => {}); },
+  see(id, at) {
+    const w = widgets.get(id);
+    if (w.kind === "Listbox") w.el.children[at]?.scrollIntoView({ block: "nearest" });
+    else if (w.kind === "Treeview") w.el.querySelectorAll("tr[data-row]")[at]?.scrollIntoView({ block: "nearest" });
+    else { const lines = w.input.value.split("\n").length, line = w.input.value.slice(0, at).split("\n").length;
+      requestAnimationFrame(() => { w.input.scrollTop = line >= lines ? w.input.scrollHeight : (line - 1) / lines * w.input.scrollHeight; }); }
+  },
+  scroll(id, axis, how, amount) {
+    const w = widgets.get(id);
+    if (w.kind === "Canvas") {
+      const region = w.options.scrollregion, full = region?.length ? (axis === "x" ? region[2] - region[0] : region[3] - region[1]) : 1;
+      const view = axis === "x" ? w.width : w.height;
+      w.part[axis] = how === "to" ? amount : w.part[axis] + amount * view * (how.startsWith("page") ? .9 : .1) / full;
+      w.dirty = true;
+    } else {
+      const el = w.input || w.el, [place, full] = axis === "x" ? ["scrollLeft", el.scrollWidth] : ["scrollTop", el.scrollHeight];
+      el[place] = how === "to" ? amount * full : el[place] + amount * 20;
+    }
+  },
+  popup(id, x, y) { openMenu(id, x, y); },
+  image: loadImage,
+  pixels(id, width, height, blocks) {
+    const g = pixels(id, width, height).getContext("2d");
+    for (const [x, y, rows] of blocks) rows.forEach((row, j) => row.forEach((colour, i) => { g.fillStyle = colour; g.fillRect(x + i, y + j, 1, 1); }));
+    usersOf(id);
+  },
+  async resize(id, from, width, height) {
+    images.set(id, { ready: images.get(from)?.ready });
+    await images.get(from)?.ready;
+    const source = images.get(from)?.element;
+    if (!source) return;
+    const element = make("canvas"); element.width = width; element.height = height;
+    const g = element.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(source, 0, 0, width, height);
+    images.set(id, { element }); usersOf(id); layout();
+  },
+  draw(id, number, kind, points, options) { const w = widgets.get(id); w.items.set(number, { kind, points, options }); w.sequence.push(number); w.dirty = true; },
+  coords(id, number, points) { const w = widgets.get(id), item = w?.items.get(number); if (item) { item.points = points; w.dirty = true; } },
+  item(id, number, options) {
+    const w = widgets.get(id);
+    if (!w) return;
+    if (w.kind === "Listbox") { w.colours[number] = { ...w.colours[number], ...options }; return drawList(w); }
+    const item = w.items.get(number); if (item) { Object.assign(item.options, options); w.dirty = true; }
+  },
+  erase(id, number) {
+    const w = widgets.get(id), item = w?.items.get(number);
+    if (!item) return;
+    if (item.kind === "window") widgets.get(item.options.window)?.el.remove();
+    w.items.delete(number); w.sequence = w.sequence.filter((x) => x !== number); w.dirty = true;
+  },
+  order(id, sequence) { const w = widgets.get(id); if (w) { w.sequence = sequence; w.dirty = true; } },
+  figure: drawFigure,
+  dialog,
+  sync(number) { syncs.push(number); },
+};
+let syncs = [];
+
+function fromPython(text) {
+  for (const [name, ...args] of JSON.parse(text)) {
+    try { actions[name](...args); } catch (error) { console.error(name, error); }
+  }
+  layout();
+  for (const number of syncs) toPython({ type: "answer", number, value: true });
+  syncs = [];
+}
+
+// ---- mouse and keyboard
+
+const KEYS = { Enter: "Return", " ": "space", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+  Backspace: "BackSpace", PageUp: "Prior", PageDown: "Next", Shift: "Shift_L", Control: "Control_L", Alt: "Alt_L",
+  ".": "period", ",": "comma", "+": "plus", "-": "minus", "*": "asterisk", "/": "slash", "=": "equal", ";": "semicolon",
+  ":": "colon", "'": "apostrophe", '"': "quotedbl", "!": "exclam", "?": "question", "(": "parenleft", ")": "parenright",
+  "[": "bracketleft", "]": "bracketright", "<": "less", ">": "greater", "@": "at", "#": "numbersign", "%": "percent",
+  "&": "ampersand", "_": "underscore", "\\": "backslash", "|": "bar", "$": "dollar", "^": "asciicircum" };
+const CHARS = { Enter: "\r", Backspace: "\b", Tab: "\t", Escape: "\x1b", Delete: "\x7f" };
+const widgetAt = (target) => widgets.get(Number(target?.closest?.("[data-id]")?.dataset.id));
+const heldKeys = (event) => [event.ctrlKey && "Control", event.shiftKey && "Shift", event.altKey && "Alt"].filter(Boolean);
+const stateOf = (event) => (event.shiftKey ? 1 : 0) | (event.ctrlKey ? 4 : 0) | (event.altKey ? 8 : 0) | ((event.buttons || 0) & 1 ? 256 : 0);
+
+function mouse(kind, event, w, extra = {}) {
+  const box = w.el.getBoundingClientRect(), home = desk.getBoundingClientRect();
+  toPython({ id: w.id, type: "bind", kind, x: Math.round(event.clientX - box.left), y: Math.round(event.clientY - box.top),
+    xr: Math.round(event.clientX - home.left), yr: Math.round(event.clientY - home.top), held: heldKeys(event), state: stateOf(event), ...extra });
+}
+let pressed = null, clicks = { count: 0, time: 0 }, over = null, nextMove = null;
+const BUTTONS = { 0: 1, 1: 2, 2: 3 };
+desk.addEventListener("pointerdown", (event) => {
+  const w = widgetAt(event.target);
+  if (!w || event.target.closest(".bar, .menus, .grip")) return;
+  const detail = BUTTONS[event.button] ?? 1, now = performance.now();
+  const again = clicks.id === w.id && clicks.detail === detail && now - clicks.time < 450 && Math.hypot(event.clientX - clicks.x, event.clientY - clicks.y) < 6;
+  clicks = { count: again ? clicks.count + 1 : 1, time: now, id: w.id, detail, x: event.clientX, y: event.clientY };
+  pressed = { w, detail };
+  if (w.kind === "Canvas") { w.el.setPointerCapture?.(event.pointerId); if (focusId) widgets.get(focusId)?.el.focus({ preventScroll: true }); }
+  mouse("Button", event, w, { detail, clicks: clicks.count });
+});
+addEventListener("pointermove", (event) => {
+  if (!wantMotion) return;
+  const w = pressed?.w ?? widgetAt(event.target);
+  if (w !== over && !pressed) {
+    if (over && widgets.has(over.id)) mouse("Leave", event, over);
+    over = w;
+    if (w) mouse("Enter", event, w);
+  }
+  if (!w) return;
+  if (!nextMove) requestAnimationFrame(sendMove);
+  nextMove = [event, w, pressed ? [`B${pressed.detail}`] : []];
+});
+function sendMove() {
+  if (!nextMove) return;
+  const [event, w, buttons] = nextMove; nextMove = null;
+  if (widgets.has(w.id)) mouse("Motion", event, w, { held: [...heldKeys(event), ...buttons] });
+}
+const release = (event) => {
+  if (!pressed) return;
+  sendMove();
+  if (widgets.has(pressed.w.id)) mouse("ButtonRelease", event, pressed.w, { detail: pressed.detail });
+  pressed = null;
+};
+addEventListener("pointerup", release); addEventListener("pointercancel", release);
+desk.addEventListener("contextmenu", (event) => { if (widgetAt(event.target)) event.preventDefault(); });
+desk.addEventListener("wheel", (event) => {
+  const w = widgetAt(event.target);
+  if (!w) return;
+  mouse("MouseWheel", event, w, { delta: event.deltaY < 0 ? 120 : -120 });
+}, { passive: true });
+
+function key(kind, event) {
+  if (event.target.closest?.(".dialog")) return;
+  const front = [...widgets.values()].filter((w) => isTop(w) && !w.hidden).sort((a, b) => b.win.style.zIndex - a.win.style.zIndex)[0];
+  const w = widgetAt(document.activeElement) ?? widgets.get(focusId) ?? front;
+  if (!w) return;
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+  if (!typing && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "PageUp", "PageDown"].includes(event.key) && document.activeElement?.tagName !== "BUTTON") event.preventDefault();
+  toPython({ id: w.id, type: "bind", kind, detail: KEYS[event.key] ?? event.key, code: event.keyCode, state: stateOf(event),
+    char: event.key.length === 1 ? event.key : CHARS[event.key] ?? "", held: heldKeys(event).filter((m) => m !== "Shift" || event.key.length > 1) });
+}
+addEventListener("keydown", (event) => key("Key", event));
+addEventListener("keyup", (event) => key("KeyRelease", event));
+for (const [name, kind] of [["focusin", "FocusIn"], ["focusout", "FocusOut"]]) desk.addEventListener(name, (event) => {
+  const w = widgetAt(event.target);
+  if (w) { if (kind === "FocusIn") focusId = w.id; toPython({ id: w.id, type: "bind", kind }); }
+});
+
+// ---- start and finish
+
+function show() { if (!shown) { shown = true; tell({ window: true }); } }
+function finish(message) {
+  tell({ ...message, open: [...widgets.values()].some((w) => isTop(w) && !w.hidden) });
+  worker?.terminate(); worker = null;
+  document.querySelectorAll("#desk button, #desk input, #desk textarea, #desk select").forEach((element) => {
+    if (!element.closest(".figure")) element.disabled = true;
+  });
+}
+
+function receive(data) {
+  if (data.ops) fromPython(data.ops);
+  else if (data.detached) { detached = true; tell({ status: "Running. Close the window to finish." }); }
+  else if (data.done) finish(data);
+  else tell(data);
+}
+
+addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  if (event.data.fromPython) return void (worker && receive(event.data.fromPython));
+  if (worker) return;
+  if (event.data.local) {
+    // Python runs on this computer. The page around carries the messages.
+    worker = { postMessage: (message) => tell({ toPython: message.event }), terminate() {} };
+    return;
+  }
+  const code = document.getElementById("worker").textContent;
+  worker = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+  worker.onmessage = ({ data }) => receive(data);
+  worker.onerror = (error) => finish({ done: true, ok: false, reason: `Python stopped: ${error.message || "unknown error"}` });
+  worker.postMessage({ start: event.data });
+});
+tell({ ready: true });
+</script>
+</html>

@@ -14,6 +14,31 @@ PDFs, reads files you attach, and makes files you can download.
 
 It cannot make video.
 
+## The tools inside
+
+Press **Tools** to work by hand, or just ask: the chat uses the same engines and gives you a file with an **Open in ...** button.
+
+| Tool | In the chat | On its own screen |
+|---|---|---|
+| Engineering calculator | algebra, calculus, ODE, PDE, matrices, statistics, 106 formulas, every step and a check | `/apps/calculator/` |
+| Circuit simulator | solves a circuit in words, draws graphs, makes a circuit that opens in the simulator | `/apps/circuit/` |
+| Indimi | runs code and shows what it prints | `/apps/indimi/`, 42 languages |
+| Kiyando Teacher | dictionary, text checker, grammar rules, proverbs | `/apps/kiyando/`, lessons, quizzes, exams |
+| Inganzo Studio | writes sheet music as picture, PDF, MusicXML and sound | `/apps/inganzo/`, poems, painting, scores |
+| Ingoma Studio | makes beats | `/apps/ingoma/`, mixing, DJ, recording |
+| Urubuga | web search and reading | `/apps/urubuga/`, plus the desktop browser to download |
+| Bwiyando P61 | the owner can ask about the firmware code | `/apps/p61/` |
+
+The Ikiyando rule stays: the chat uses only approved words, shows proposed words with their A, I and U forms, and never chooses for you.
+Coined words and rules come from the Kiyando database. To change them, change the files in `apps/kiyando/data`.
+
+Good to know:
+- Programs are sent to Wandbox or Compiler Explorer, never run on your server.
+- The calculator engine needs Node.js. Render has it. In Termux: `pkg install nodejs`.
+- Songs saved in Ingoma Studio are shared by all visitors of your site. Only the owner can download or restore the whole store.
+- Accounts of Kiyando Teacher and songs in Ingoma are files on the server. On Render's free plan they are lost at every restart, even with `DATABASE_URL`.
+- Circuits drawn by the chat join parts with name labels instead of long wires.
+
 ## What thinks inside
 
 The app uses an existing language model through an API key (Google Gemini by default, which has a free tier). Your
@@ -65,7 +90,7 @@ Scanned PDFs hold pictures, not text; run OCR on them first.
     cp .env.example .env        # then write your key and password in .env
     python app.py
 
-Open http://localhost:5000. In Termux use `requirements-termux.txt`; Word, PDF and PowerPoint files then need the online version.
+Open http://localhost:5000. In Termux use `requirements-termux.txt`; Word, PDF and PowerPoint files, scores and beats then need the online version.
 
 ## Settings
 
@@ -75,12 +100,18 @@ service compatible with OpenAI: Groq, OpenRouter, Ollama, or a model you trained
 
 ## Your own model, later
 
-`training/finetune_colab.py` turns your lessons into a small model of your own on a free Colab GPU. Hosting that model
-needs more memory than Render's free plan has. Point `LLM_BASE_URL` at wherever you run it.
+`training/data` holds your Ikiyando data: 17,370 examples, 4,002 preference pairs and a 400-question exam.
+
+1. `training/finetune_colab.py` trains a small model of your own on a free Colab GPU with this data and your lessons.
+2. `python training/evaluate.py` gives any model the 320 multiple-choice questions of the exam. Run it on the model you use now and on the new one, and compare.
+3. Hosting your own model needs more memory than Render's free plan has. Point `LLM_BASE_URL` at wherever you run it.
 
 ## Files
 
 `app.py` pages and chat, `llm.py` model connection, `brain.py` training, `tools.py` web and tools, `filemaker.py` files,
-`db.py` storage, `static/` the screen. Check everything with `python tests/test_app.py`.
+`db.py` storage, `static/` the screen. For the tools: `hub.py` opens them, `skills.py` gives them to the model,
+`ikiyando.py` dictionary and rules, `compilers.py` programs, `engine/engine.js` calculator and circuits, `apps/` their screens.
+
+Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
 
 Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), DejaVu fonts (free licence).

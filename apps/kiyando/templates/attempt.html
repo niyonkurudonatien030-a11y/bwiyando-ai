@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_' ~ a['kind']) }}{% endblock %}
+{% block body %}
+<div class="attempt" id="attempt" data-aid="{{ a['id'] }}" data-kind="{{ a['kind'] }}" data-deadline="{{ a['deadline'] or '' }}"
+     data-items='{{ items|tojson }}' data-l='{{ {"check": t("check"), "next": t("next"), "finish": t("finish"), "answer": t("answer_is"), "type": t("type_answer"), "your": t("your_answer"), "time": t("time_left")}|tojson }}'>
+  <div class="att-head">
+    <h1>{{ t('nav_' ~ a['kind']) }}{% if a['kind']=='practice' %} · {{ t('skill_' ~ a['skill']) if a['skill'] not in ('rule','mixed') else (t('rule') ~ ' ' ~ a['rule'] if a['skill']=='rule' else t('mixed')) }}{% endif %}</h1>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="muted"><span id="pos"></span> <span id="timer"></span></p>
+  </div>
+  <div class="qcard" id="qcard"></div>
+  <form method="post" action="{{ url_for('finish', aid=a['id']) }}" id="finishform"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+</div>
+{% endblock %}
