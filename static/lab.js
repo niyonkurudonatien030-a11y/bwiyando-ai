@@ -45,7 +45,42 @@ const BwiLab = (() => {
     return turn;
   }
   function stop() {
+    if (kwait) kwait.done({ ok: false, out: "Stopped.", files: [] });
     if (pending) { const p = pending; close(); p.done({ ok: false, out: "Stopped.", files: [] }); }
+  }
+
+  /* ---------- Kubara Lab, in its own sealed frame ---------- */
+  const ENGINE = ["lang/parser", "lang/engine", "lang/library", "lang/toolboxes", "num/kernel", "num/api", "circuit/devices", "circuit/mna",
+    "circuit/netlist", "circuit/api", "signal/api", "control/api", "digital/api", "physics/api", "phone/api", "app/worker"];
+  let parts = null, kframe = null, kwait = null;
+  const source = (n) => fetch(`/apps/kubara/js/${n}.js`).then((r) => { if (!r.ok) throw new Error("Kubara Lab could not be loaded."); return r.text(); });
+  addEventListener("message", (e) => {
+    if (!kframe || e.source !== kframe.contentWindow || !e.data) return;
+    if (e.data.ready) kframe.hello?.();
+    else if (e.data.done && kwait && e.data.id === kwait.id) kwait.done(e.data);
+  });
+  function kubaraStop() { kframe?.contentWindow?.postMessage({ stop: true }, "*"); kframe?.remove(); kframe = null; }
+  async function kubara(code, say) {
+    say("Opening Kubara Lab…");
+    parts = parts || Promise.all([Promise.all(ENGINE.map(source)).then((t) => t.join("\n;\n")), source("viz/plot")]);
+    const [engine, drawing] = await parts.catch((x) => { parts = null; throw x; });
+    kubaraStop();
+    await new Promise((ok, no) => {
+      // Off the screen, not hidden: figures need a real size to be drawn.
+      kframe = el("iframe", { src: "/lab/kubara", title: "Kubara", style: "position:fixed;left:-9999px;width:820px;height:640px;border:0" });
+      kframe.setAttribute("sandbox", "allow-scripts");
+      const late = setTimeout(() => no(new Error("The Kubara frame did not start.")), 20000);
+      kframe.hello = () => { clearTimeout(late); ok(); };
+      document.body.append(kframe);
+    });
+    say("Running in Kubara Lab…");
+    return new Promise((done) => {
+      const id = String(Math.random()).slice(2);
+      const finish = (r) => { clearTimeout(late); kwait = null; kubaraStop(); done(r); };
+      const late = setTimeout(() => finish({ ok: false, out: "The script ran too long and was stopped.", files: [] }), 75000);
+      kwait = { id, done: finish };
+      kframe.contentWindow.postMessage({ id, code, engine, drawing }, "*");
+    });
   }
 
   /* ---------- what a run looks like ---------- */
@@ -79,6 +114,8 @@ const BwiLab = (() => {
       if (task.kind === "video") {
         const made = await video(await bytes(task.files[0]), task.files[0].name, task.how, (t) => box.say(t));
         result = { ok: true, out: made.note, files: [{ name: made.name, b64: await b64(made.blob) }] };
+      } else if (task.kind === "kubara") {
+        result = await kubara(task.code, (t) => box.say(t));
       } else {
         const files = [];
         for (const f of task.files) files.push({ name: f.name, data: await (await bytes(f)).arrayBuffer() });

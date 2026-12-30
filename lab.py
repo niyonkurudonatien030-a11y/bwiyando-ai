@@ -35,6 +35,13 @@ TOOLS = [
         "module and numpy. If it fails, read the error, fix the program and run it again. print() what you need to see.",
         {"purpose": {**S, "description": "One short line saying what this run does"}, "code": S,
          "file_ids": {"type": "array", "items": S}}, ["purpose", "code"]),
+    _fn("run_kubara", "Write a MATLAB-style script and run it in Kubara Lab, the founder's own scientific computing app; see its output, errors and figures. "
+        "Use it when the person asks for Kubara, MATLAB-style work, or circuit, signal, control or digital logic analysis. The person gets the script "
+        "as a .m file that opens in Kubara Lab to edit, and the figures as pictures. It is not MATLAB: no Simulink, symbolic maths, classes or input(). "
+        'Circuits: nl = {"VCC vc 0 dc 12", "R1 vc b 110e3", ".model q npn bf=150", "Q1 c b e q"}; op = kubara_dc(nl); op.node.b; '
+        'ac = kubara_ac(nl, struct("freqs", logspace(0,6,60))); tr = kubara_tran(nl, struct("tEnd", 0.02, "steps", 4000)). '
+        "If it fails, read the error, fix the script and run it again.",
+        {"purpose": {**S, "description": "One short line saying what this run does"}, "code": S}, ["purpose", "code"]),
     _fn("edit_video", "Edit an attached video in the person's browser: cut, change speed, apply a look, add a caption, resize or mute. "
         "It plays the video while recording, so it takes as long as the result lasts (at most 90 seconds).",
         {"file_id": S, "start": N, "end": N, "speed": {**N, "description": "0.5 to 2"},
@@ -58,7 +65,12 @@ def start(name, args, owner):
             del JOBS[k]
         if len(JOBS) >= MOST_WAITING:
             raise ValueError("Many people are running programs right now. Try again in a minute.")
-    if name == "run_python":
+    if name == "run_kubara":
+        code = str(args["code"])
+        if len(code) > 40_000:
+            raise ValueError("The script is too long.")
+        task = {"kind": "kubara", "code": code, "files": [], "purpose": str(args.get("purpose") or "Running in Kubara Lab")[:200]}
+    elif name == "run_python":
         code = str(args["code"])
         if len(code) > 40_000:
             raise ValueError("The program is too long.")
@@ -134,6 +146,15 @@ def ran():
     job["result"] = j
     job["event"].set()
     return jsonify(ok=True)
+
+
+@bp.get("/lab/kubara")
+def kubara_frame():
+    r = G["static"]("kubara-run.html")
+    r.headers["Content-Security-Policy"] = (
+        "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; frame-ancestors 'self'")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
 
 
 @bp.get("/lab")

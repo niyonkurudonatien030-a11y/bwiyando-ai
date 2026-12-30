@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kubara sandbox</title>
+<style>canvas{width:800px;height:600px}</style>
+<canvas id="c"></canvas>
+<script>
+/* A sealed frame where the assistant's Kubara scripts run. The page sends the engine as text; nothing is fetched here. */
+"use strict";
+let worker = null, plot = null;
+const b64 = (text) => { let s = ""; for (const b of new TextEncoder().encode(text)) s += String.fromCharCode(b); return btoa(s); };
+const script = (text) => new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+  s.onload = ok; s.onerror = no; document.head.append(s);
+});
+function reply(id, ok, out, files) { worker?.terminate(); worker = null; parent.postMessage({ id, done: true, ok, out, files }, "*"); }
+addEventListener("message", async ({ data }) => {
+  if (data.stop) { worker?.terminate(); worker = null; return; }
+  const { id, code, engine, drawing } = data;
+  try {
+    if (!plot) await (plot = script(drawing));
+    let out = "";
+    const files = [{ name: "kubara_script.m", b64: b64(code) }];
+    worker = new Worker(URL.createObjectURL(new Blob([engine], { type: "text/javascript" })));
+    const late = setTimeout(() => reply(id, false, out + "\nThe script ran too long and was stopped.", files), 60000);
+    const end = (ok, more) => { clearTimeout(late); reply(id, ok, out + more, files); };
+    worker.onerror = (e) => end(false, "\nKubara did not start: " + e.message);
+    worker.onmessage = ({ data: m }) => {
+      if (m.k === "ready") worker.postMessage({ k: "run", src: code, file: "kubara_script.m", files: {} });
+      else if (m.k === "out" || m.k === "warn") out += m.s + (m.k === "warn" ? "\n" : "");
+      else if (m.k === "clc") out = "";
+      else if (m.k === "file" && files.length < 4) files.push({ name: String(m.name), b64: b64(String(m.text)) });
+      else if (m.k === "ask") end(false, "\nThe script asked for input(), which is not available here. Put the value in the script.");
+      else if (m.k === "done") {
+        const css = { paper: "#ffffff", ink: "#111111", soft: "#555555", rule: "#d8dce3", grid: "#d8dce3", red: "#c0392b", green: "#1e8449", blue: "#1655c9", gold: "#b58900", orange: "#e8710a", cyan: "#0f93ab", magenta: "#b52a9c", gray: "#8a93a6", font: "sans-serif" };
+        css.series = [css.blue, css.red, css.gold, css.green, css.orange, css.cyan, css.magenta];
+        const c = document.getElementById("c");
+        for (const [n, fig] of Object.entries(m.figs.f).slice(0, 4)) {
+          try { drawFigure(c, fig, { rot: {}, zoom: {}, hits: [] }, css); files.push({ name: `figure_${n}.png`, b64: c.toDataURL().split(",")[1] }); }
+          catch (e) { out += `\nFigure ${n} could not be drawn: ${e.message}`; }
+        }
+        end(m.ok, m.ok ? "" : `\nError${m.line ? " on line " + m.line : ""}: ${m.err}`);
+      }
+    };
+  } catch (e) { reply(id, false, "Kubara did not start: " + (e.message || e), []); }
+});
+parent.postMessage({ ready: true }, "*");
+</script>

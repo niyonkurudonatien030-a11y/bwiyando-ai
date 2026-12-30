@@ -156,6 +156,10 @@ def run_tests():
     # Only the person who was asked can answer.
     r = A.app.test_client().post("/api/chat/ran", json={"job": "nothing", "ok": True})
     assert r.status_code == 404
+    ev = talk(c, 'TOOL run_kubara {"purpose": "Double", "code": "disp(2*21)"}', lab=True, answer={"ok": True, "out": "42\n", "files": []})
+    assert of(ev, "run")[0]["kind"] == "kubara" and of(ev, "ran")[0]["v"]["ok"]
+    k = c.get("/lab/kubara")
+    assert k.status_code == 200 and "allow-same-origin" not in k.headers["Content-Security-Policy"]
     frame = c.get("/lab")
     assert frame.status_code == 200 and "sandbox allow-scripts;" in frame.headers["Content-Security-Policy"]
     assert "allow-same-origin" not in frame.headers["Content-Security-Policy"]

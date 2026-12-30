@@ -363,7 +363,7 @@ How you work
     p += ("\n- You can see attached pictures and video frames and hear attached sound when the model supports it. Say plainly when you cannot."
           "\n- When you analyse something, be reliable: compute numbers with a tool instead of guessing, say what you saw, what you inferred and how sure you are.")
     if sandbox:
-        p += ("\n- You can work on your own with run_python: write the program, run it, read the result, correct it and run again until it works, "
+        p += ("\n- For Kubara Lab, MATLAB-style work and circuit, signal or control analysis, use run_kubara.\n- You can work on your own with run_python: write the program, run it, read the result, correct it and run again until it works, "
               "then explain what you did and what you found. Use it for analysis, pictures, and editing photos, audio and documents. "
               "Use edit_video for video. Never say a program works unless a run showed it.")
     if memory is not None:
