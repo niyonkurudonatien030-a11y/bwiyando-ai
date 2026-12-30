@@ -1,0 +1,6 @@
+* Kubara example: reverse-breakdown clamp (sign of the breakdown current matters)
+V1 A 0 DC -12
+R1 A K 470
+D1 K 0 ZENER
+.model ZENER D(IS=1e-15 N=1.0 BV=5.6 IBV=1m)
+.end

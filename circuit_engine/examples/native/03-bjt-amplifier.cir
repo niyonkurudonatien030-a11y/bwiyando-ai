@@ -1,0 +1,11 @@
+* Kubara example: fixed-bias common-emitter stage
+VCC VCC 0 DC 10 AC 0
+RB VCC B 470k
+RC VCC C 1k
+Q1 C B 0 KUBARA_2N2222
+* Card kept to parameters the Kubara transport model actually implements.
+* Kubara rejects unknown parameters instead of quietly ignoring them, so an
+* ngspice card with Itf/Vtf/Xtf/Rbprime must be trimmed before it will parse.
+.model KUBARA_2N2222 NPN(IS=1.4f VAF=74.03 BF=255.9 BR=6.092 RB=10 RC=1
++ IKF=0.2847 ISE=14.34f NE=1.307 ISC=0 NC=2 CJE=22.01p CJC=7.306p)
+.end

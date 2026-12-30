@@ -1,0 +1,234 @@
+{
+  "version": "0.5.0",
+  "notice": "Educational model library. Generic model cards are approximations, not manufacturer-qualified models.",
+  "families": [
+    {
+      "id": "passive",
+      "name": "Passive components",
+      "items": [
+        {
+          "id": "RES",
+          "name": "Resistor",
+          "kind": "primitive",
+          "status": "native",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "notes": "R element; positive resistance."
+        },
+        {
+          "id": "CAP",
+          "name": "Capacitor",
+          "kind": "primitive",
+          "status": "native",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "notes": "C element; capacitance in farads."
+        },
+        {
+          "id": "IND",
+          "name": "Inductor",
+          "kind": "primitive",
+          "status": "native",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "notes": "L element; inductance in henries."
+        }
+      ]
+    },
+    {
+      "id": "diodes",
+      "name": "Diodes",
+      "items": [
+        {
+          "id": "D-GENERIC",
+          "name": "Generic silicon diode",
+          "kind": "spice-model",
+          "status": "included-model",
+          "model": "KUBARA_D",
+          "pins": [
+            "Anode",
+            "Cathode"
+          ],
+          "notes": "Generic educational diode model."
+        },
+        {
+          "id": "1N4148",
+          "name": "1N4148 switching diode",
+          "kind": "spice-model",
+          "status": "included-model",
+          "model": "KUBARA_1N4148",
+          "pins": [
+            "Anode",
+            "Cathode"
+          ],
+          "notes": "Approximate educational model; verify against manufacturer data."
+        },
+        {
+          "id": "LED-GENERIC",
+          "name": "Generic LED",
+          "kind": "spice-model",
+          "status": "included-model",
+          "model": "KUBARA_LED",
+          "pins": [
+            "Anode",
+            "Cathode"
+          ],
+          "notes": "Generic red LED approximation; colour-specific behaviour is not represented."
+        }
+      ]
+    },
+    {
+      "id": "bjt",
+      "name": "Bipolar transistors",
+      "items": [
+        {
+          "id": "2N2222",
+          "name": "2N2222 NPN",
+          "kind": "spice-model",
+          "status": "model-card-available-pin-symbol-needed",
+          "model": "KUBARA_2N2222",
+          "pins": [
+            "Collector",
+            "Base",
+            "Emitter"
+          ],
+          "notes": "Model card is supplied; current 2-terminal schematic symbol cannot yet represent all three terminals correctly."
+        },
+        {
+          "id": "2N3906",
+          "name": "2N3906 PNP",
+          "kind": "spice-model",
+          "status": "model-card-available-pin-symbol-needed",
+          "model": "KUBARA_2N3906",
+          "pins": [
+            "Collector",
+            "Base",
+            "Emitter"
+          ],
+          "notes": "Model card is supplied; requires a proper 3-pin symbol before schematic simulation."
+        }
+      ]
+    },
+    {
+      "id": "mosfet",
+      "name": "MOSFETs",
+      "items": [
+        {
+          "id": "2N7000",
+          "name": "2N7000 NMOS",
+          "kind": "spice-model",
+          "status": "model-card-available-pin-symbol-needed",
+          "model": "KUBARA_2N7000",
+          "pins": [
+            "Drain",
+            "Gate",
+            "Source",
+            "Bulk"
+          ],
+          "notes": "Model card is supplied; requires a proper 4-terminal symbol and pin mapping."
+        },
+        {
+          "id": "BS170",
+          "name": "BS170 NMOS",
+          "kind": "spice-model",
+          "status": "model-card-available-pin-symbol-needed",
+          "model": "KUBARA_BS170",
+          "pins": [
+            "Drain",
+            "Gate",
+            "Source",
+            "Bulk"
+          ],
+          "notes": "Generic educational approximation; requires a proper 4-terminal symbol."
+        }
+      ]
+    },
+    {
+      "id": "analog-ics",
+      "name": "Analog ICs",
+      "items": [
+        {
+          "id": "LM741",
+          "name": "LM741 op-amp",
+          "kind": "subcircuit",
+          "status": "placeholder",
+          "pins": [
+            "Offset+",
+            "Inverting",
+            "Non-inverting",
+            "V-",
+            "V+",
+            "Output"
+          ],
+          "notes": "Needs manufacturer/validated subcircuit and a six-pin symbol."
+        },
+        {
+          "id": "LM358",
+          "name": "LM358 dual op-amp",
+          "kind": "subcircuit",
+          "status": "placeholder",
+          "pins": [
+            "A+",
+            "A-",
+            "Aout",
+            "B+",
+            "B-",
+            "Bout",
+            "V-",
+            "V+"
+          ],
+          "notes": "Needs dual-amplifier subcircuit and eight-pin symbol."
+        },
+        {
+          "id": "NE555",
+          "name": "NE555 timer",
+          "kind": "subcircuit",
+          "status": "placeholder",
+          "pins": [
+            "GND",
+            "TRIG",
+            "OUT",
+            "RESET",
+            "CTRL",
+            "THRESH",
+            "DISCH",
+            "VCC"
+          ],
+          "notes": "Needs validated timer subcircuit and eight-pin symbol."
+        }
+      ]
+    },
+    {
+      "id": "digital-ics",
+      "name": "Digital ICs",
+      "items": [
+        {
+          "id": "74HC00",
+          "name": "74HC00 quad NAND",
+          "kind": "digital-model",
+          "status": "logic-lab-only",
+          "pins": [
+            "14-pin DIP"
+          ],
+          "notes": "Boolean gate functions are available in Logic Lab; timing/electrical-level SPICE model not included."
+        },
+        {
+          "id": "74HC04",
+          "name": "74HC04 hex inverter",
+          "kind": "digital-model",
+          "status": "logic-lab-only",
+          "pins": [
+            "14-pin DIP"
+          ],
+          "notes": "Logic-level function planned; electrical timing model not included."
+        }
+      ]
+    }
+  ]
+}

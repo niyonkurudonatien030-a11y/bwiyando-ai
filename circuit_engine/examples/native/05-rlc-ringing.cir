@@ -1,0 +1,6 @@
+* Kubara example: underdamped series RLC step -- compare against the closed form
+V1 IN 0 PULSE(0 5 0 1n 1n 20m 40m)
+R1 IN A 1
+L1 A B 1m
+C1 B 0 100n
+.end

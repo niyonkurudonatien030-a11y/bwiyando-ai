@@ -1,0 +1,6 @@
+* Kubara example: enhancement-load NMET stage, saturation-region load line
+VDD D 0 DC 5
+RL D OUT 1k
+M1 OUT OUT 0 0 KUBARA_2N7000
+.model KUBARA_2N7000 NMOS(LEVEL=1 VTO=2.0 KP=2e-4 LAMBDA=0 L=100u W=200u)
+.end

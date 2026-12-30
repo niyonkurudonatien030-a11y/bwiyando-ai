@@ -78,6 +78,7 @@ if os.environ.get("TEST_DATABASE_URL"):
     os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 import app as A  # noqa: E402
 import brain  # noqa: E402
+import circuits  # noqa: E402
 import db  # noqa: E402
 import filemaker as F  # noqa: E402
 import tools as T  # noqa: E402
@@ -165,6 +166,26 @@ def run_tests():
     assert "allow-same-origin" not in frame.headers["Content-Security-Policy"]
 
 
+def circuit_tests():
+    c = A.app.test_client()
+    c.get("/api/me")
+    net = "* rc\nV1 IN 0 DC 10\nR1 IN OUT 1k\nR2 OUT 0 1k\n.end"
+    ev = talk(c, "TOOL simulate_netlist " + json.dumps({"netlist": net, "analysis": "dc"}))
+    said = json.dumps(ev)
+    assert "Simulating in Kubara Circuits" in said, said[:500]
+    assert json.loads(circuits.tool({"netlist": net, "analysis": "dc"}))["node_voltages"]["OUT"] == 5
+    base = "/apps/kubarac/"
+    for page in ("", "engine-lab.html", "logic-lab.html", "model-library.html", "app.js"):
+        assert c.get(base + page).status_code == 200, page
+    assert c.get(base + "api/health").get_json()["engine"] == "kubara-native"
+    assert len(c.get(base + "api/engine/examples").get_json()["examples"]) >= 9
+    for model in ("1N4148", "DLED"):
+        r = c.post(base + "api/simulate", json={"netlist": "V1 a 0 5\nR1 a b 1k\nD1 b 0 %s\n.end" % model, "analysis": "op"})
+        assert r.status_code == 200, r.get_json()
+    r = c.post(base + "api/engine/analyze", json={"netlist": ".include /etc/passwd\nR1 a 0 1\n.end", "analysis": "dc"})
+    assert r.status_code >= 400 and "root:" not in r.get_data(as_text=True)
+
+
 def harness_tests():
     """The Python that runs in the browser, run here with the ordinary Python."""
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "lab.html"), encoding="utf-8") as f:
@@ -192,5 +213,6 @@ def harness_tests():
 account_tests()
 run_tests()
 harness_tests()
+circuit_tests()
 srv.shutdown()
 print("Accounts, memory and programs: all checks passed.")

@@ -29,6 +29,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 
 import accounts  # noqa: E402
 import brain  # noqa: E402
+import circuits  # noqa: E402
 import db  # noqa: E402
 import filemaker  # noqa: E402
 import hub  # noqa: E402
@@ -613,7 +614,7 @@ def talk():
             msgs = [{"role": "system", "content": system_prompt(found, web, admin, words, local.passages(own) if own else "",
                                                          accounts.for_prompt(uid) if member else None, sandbox)}] + history(
                 cid, uid, (old["created"], {"role": "user", "content": text, "meta": json.dumps({"files": files})}) if again else None)
-            kit = tools.available(web, admin) + ([LEARN] if admin else []) + (lab.TOOLS if sandbox else []) + ([REMEMBER] if member else [])
+            kit = tools.available(web, admin) + ([LEARN] if admin else []) + [circuits.TOOL] + (lab.TOOLS if sandbox else []) + ([REMEMBER] if member else [])
             for step in range(MAX_STEPS):
                 reply, fresh = None, step > 0
                 for piece in llm.stream(msgs, kit if step < MAX_STEPS - 1 else None):
@@ -640,7 +641,7 @@ def talk():
                         args = json.loads(call["function"]["arguments"] or "{}")
                         if not isinstance(args, dict):
                             raise ValueError("Arguments must be an object.")
-                        what = f"Learning “{str(args.get('question'))[:80]}”" if name == "learn" else "Remembering" if name == "remember" else tools.label(name, args)
+                        what = f"Learning “{str(args.get('question'))[:80]}”" if name == "learn" else "Remembering" if name == "remember" else "Simulating in Kubara Circuits" if name == "simulate_netlist" else tools.label(name, args)
                         if name not in lab.NAMES:
                             steps.append(what)
                             yield send(t="step", v=what)
@@ -661,6 +662,8 @@ def talk():
                             seen += pictures
                             runs.append({"purpose": task["purpose"], "code": task.get("code", ""), **record})
                             yield send(t="ran", v=runs[-1])
+                        elif name == "simulate_netlist":
+                            result = circuits.tool(args)
                         elif name == "remember":
                             if not member:
                                 result = "This person has not signed in, so nothing can be remembered."
@@ -921,6 +924,8 @@ def train_model():
 
 hub.install(app, me=me, owner=owner_only, file=my_file, Problem=Problem, today=today, access=ACCESS)
 accounts.G.update(Problem=Problem, body=body, by_address=by_address, today=today, try_again=try_again, tries_ok=tries_ok)
+circuits.G.update(me=me, body=body)
+app.register_blueprint(circuits.bp)
 lab.G.update(Problem=Problem, body=body, me=me, static=app.send_static_file)
 app.register_blueprint(accounts.bp)
 app.register_blueprint(lab.bp)

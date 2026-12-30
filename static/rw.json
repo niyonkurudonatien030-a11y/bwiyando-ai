@@ -1283,5 +1283,6 @@
 "Delete account": "Siba konti",
 "Finished": "Byarangiye",
 "Failed": "Byanze",
-"Scientific computing in your browser: MATLAB-style scripts, plots, circuit and transistor analysis, signals, control and digital logic.": "Imibare ya gihanga muri browser: scripts zisa na MATLAB, ibishushanyo, isesengura ry'inziga na transistor, signals, control n'ibyuma bya digital."
+"Scientific computing in your browser: MATLAB-style scripts, plots, circuit and transistor analysis, signals, control and digital logic.": "Imibare ya gihanga muri browser: scripts zisa na MATLAB, ibishushanyo, isesengura ry'inziga na transistor, signals, control n'ibyuma bya digital.",
+"Draw schematics, simulate them with Donatien's own analog and digital engines, and study waveforms, logic and device models.": "Shushanya inziga, uzigerageze na engines za Donatien za analog na digital, urebe waveforms, logic n'imiterere y'ibyuma."
 }

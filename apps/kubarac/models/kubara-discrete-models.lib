@@ -1,0 +1,9 @@
+* Kubara Circuits educational SPICE model cards
+* Generic approximations for learning. Not manufacturer-qualified.
+.model KUBARA_D D(Is=2.52n Rs=0.568 N=1.906 Cjo=4p M=0.333 Vj=0.75 Tt=4n)
+.model KUBARA_1N4148 D(Is=2.52n Rs=0.568 N=1.906 Cjo=4p M=0.333 Vj=0.75 Tt=4n)
+.model KUBARA_LED D(Is=1e-20 N=2.0 Rs=10 Cjo=20p)
+.model KUBARA_2N2222 NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307 Ise=14.34f Ikf=0.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1 Rb=10 Re=0.1 Cje=22.01p Vje=0.75 Mje=0.377 Cjc=7.306p Vjc=0.75 Mjc=0.341 Tf=411.1p Tr=46.91n)
+.model KUBARA_2N3906 PNP(Is=1e-14 Bf=180 Vaf=50 Ikf=0.1 Rc=1 Rb=10 Re=0.2 Cje=15p Cjc=8p Tf=300p Tr=50n)
+.model KUBARA_2N7000 NMOS(Level=1 Vto=2.1 Kp=0.12 Lambda=0.02 Rd=1.5 Rs=1.5 Cbd=20p Cbs=20p)
+.model KUBARA_BS170 NMOS(Level=1 Vto=2.1 Kp=0.15 Lambda=0.02 Rd=1 Rs=1 Cbd=15p Cbs=15p)

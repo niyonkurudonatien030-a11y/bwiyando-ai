@@ -47,6 +47,8 @@ CATALOG = [dict(zip(("id", "name", "about", "about_rw", "group", "color", "opens
      "Shyiraho ibice, ubihuze urebe inzira y'amashanyarazi ikora, harimo oscilloscope, spectrum na Bode plot.", "Engineering", "red", ["circuit"]),
     ("kubara", "Kubara Lab", "Scientific computing in your browser: MATLAB-style scripts, plots, circuit and transistor analysis, signals, control and digital logic.",
      "Imibare ya gihanga muri browser: scripts zisa na MATLAB, ibishushanyo, isesengura ry'inziga na transistor, signals, control n'ibyuma bya digital.", "Engineering", "blue", ["m"]),
+    ("kubarac", "Kubara Circuits", "Draw schematics, simulate them with Donatien's own analog and digital engines, and study waveforms, logic and device models.",
+     "Shushanya inziga, uzigerageze na engines za Donatien za analog na digital, urebe waveforms, logic n'imiterere y'ibyuma.", "Engineering", "green", []),
     ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.",
      "Andika kandi ukoreshe kode mu ndimi 42, harimo Python ifite windows, charts na turtle.", "Engineering", "green", CODE + ["html", "htm"]),
     ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Amashusho ya piano ya elegitoroniki ushobora kwiyubakira.",
@@ -96,6 +98,7 @@ POLICY = {
     "inyandiko": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; " + SAFE,
     "ifoto": "default-src 'self'; " + FONTS + "img-src 'self' blob: data:; " + SAFE,
     "kubara": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; " + SAFE,
+    "kubarac": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; " + SAFE,
     "inkoranya": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "kiyando": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
 }

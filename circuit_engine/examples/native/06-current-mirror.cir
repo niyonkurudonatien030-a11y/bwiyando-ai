@@ -1,0 +1,8 @@
+* Kubara example: 1:1 NPN current mirror
+VCC VCC 0 DC 5
+RREF VCC NREF 4.3k
+Q1 NREF NREF 0 MIRROR_Q
+Q2 OUT NREF 0 MIRROR_Q
+RL VCC OUT 1k
+.model MIRROR_Q NPN(IS=1e-16 BF=200)
+.end

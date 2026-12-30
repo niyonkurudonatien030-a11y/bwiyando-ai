@@ -1,0 +1,7 @@
+* Kubara example: diode clipper with a hand-checkable load line
+V1 IN 0 DC 10 AC 1
+R1 IN NODE 1k
+D1 NODE OUT KUBARA_D
+R2 OUT 0 2k
+.model KUBARA_D D(IS=1e-15 N=1.0)
+.end

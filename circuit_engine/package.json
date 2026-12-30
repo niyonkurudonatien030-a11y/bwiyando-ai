@@ -1,0 +1,14 @@
+{
+  "name": "kubara-circuits-eda-studio",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Kubara Circuits EDA Studio -- native analog + digital simulation engines (kubara package) with an optional ngspice reference bridge",
+  "type": "module",
+  "scripts": {
+    "serve": "python -m http.server 8000",
+    "test": "python -m unittest discover -s tests -v",
+    "engine": "python scripts/run_engine.py",
+    "verify": "python scripts/verification_report.py",
+    "bench": "python scripts/benchmark.py"
+  }
+}

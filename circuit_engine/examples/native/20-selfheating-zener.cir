@@ -1,0 +1,10 @@
+* M2 example 06: electrothermal feedback on a shunt Zener reference.
+* The Zener's BV rises with temperature (TBV = +0.4 mV/K, avalanche-dominated), its power
+* depends on the series resistor, and THJA/CTH close the loop: the output temperature and the
+* regulated voltage are solved together (mode "coupled"), not assumed.
+V1 IN 0 DC 24
+R1 IN A 1k THJA=40
+D1 0 A ZM THJA=180 CTH=0.008
+R2 A 0 4k7 THJA=60
+.model ZM D(IS=1e-15 N=1.0 BV=5.6 IBV=1m TBV=4e-4 CJO=8p)
+.end

@@ -1,0 +1,6 @@
+* Kubara example: RC low-pass, corner at 1.59 kHz
+* Run: dc / ac / tran with the native engine -- no external simulator involved.
+V1 IN 0 DC 0 AC 1
+R1 IN OUT 10k
+C1 OUT 0 10n
+.end

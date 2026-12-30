@@ -1,0 +1,8 @@
+* Kubara example: CMOS inverter DC switching point (both devices conducting)
+VDD A 0 DC 3.3
+VIN IN 0 DC 1.65
+MP OUT IN A A PMOS1
+MN OUT IN 0 0 NMOS1
+.model NMOS1 NMOS(LEVEL=1 VTO=0.7 KP=2e-4 L=1u W=2u)
+.model PMOS1 PMOS(LEVEL=1 VTO=-0.7 KP=1e-4 L=1u W=4u)
+.end

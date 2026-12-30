@@ -24,11 +24,11 @@ NAMES = {   # how people write the names; the first one is only for reading
     "bwiyando": r"bwiyando ?a\.?i\.?|bwiyandai",
     "ingazi": r"ingg?azi", "amatashield": r"amata ?sh?ie?ld|amata ?shild|amata app|amata", "akera": r"akk?era",
     "calculator": r"(?:engineering |scientific )?calculator|kalikuleta|karikireta|ikibaruzo|imashini ibara", "circuit": r"circuit simulator|simulator|circuit app|circuit tool",
-    "indimi": r"indimi", "kubara": r"kubara(?: lab)?", "p61": r"(?:bwiyando )?p ?61", "inganzo": r"inganzo(?: studio)?", "ifoto": r"ifoto(?: studio)?", "ingoma": r"ingoma(?: studio)?",
+    "indimi": r"indimi", "kubara": r"kubara(?! circuit)(?: lab)?", "kubarac": r"kubara circuits?(?: studio)?", "p61": r"(?:bwiyando )?p ?61", "inganzo": r"inganzo(?: studio)?", "ifoto": r"ifoto(?: studio)?", "ingoma": r"ingoma(?: studio)?",
     "kiyando": r"kiyando teacher|kiyando|umwarimu w'ikiyando", "inkoranya": r"reference dictionary|dictionary|inkoranya(?:magambo)?|dikisiyoneri",
     "inyandiko": r"inyandiko(?: app| tool)?", "urubuga": r"urubuga", "rusha": r"rusha(?: school)?(?: system)?|ishuri rya rusha", "impanzi": r"impanzi"}
 # Ordinary words of Kinyarwanda too: they name the app only next to "open", "app" and the like, or with a capital letter inside the sentence.
-COMMON = {"kubara", "indimi", "ingoma", "ifoto", "inyandiko", "urubuga", "inkoranya", "circuit", "calculator"}
+COMMON = {"kubara", "kubarac", "indimi", "ingoma", "ifoto", "inyandiko", "urubuga", "inkoranya", "circuit", "calculator"}
 TITLE = {"bwiyando": "Bwiyando AI", **{a["id"]: a["name"] for a in hub.CATALOG}}
 RW = set("""ni nte gute nigute iki ki ikihe ese kuki ubu njye wowe jye mu ku na cyangwa kandi iyi uyu ibi icyo ndashaka nshaka mfasha wamfasha mfite sinshobora kuri muri
 nde he hehe ryari angahe bangahe bite rite kite bute bya cya rya ya wa za ry'ibanga konti yanjye wanjye cyanjye kanjye amafaranga ijambo fungura mfungurira nyereka bara
