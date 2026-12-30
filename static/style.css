@@ -202,3 +202,19 @@ a.tool{text-decoration:none;color:inherit}.tool>svg:last-child:not(:first-child)
 .site{display:flex;flex-direction:column;gap:2px}.site .tool{flex:1}
 .under{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 6px;align-items:center}.under button{padding:7px 4px;font-size:13.5px;color:var(--blue)}.under small{font-size:13px;color:var(--soft)}
 @media(max-width:430px){.bar{gap:2px}.pill{padding:6px 8px 6px 6px;gap:5px;font-size:13.5px}.bar .ic{width:36px}}
+
+/* programs, videos, account */
+.run{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;max-width:100%}
+.run summary{cursor:pointer;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:14.5px}
+.run summary span{color:var(--soft)}
+.run.failed summary span{color:var(--red)}
+.run pre{background:var(--code);border-radius:8px;padding:10px;overflow:auto;max-height:300px;font-size:13px;margin:8px 0 0}
+.run .out{border-left:3px solid var(--line);white-space:pre-wrap}
+.manual img{display:block;max-width:100%;border-radius:10px;margin:8px 0}
+.manual a{display:block}
+.clip{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:6px 0;background:#000}
+#acc .acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#mlistmine{max-height:200px;overflow:auto}
+#mlistmine .src{display:flex;align-items:center;gap:6px}
+#mlistmine .src p{flex:1;margin:4px 0;font-size:14px;overflow-wrap:anywhere}
+.danger{color:var(--red)}

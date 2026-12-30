@@ -21,3 +21,12 @@ a{color:var(--link)}p{margin:0 0 15px}li{margin:5px 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .acts button,.acts a{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 14px;text-decoration:none;color:var(--ink);cursor:pointer;font-size:15px}
 .soft{color:var(--soft);font-size:15px}
+
+#tabs,#kinds{display:flex;gap:6px;padding:6px 8px 0;overflow-x:auto}
+#tabs span{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--zone)}
+#tabs span.on{border-color:var(--gold);border-bottom-width:3px}
+#tabs button,#kinds button{border:0;background:none;padding:6px 10px;cursor:pointer;font-size:14.5px;white-space:nowrap}
+#kinds button{border-bottom:3px solid transparent}#kinds button.on{border-color:var(--blue);font-weight:600}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pics a{text-decoration:none}.pics img{width:100%;height:130px;object-fit:cover;border-radius:8px;background:var(--zone)}
+.pics small{display:block;color:var(--soft);font-size:13px}

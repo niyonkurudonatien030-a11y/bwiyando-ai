@@ -15,7 +15,8 @@
 </head>
 <body>
 <svg hidden>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h10"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h10"/></symbol>
   <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M10 14l.6-3L18.5 3.100a1.4 1.4 0 0 1 2.4 2.400L13 13.400z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -36,6 +37,7 @@
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.500M16 7.500l2.5 2.5"/></symbol>
   <symbol id="i-t-calculator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7h7M9 12h.01M12 12h.01M15 12h.01M9 16.500h.01M12 16.500h.01M15 16.500h.01"/></symbol>
   <symbol id="i-t-circuit" viewBox="0 0 24 24"><path d="M2 12h4l1.500-4 3 8 3-8 3 8 1.500-4H22"/></symbol>
+  <symbol id="i-t-kubara" viewBox="0 0 24 24"><path d="M4 4v16h16M7 16c3 0 3-9 6-9s3 6 7 6"/></symbol>
   <symbol id="i-t-indimi" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></symbol>
   <symbol id="i-t-p61" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="1.500"/><path d="M7.300 6v7M12 6v7M16.700 6v7M7.300 13v5M12 13v5M16.700 13v5"/></symbol>
   <symbol id="i-t-kiyando" viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.700 6.500 4.500 3 5v13.500c3.500-.5 6.500-.3 9 1.500 2.500-1.800 5.500-2 9-1.500V5c-3.500-.5-6.500-.3-9 1.500zM12 6.500V20"/></symbol>
@@ -71,6 +73,7 @@
     <button class="row" id="help"><svg><use href="#i-help"/></svg>Help</button>
     <button class="row" id="tongue"><svg><use href="#i-say"/></svg><span data-raw lang="rw">Ikinyarwanda</span></button>
     <button class="row" id="theme"><svg><use href="#i-moon"/></svg><span>Dark mode</span></button>
+    <button class="row" id="account"><svg><use href="#i-person"/></svg><span>Sign in</span></button>
     <button class="row" id="sign"><svg><use href="#i-key"/></svg><span>Owner sign-in</span></button>
   </div>
 </aside>
@@ -164,6 +167,33 @@
   </form>
 </dialog>
 
+<dialog id="acc">
+  <h2>Your account</h2>
+  <p class="err" id="aerr" role="alert"></p>
+  <form id="aout">
+    <p>Sign in to keep your chats, files and memory on any device.</p>
+    <label>Name <input id="aname2" autocomplete="username" maxlength="40"></label>
+    <label>Password (8 characters or more) <input id="apass" type="password" autocomplete="current-password"></label>
+    <div class="acts"><button class="btn main" id="alogin">Sign in</button><button type="button" class="btn" id="aregister">Create account</button></div>
+    <p class="hint">There is no email reset. Write your password down somewhere safe.</p>
+  </form>
+  <div id="ain">
+    <p>Signed in as <b id="awho" data-raw></b></p>
+    <h3>What the assistant remembers about you</h3>
+    <div id="mlistmine" data-raw></div>
+    <label>Add something <input id="mtext" maxlength="500"></label>
+    <div class="acts"><button type="button" class="btn" id="madd">Add</button><button type="button" class="btn" id="alogout">Sign out</button></div>
+    <details><summary>Change password or delete account</summary>
+      <label>Old password <input id="apold" type="password" autocomplete="current-password"></label>
+      <label>New password <input id="apnew" type="password" autocomplete="new-password"></label>
+      <div class="acts"><button type="button" class="btn" id="apsave">Change password</button></div>
+      <label>Your password, to delete the account <input id="adelpass" type="password" autocomplete="current-password"></label>
+      <div class="acts"><button type="button" class="btn danger" id="adel">Delete account</button></div>
+    </details>
+  </div>
+  <div class="acts"><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
 <dialog id="teach">
   <form method="dialog">
     <h2>Teach a better answer</h2>
@@ -229,6 +259,7 @@
 <script src="/static/vendor/purify.js"></script>
 <script src="/static/vendor/katex.js"></script>
 <script src="/static/help.js" data-quiet></script>
+<script src="/static/lab.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

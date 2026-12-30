@@ -1,0 +1,263 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Python sandbox</title>
+<script type="text/python" id="harness">
+import base64, contextlib, io, os, sys, traceback
+
+PICTURE = ("png", "jpg", "jpeg", "webp", "gif")
+
+TK = r'''
+"""A small stand-in for tkinter that takes pictures: Canvas, Label and Button, stacked in the order they are packed."""
+from PIL import Image, ImageColor, ImageDraw, ImageFont
+END, BOTH, X, Y, LEFT, RIGHT, TOP, BOTTOM, CENTER, NW, W, E, N, S, LAST, ARC, CHORD, PIESLICE = "end both x y left right top bottom center nw w e n s last arc chord pieslice".split()
+_roots, _shots = [], []
+def _colour(c, default=None):
+    if not c: return default
+    try: return ImageColor.getrgb(str(c).replace(" ", "").replace("grey", "gray"))
+    except ValueError: return (0, 0, 0)
+def _font(f):
+    size = next((abs(int(p)) for p in (f if isinstance(f, (tuple, list)) else str(f or "").split()) if str(p).lstrip("-").isdigit()), 11)
+    try: return ImageFont.load_default(size=int(size * 1.35))
+    except TypeError: return ImageFont.load_default()
+class Misc:
+    def __init__(self, master=None, **o):
+        self.master, self.o, self.kids, self.shown = master, dict(o), [], False
+        if master is not None: master.kids.append(self)
+        elif _roots and not isinstance(self, Tk): self.master = _roots[0]; _roots[0].kids.append(self)
+    def config(self, **o): self.o.update(o)
+    configure = config
+    def __setitem__(self, k, v): self.o[k] = v
+    def __getitem__(self, k): return self.o.get(k, "")
+    def cget(self, k): return self.o.get(k, "")
+    def pack(self, **k): self.shown = True
+    grid = place = pack
+    def after(self, ms, f=None, *a):
+        if f: _roots[0].queue.append((f, a))
+        return "after"
+    def update(self): _snap()
+    update_idletasks = update
+    def winfo_width(self): return int(self.o.get("width", 400))
+    def winfo_height(self): return int(self.o.get("height", 300))
+    def __getattr__(self, name):
+        if name.startswith("__"): raise AttributeError(name)
+        return lambda *a, **k: None
+class Tk(Misc):
+    def __init__(self, *a, **k):
+        super().__init__(None); self.queue = []; self.name = "tk"; _roots.append(self)
+    def title(self, t=""): self.name = t
+    def geometry(self, g=""):
+        try: w, h = g.split("+")[0].split("x"); self.o.update(width=int(w), height=int(h))
+        except (ValueError, AttributeError): pass
+    def mainloop(self, n=0):
+        _snap()
+        for step in range(400):
+            if not self.queue: break
+            f, a = self.queue.pop(0); f(*a)
+            if step in (10, 60): _snap()
+        _snap()
+    def destroy(self): _snap(); self.queue = []
+class Toplevel(Misc): pass
+class Frame(Misc): shown = True
+class Label(Misc): pass
+class Button(Misc): pass
+class Variable:
+    def __init__(self, master=None, value=None, **k): self.v = value
+    def get(self): return self.v
+    def set(self, v): self.v = v
+StringVar = IntVar = DoubleVar = BooleanVar = Variable
+class Canvas(Misc):
+    def __init__(self, master=None, **o):
+        super().__init__(master, **o); self.items, self.n = {}, 0
+    def _add(self, kind, xy, o):
+        if len(xy) == 1 and isinstance(xy[0], (list, tuple)): xy = tuple(xy[0])
+        flat = []
+        for p in xy: flat.extend(p) if isinstance(p, (list, tuple)) else flat.append(p)
+        self.n += 1; self.items[self.n] = [kind, [float(v) for v in flat], o]; return self.n
+    def create_line(self, *p, **o): return self._add("line", p, o)
+    def create_rectangle(self, *p, **o): return self._add("rect", p, o)
+    def create_oval(self, *p, **o): return self._add("oval", p, o)
+    def create_polygon(self, *p, **o): return self._add("poly", p, o)
+    def create_arc(self, *p, **o): return self._add("arc", p, o)
+    def create_text(self, *p, **o): return self._add("text", p, o)
+    def _ids(self, t):
+        if t == "all": return list(self.items)
+        if t in self.items: return [t]
+        return [i for i, (_, _, o) in self.items.items() if t in (o.get("tags"), o.get("tag")) or t in (o.get("tags") or ())]
+    def delete(self, *tags):
+        for t in tags:
+            for i in self._ids(t): self.items.pop(i, None)
+    def move(self, t, dx, dy):
+        for i in self._ids(t):
+            c = self.items[i][1]
+            for k in range(len(c)): c[k] += dx if k % 2 == 0 else dy
+    def coords(self, t, *p):
+        ids = self._ids(t)
+        if not ids: return []
+        if p: self.items[ids[0]][1] = [float(v) for v in (p[0] if len(p) == 1 else p)]
+        return list(self.items[ids[0]][1])
+    def itemconfig(self, t, **o):
+        for i in self._ids(t): self.items[i][2].update(o)
+    itemconfigure = itemconfig
+    def draw(self):
+        w, h = min(int(self.o.get("width", 400)), 1600), min(int(self.o.get("height", 300)), 1600)
+        im = Image.new("RGB", (w, h), _colour(self.o.get("bg") or self.o.get("background"), (255, 255, 255)))
+        d = ImageDraw.Draw(im)
+        for kind, c, o in self.items.values():
+            fill, edge, wd = _colour(o.get("fill")), _colour(o.get("outline", "black") or None), max(1, int(float(o.get("width", 1))))
+            if kind == "line": d.line(c, fill=fill or (0, 0, 0), width=wd, joint="curve")
+            elif kind == "poly": d.polygon(c, fill=_colour(o.get("fill", "black")), outline=_colour(o.get("outline")), width=wd)
+            elif kind == "text":
+                d.text(c[:2], str(o.get("text", "")), fill=fill or (0, 0, 0), font=_font(o.get("font")), anchor={"nw": "la", "w": "lm", "e": "rm", "n": "ma", "s": "md"}.get(o.get("anchor"), "mm"))
+            else:
+                box = [min(c[0], c[2]), min(c[1], c[3]), max(c[0], c[2]), max(c[1], c[3])]
+                if kind == "rect": d.rectangle(box, fill=fill, outline=edge, width=wd)
+                elif kind == "oval": d.ellipse(box, fill=fill, outline=edge, width=wd)
+                else:
+                    a, e = float(o.get("start", 0)), float(o.get("extent", 90))
+                    args = (box, -a - e, -a) if e >= 0 else (box, -a, -a - e)
+                    if o.get("style") == ARC: d.arc(*args, fill=edge, width=wd)
+                    else: d.pieslice(*args, fill=fill, outline=edge, width=wd)
+        return im
+def _walk(w):
+    for k in w.kids:
+        if isinstance(k, Canvas) and k.shown: yield k.draw()
+        elif isinstance(k, (Label, Button)) and k.shown:
+            text = str(k.o.get("textvariable").get() if k.o.get("textvariable") else k.o.get("text", ""))
+            f = _font(k.o.get("font")); box = ImageDraw.Draw(Image.new("RGB", (1, 1))).multiline_textbbox((0, 0), text or " ", font=f)
+            im = Image.new("RGB", (int(box[2]) + 24, int(box[3]) + 14), _colour(k.o.get("bg"), (225, 225, 225) if isinstance(k, Button) else (240, 240, 240)))
+            ImageDraw.Draw(im).multiline_text((12, 7), text, font=f, fill=_colour(k.o.get("fg"), (0, 0, 0))); yield im
+        yield from _walk(k)
+def _snap():
+    if not _roots or len(_shots) >= 4: return
+    parts = list(_walk(_roots[0]))
+    if not parts: return
+    im = Image.new("RGB", (max(p.width for p in parts), sum(p.height for p in parts)), (240, 240, 240))
+    y = 0
+    for p in parts: im.paste(p, ((im.width - p.width) // 2, y)); y += p.height
+    if not _shots or _shots[-1].tobytes() != im.tobytes():
+        _shots.append(im); im.save(f"tkinter_screenshot_{len(_shots)}.png")
+def mainloop(n=0):
+    if _roots: _roots[0].mainloop()
+'''
+
+
+def files_in(folder):
+    out = {}
+    for base, _, names in os.walk(folder):
+        for n in names:
+            p = os.path.join(base, n)
+            out[p] = (os.path.getsize(p), os.stat(p).st_mtime_ns)
+    return out
+
+
+def run(code, work, lib):
+    """Run a program in `work`. Returns (ok, printed text, [(name, base64)] of new or changed files)."""
+    os.makedirs(work, exist_ok=True)
+    os.makedirs(lib, exist_ok=True)
+    with open(os.path.join(lib, "tkinter.py"), "w") as f:
+        f.write(TK)
+    if "tkinter" in code:
+        sys.path.insert(0, lib)
+        sys.modules.pop("tkinter", None)
+    old_dir = os.getcwd()
+    os.chdir(work)
+    before, said, ok, shown = files_in(work), io.StringIO(), True, []
+
+    def figures():
+        plt = sys.modules.get("matplotlib.pyplot")
+        if not plt:
+            return
+        for n in plt.get_fignums():
+            shown.append(1)
+            plt.figure(n).savefig(f"figure_{len(shown)}.png", dpi=130, bbox_inches="tight")
+        plt.close("all")
+
+    if "matplotlib" in code:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plt.show = lambda *a, **k: figures()
+    if "PIL" in code:
+        from PIL import Image
+        Image.Image.show = lambda self, *a, **k: self.save(f"picture_{len(files_in(work))}.png")
+    try:
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+            try:
+                exec(compile(code, "program.py", "exec"), {"__name__": "__main__"})
+                if "tkinter" in sys.modules and "tkinter" in code:
+                    sys.modules["tkinter"].mainloop()
+                figures()
+            except SystemExit:
+                figures()
+            except BaseException as e:
+                ok = False
+                traceback.print_exception(type(e), e, e.__traceback__.tb_next if e.__traceback__ else None)
+        new = [p for p, mark in files_in(work).items() if before.get(p) != mark]
+        out, room = [], 14_000_000
+        for p in sorted(new, key=lambda p: (not p.rsplit(".", 1)[-1].lower() in PICTURE, p))[:8]:
+            size = os.path.getsize(p)
+            if 0 < size <= room:
+                room -= size
+                with open(p, "rb") as f:
+                    out.append((os.path.basename(p), base64.b64encode(f.read()).decode()))
+    finally:
+        os.chdir(old_dir)
+        if lib in sys.path:
+            sys.path.remove(lib)
+            sys.modules.pop("tkinter", None)
+    text = said.getvalue()
+    return ok, text if len(text) <= 20000 else text[:8000] + "\n[...cut...]\n" + text[-8000:], out
+</script>
+
+<script type="text/plain" id="worker">
+const HOME = "https://cdn.jsdelivr.net/pyodide/v0.28.0/full/";
+let python = null;
+const EXTRA = { openpyxl: "openpyxl", docx: "python-docx", pptx: "python-pptx", reportlab: "reportlab" };
+onmessage = async ({ data }) => {
+  const { id, code, files, harness } = data;
+  const say = (status) => postMessage({ id, status });
+  try {
+    if (!python) {
+      say("Loading Python. The first time can take a minute…");
+      importScripts(HOME + "pyodide.js");
+      python = await loadPyodide({ indexURL: HOME });
+      python.FS.mkdirTree("/bwi");
+      python.FS.writeFile("/bwi/bwi_harness.py", harness);
+    }
+    say("Loading the libraries this program uses…");
+    await python.loadPackagesFromImports(code, { messageCallback() {}, errorCallback() {} });
+    if (code.includes("tkinter")) await python.loadPackage("pillow");
+    const wanted = Object.keys(EXTRA).filter((m) => new RegExp(`(^|\\n)\\s*(import|from)\\s+${m}\\b`).test(code));
+    if (wanted.length) {
+      await python.loadPackage("micropip");
+      for (const m of wanted) await python.pyimport("micropip").install(EXTRA[m]);
+    }
+    python.runPython("import shutil; shutil.rmtree('/work', True); import os; os.makedirs('/work')");
+    for (const f of files) python.FS.writeFile("/work/" + f.name.replace(/[\/\\]/g, "-"), new Uint8Array(f.data));
+    say("Running…");
+    python.globals.set("bwi_code", code);
+    const r = python.runPython("import sys\nif '/bwi' not in sys.path: sys.path.append('/bwi')\nimport bwi_harness\nbwi_harness.run(bwi_code, '/work', '/bwi/lib')");
+    const [ok, out, made] = r.toJs();
+    r.destroy();
+    postMessage({ id, done: true, ok, out, files: made.map(([name, b64]) => ({ name, b64 })) });
+  } catch (error) {
+    postMessage({ id, done: true, ok: false, out: "Python could not run: " + String(error.message || error).slice(-3000), files: [] });
+  }
+};
+</script>
+
+<script>
+"use strict";
+let worker = null;
+const address = URL.createObjectURL(new Blob([document.getElementById("worker").textContent], { type: "text/javascript" }));
+addEventListener("message", ({ source, data }) => {
+  if (source !== parent || !data) return;
+  if (data.stop) { worker?.terminate(); worker = null; return; }
+  if (!worker) {
+    worker = new Worker(address);
+    worker.onmessage = (e) => parent.postMessage(e.data, "*");
+  }
+  worker.postMessage({ ...data, harness: document.getElementById("harness").textContent });
+});
+parent.postMessage({ ready: true }, "*");
+</script>

@@ -21,7 +21,8 @@ MIME = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "pdf": "application/pdf", "md": "text/markdown", "svg": "image/svg+xml", "json": "application/json",
-    "mid": "audio/midi", "wav": "audio/wav", "zip": "application/zip", "html": "text/html", "csv": "text/csv",
+    "mid": "audio/midi", "wav": "audio/wav", "mp3": "audio/mpeg", "m4a": "audio/mp4", "ogg": "audio/ogg",
+    "mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime", "zip": "application/zip", "html": "text/html", "csv": "text/csv",
 }
 
 
@@ -517,7 +518,7 @@ def make_music(tempo, tracks):
 def read_text(name, data):
     """Text inside an uploaded file ('' for images). Raises ValueError if it cannot be read."""
     e = ext_of(name)
-    if e in ("png", "jpg", "jpeg", "gif", "webp"):
+    if e in ("png", "jpg", "jpeg", "gif", "webp", "mp3", "wav", "m4a", "ogg", "mp4", "webm", "mov"):
         return ""
     try:
         if e == "pdf":

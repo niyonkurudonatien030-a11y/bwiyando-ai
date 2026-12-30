@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubara Lab — Engineering Edition 2.0</title>
+<meta name="description" content="Independent scientific computing and engineering simulation platform: programming language, numerical engines, MNA circuit and semiconductor simulation, signal, control, digital, physics and smartphone toolboxes. Runs offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b3f9e">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151f);--ink:light-dark(#131a26,#e9edf5);--soft:light-dark(#56607a,#a3adc2);--rule:light-dark(#d5dae4,#2d3648);--pane:light-dark(#f3f5f9,#171e2b);--head:light-dark(#0b3f9e,#0a2a68);--go:#f26a0a;--blue:light-dark(#1557c9,#6ba4ff);--red:light-dark(#cc2418,#ff7468);--gold:light-dark(#c98a00,#f3c23c);--green:light-dark(#12803f,#4fce83);--orange:light-dark(#e0600a,#ff9a4a);--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;--sans:Geist,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 12px;border-radius:6px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--go);outline-offset:-2px}
+[hidden]{display:none!important}
+h2{font-size:16px;font-weight:600;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff;display:flex;align-items:center;gap:4px 10px;padding:7px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));flex-wrap:wrap}
+h1{font-size:20px;font-weight:600;margin:0 auto 0 0;letter-spacing:-.01em;white-space:nowrap}
+header button:hover{background:#ffffff22}
+#run{background:var(--go);color:#1b0d00;font-weight:600;padding:0 20px;min-width:82px}#run:hover{background:#ff8226}
+#run.stop{background:#fff;color:#a31408}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--pane);border-bottom:1px solid var(--rule)}
+nav button{border-radius:0;padding:0 4px;font-size:15px;color:var(--soft);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--go)}
+@media(max-width:460px){header button{padding:0 9px}h1{font-size:18px}#run{padding:0 14px;min-width:66px}}
+</style>
+<header>
+  <h1>Kubara Lab <span style="font-size:11px;opacity:.8;font-weight:500;vertical-align:middle">ENGINEERING 2.0</span></h1>
+  <button id="bEx">Examples</button>
+  <button id="bHelp">Help</button>
+  <button id="bTools">Engineering</button>
+  <button id="run">Run</button>
+</header>
+<nav role="tablist" aria-label="Panels">
+  <button role="tab" id="t-edit" data-p="edit">Editor</button><button role="tab" id="t-cmd" data-p="cmd">Command</button><button role="tab" id="t-fig" data-p="fig">Figure</button><button role="tab" id="t-ws" data-p="ws">Variables</button>
+</nav>
+<style>
+main{display:grid;min-height:0}
+main>section{display:none;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;grid-area:1/1}
+main>section.on{display:grid}
+.bar{display:flex;align-items:center;gap:4px;background:var(--pane);border-bottom:1px solid var(--rule);padding:0 6px 0 12px;min-height:46px;overflow-x:auto;scrollbar-width:none}
+.bar button{font-size:15px;padding:0 10px;flex:none}.bar button:hover{background:var(--rule)}
+.bar h2{flex:1 0 auto}
+@media(min-width:900px){
+ body{grid-template-rows:auto minmax(0,1fr)}nav{display:none}
+ main{grid-template:minmax(0,1.35fr) minmax(0,1fr)/minmax(0,1.08fr) minmax(0,1fr);gap:1px;background:var(--rule)}
+ main>section{display:grid;background:var(--bg)}
+ #p-edit{grid-area:1/1}#p-cmd{grid-area:2/1}#p-fig{grid-area:1/2}#p-ws{grid-area:2/2}
+ .bar{min-height:42px}.bar button{min-height:36px}.wide{grid-area:1/1/3/3!important;z-index:2}
+}
+/* editor */
+#file{flex:1 1 130px;max-width:260px;min-width:120px;height:38px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 8px;font-family:var(--mono);font-size:16px}
+#code{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);font:16px/1.5 var(--mono);background:var(--bg)}
+#nums{padding:10px 8px 60vh 10px;text-align:right;color:var(--soft);font-size:14px;line-height:24px;user-select:none;overflow:hidden;height:100%;white-space:pre;min-width:42px;border-right:1px solid var(--rule);font-variant-numeric:tabular-nums}
+#nums b{color:#fff;background:var(--red);display:inline-block;padding:0 4px;margin-right:-4px;border-radius:3px;font-weight:500}
+#wrap{position:relative;overflow:hidden}
+#hl,#src{position:absolute;inset:0;margin:0;padding:10px 12px 40px;font:16px/24px var(--mono);white-space:pre;tab-size:4;overflow:auto;border:0;letter-spacing:0}
+#hl{pointer-events:none;overflow:hidden}
+#src{resize:none;background:transparent;color:transparent;caret-color:var(--ink);width:100%;height:100%;outline:0;-webkit-text-size-adjust:100%}
+#src::selection{background:#3d86ff55}
+#src:focus-visible{outline:0}
+.k{color:var(--blue);font-weight:500}.s{color:var(--red)}.c{color:var(--green)}.n{color:var(--orange)}
+#keys{display:flex;overflow-x:auto;background:var(--pane);border-top:1px solid var(--rule);scrollbar-width:none;padding-bottom:env(safe-area-inset-bottom)}
+#keys button{flex:1 0 40px;padding:0;font-family:var(--mono);font-size:17px;border-radius:0}
+@media(hover:hover) and (min-width:900px){#keys{display:none}}
+</style>
+<main>
+<section id="p-edit" aria-label="Editor">
+  <div class="bar"><select id="file" aria-label="Open file"></select><button id="bNew">New</button><button id="bOpen">Open</button><button id="bSave">Save</button><button id="bRen">Rename</button><button id="bDel">Delete</button><input type="file" id="pick" accept=".m,.txt,.csv" multiple hidden></div>
+  <div id="code"><div id="nums" aria-hidden="true"></div><div id="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Script"></textarea></div></div>
+  <div id="keys" aria-label="Symbols"></div>
+</section>
+<style>
+#out{overflow:auto;padding:10px 14px;font:15px/1.5 var(--mono);overscroll-behavior:contain}
+#out pre{margin:0;font:inherit;white-space:pre;width:max-content;min-width:100%}
+#out .in{color:var(--blue);padding-top:4px}#out .warn{color:var(--orange);white-space:pre-wrap;width:auto}#out .note{color:var(--soft);font-family:var(--sans)}
+.err{color:var(--red);font-family:var(--sans);margin:4px 0 8px;padding:8px 12px;background:light-dark(#fdeceA,#3a1917);border-radius:6px;overflow-wrap:anywhere}
+.err button,.snd{border:1px solid currentColor;min-height:36px;margin:6px 0 2px;display:block;font-family:var(--sans);font-size:15px}.snd{color:var(--blue)}
+#line{display:flex;align-items:center;border-top:1px solid var(--rule);padding:4px 6px 4px 14px;padding-bottom:max(4px,env(safe-area-inset-bottom));font-family:var(--mono);background:var(--bg)}
+#line label{color:var(--go);font-weight:500;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+#cmd{flex:1;border:0;background:none;height:44px;padding:0 8px;font-size:16px;outline:0}
+#line:focus-within{box-shadow:inset 0 2px var(--go)}
+#line button{font-family:var(--sans);font-size:15px}
+</style>
+<section id="p-cmd" aria-label="Command window">
+  <div class="bar"><h2>Command window</h2><button id="bClc">Clear</button><button id="bCopy">Copy</button></div>
+  <div id="out" role="log" tabindex="0"></div>
+  <form id="line"><label for="cmd" id="pr">&gt;&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type a command, like 2+3" enterkeyhint="go"><button type="button" id="bUp" aria-label="Previous command">Last</button><button>Enter</button></form>
+</section>
+<style>
+#stage{position:relative;overflow:auto}#cv{display:block;width:100%;height:100%;min-height:240px;touch-action:pan-y}#cv.three{touch-action:none}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:4px;white-space:nowrap}
+#dot{position:absolute;pointer-events:none;width:10px;height:10px;margin:-5px;border:2px solid var(--ink);background:var(--go);border-radius:50%}
+#none{position:absolute;inset:0;display:grid;place-content:center;color:var(--soft);text-align:center;padding:24px}
+#figs{display:flex;gap:2px;flex:1 0 auto;align-items:center}#figs button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -3px var(--go);border-radius:0}
+@media(max-width:899px){#figs h2{display:none}}
+#wsb{overflow:auto}
+#wsb button.v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) 118px;gap:12px;width:100%;text-align:left;border-radius:0;border-bottom:1px solid var(--rule);align-items:center;padding:0 14px;font-size:15px}
+#wsb button.v:hover{background:var(--pane)}#wsb small{text-align:right;overflow:hidden;text-overflow:ellipsis}#wsb b{font:500 15px var(--mono);overflow:hidden;text-overflow:ellipsis}#wsb i{font:14px var(--mono);overflow:hidden;text-overflow:ellipsis;color:var(--ink)}#wsb small{font-size:13px;color:var(--soft)}
+#wsb p{padding:16px;margin:0;color:var(--soft)}
+</style>
+<section id="p-fig" aria-label="Figure">
+  <div class="bar"><div id="figs"><h2>Figure</h2></div><button id="bIn" aria-label="Zoom in">Zoom +</button><button id="bOut" aria-label="Zoom out">Zoom −</button><button id="bFit">Reset</button><button id="bPng">Save image</button><button id="bX">Close</button></div>
+  <div id="stage"><canvas id="cv" aria-label="Figure"></canvas><div id="none">No figure yet. Run a script that uses plot, surf or bar.</div><div id="dot" hidden></div><div id="tip" hidden></div></div>
+</section>
+<section id="p-ws" aria-label="Variables">
+  <div class="bar"><h2>Variables</h2><button id="bClr">Clear all</button></div>
+  <div id="wsb"></div>
+</section>
+</main>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:10px;width:min(680px,calc(100vw - 24px));max-height:min(86dvh,760px);box-shadow:0 20px 60px #0007}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04102b99}
+dialog>.bar{border-radius:10px 10px 0 0;flex:none}dialog .body{overflow:auto;padding:14px 16px 18px}
+#exl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 20px}
+#exl button{text-align:left;padding:10px 4px;white-space:normal;border-radius:0;border-bottom:1px solid var(--rule);line-height:1.35}#exl button:hover{color:var(--blue)}#exl b{display:block;font-weight:600}#exl span{color:var(--soft);font-size:15px}
+#toolbox-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}#toolbox-cards button{text-align:left;white-space:normal;border:1px solid var(--rule);padding:12px;border-radius:8px;height:auto}#toolbox-cards button:hover{border-color:var(--blue)}#toolbox-cards b{display:block}#toolbox-cards span{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+#q,#nm{width:100%;height:46px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
+#hl2 h3{font-size:16px;margin:20px 0 4px;color:var(--blue)}#hl2 button{display:block;width:100%;text-align:left;white-space:normal;padding:8px 0;border-radius:0;border-bottom:1px solid var(--rule)}#hl2 code{font:15px var(--mono);display:block;color:var(--ink)}#hl2 span{color:var(--soft);font-size:15px}
+#vw{font:15px/1.5 var(--mono);margin:0;overflow:auto}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.pri{background:var(--go);color:#1b0d00;font-weight:600}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:15px;z-index:9;max-width:90vw}
+</style>
+<dialog id="dEx" aria-label="Examples"><div class="bar"><h2>Examples</h2><button data-x>Close</button></div><div class="body" id="exl"></div></dialog>
+<dialog id="dTools" aria-label="Engineering toolboxes"><div class="bar"><h2>Kubara Engineering Toolboxes</h2><button data-x>Close</button></div><div class="body" id="toolbox-list"><p>Independent numerical engines, executed locally in the browser worker. Open a lab to load an editable script into the editor.</p><div id="toolbox-cards"><button data-tool-example="kubara_transistor_amplifier.m"><b>Transistor amplifier (full analysis)</b><span>DC operating point, small-signal AC gain from the linearised network, and a large-signal transient with charge storage.</span></button><button data-tool-example="kubara_mosfet_logic.m"><b>CMOS inverter</b><span>NMOS and PMOS stamps in one nonlinear MNA matrix: DC, switching transient and voltage transfer curve.</span></button><button data-tool-example="kubara_mixed_simulation.m"><b>Mixed-device simulation</b><span>Resistors, capacitors, inductors, a diode, a BJT and a MOSFET solved together in one time-domain run.</span></button><button data-tool-example="kubara_sparse_network.m"><b>Sparse systems and conditioning</b><span>Conjugate gradient, BiCGSTAB, Thomas algorithm, condition numbers and derivative convergence orders.</span></button><button data-tool-example="kubara_control_loop.m"><b>Control systems</b><span>Step response metrics, stability margins, state-space properties and Ackermann pole placement.</span></button><button data-tool-example="kubara_digital_logic.m"><b>Digital logic and CPU model</b><span>Truth tables, adders, flip-flops, FSM trace, an 8-bit ALU/CPU with cycle counts and memory timing.</span></button><button data-tool-example="kubara_physics_models.m"><b>Mechanical, thermal and electrical machines</b><span>Spring-mass-damper, pendulum, lumped thermal networks and a DC motor model.</span></button><button data-tool-example="kubara_phone_subsystems.m"><b>Smartphone subsystem study</b><span>Battery, power tree, display, camera, audio, RF front end, PCB traces, thermal envelope and endurance.</span></button><button data-tool-example="kubara_rf_telecom.m"><b>Telecom and RF</b><span>BPSK modem round trip, BER curves, AWGN and fading channels, aliasing, lossy lines, antennas, link and noise budgets.</span></button><button data-tool-example="diode_dc.m"><b>Nonlinear DC (legacy matrix API)</b><span>The 1.1 component-matrix interface, preserved for compatibility.</span></button><button data-tool-example="kubara_ac_filter.m"><b>AC frequency response (legacy)</b><span>1.3 complex MNA over a component matrix.</span></button><button data-tool-example="kubara_transient.m"><b>Transient (legacy)</b><span>1.2 backward-Euler transient on a component matrix.</span></button></div><h3>Analysis functions</h3><p><code>kubara_dc</code>, <code>kubara_tran</code>, <code>kubara_ac</code>, <code>kubara_gain</code>, <code>kubara_zin</code>, <code>kubara_zout</code>, <code>kubara_sweep</code> and <code>kubara_netlist</code> take a netlist as text or as a cell array of lines. <code>kubara_sparse_solve</code>, <code>kubara_condition</code>, <code>kubara_eigen_report</code>, <code>kubara_spline</code>, <code>kubara_optimize</code> cover numerics. Semiconductors report an operating region plus gm, r_pi and r_o.</p><p class="mut" style="color:var(--soft)">These are engineering calculation tools with documented idealised models — they are not a replacement for manufacturer-qualified device models, PCB sign-off or laboratory measurement.</p></div></dialog>
+<dialog id="dHelp" aria-label="Help"><div class="bar"><h2>Functions</h2><button data-x>Close</button></div><div class="body"><input id="q" type="search" placeholder="Search: fft, matrix, plot" aria-label="Search functions"><div id="hl2"></div><p style="color:var(--soft);font-size:15px">Tap one to put it in the command line. This lab runs the core MATLAB language. It does not run Simulink, symbolic math, classes, or arrays with 3 or more dimensions.</p></div></dialog>
+<dialog id="dView" aria-label="Variable"><div class="bar"><h2 id="vt">Variable</h2><button data-x>Close</button></div><div class="body"><pre id="vw"></pre></div></dialog>
+<dialog id="dName" aria-label="File name"><form class="body" id="fName"><h2 id="nt" style="margin-bottom:10px">New file</h2><input id="nm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="File name"><p id="ne" style="color:var(--red);margin:6px 0 0"></p><div class="row"><button type="button" data-x>Cancel</button><button class="pri" id="nok">Create</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="js/viz/plot.js"></script>
+<script src="js/app/examples.js"></script>
+<script src="js/app/examples2.js"></script>
+<script src="js/app/circuit-ui.js"></script>
+<script src="js/app/app.js"></script>
+</body>
+</html>

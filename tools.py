@@ -231,6 +231,32 @@ def web_search(q):
     raise ValueError("Web search is not answering right now.")
 
 
+def picture_search(q):
+    """Free pictures from Wikimedia Commons, each with its page, a small copy and its licence."""
+    try:
+        r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=15, params={
+            "action": "query", "generator": "search", "gsrsearch": "filetype:bitmap|drawing " + q, "gsrnamespace": 6, "gsrlimit": 24,
+            "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 320, "format": "json"})
+        r.raise_for_status()
+        pages = sorted(r.json().get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    except Exception:
+        raise ValueError("Picture search is not answering right now.")
+    found = []
+    for p in pages:
+        i = (p.get("imageinfo") or [{}])[0]
+        if i.get("thumburl"):
+            found.append({"title": p["title"].removeprefix("File:"), "url": i.get("descriptionurl", ""), "image": i["thumburl"],
+                          "text": (i.get("extmetadata", {}).get("LicenseShortName") or {}).get("value", "")})
+    return found
+
+
+def wiki_search(q):
+    try:
+        return _wiki(q)
+    except Exception:
+        raise ValueError("Wikipedia is not answering right now.")
+
+
 # ---------- running a tool ----------
 
 def save_file(ctx, name, data, text=""):

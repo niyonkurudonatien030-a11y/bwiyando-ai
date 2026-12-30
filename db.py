@@ -24,6 +24,9 @@ SCHEMA = [
     "CREATE TABLE IF NOT EXISTS sources (id TEXT PRIMARY KEY, kind TEXT, title TEXT, status TEXT, detail TEXT, n INTEGER, created DOUBLE PRECISION)",
     "CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, source_id TEXT, pos INTEGER, title TEXT, body TEXT)",
     "CREATE INDEX IF NOT EXISTS chunks_source ON chunks(source_id, pos)",
+    "CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, name TEXT, low TEXT UNIQUE, pw TEXT, created DOUBLE PRECISION)",
+    "CREATE TABLE IF NOT EXISTS memory (id TEXT PRIMARY KEY, owner TEXT, kind TEXT, text TEXT, created DOUBLE PRECISION)",
+    "CREATE INDEX IF NOT EXISTS memory_owner ON memory(owner, created)",
     "CREATE TABLE IF NOT EXISTS usage_log (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))",
 ]
 

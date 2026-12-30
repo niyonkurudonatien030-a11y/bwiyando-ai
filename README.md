@@ -171,3 +171,12 @@ To test PostgreSQL too, set `TEST_DATABASE_URL` to an **empty** test database, n
 Check everything with `python tests/test_app.py`, `python tests/test_tools.py`, `python tests/test_docs.py`, `python tests/test_local.py`, `python tests/test_help.py`, `node tests/engine_test.js` and `node tests/calculator_test.js`.
 
 Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), DejaVu fonts (free licence).
+
+## Programs, media and accounts
+
+- **Python that the assistant writes** runs in the visitor's browser (Pyodide, from cdn.jsdelivr.net) in a sealed frame at `/lab`. Nothing runs on the server. The chat shows the code, the output and the files it made, including plots and tkinter pictures (Canvas, Label and Button only).
+- **Video editing** (cut, speed, look, caption, resize, mute) is done by the browser, at most 90 seconds per result.
+- **Attached video** becomes a few still pictures plus its sound. Set `LLM_AUDIO=1` or `0` to say whether your model can hear (on by default for Gemini).
+- **Accounts** hold a name and a password hash. There is no email reset. Each person can see, add and delete what is remembered about them, and delete the account.
+- Set `DATABASE_URL` (PostgreSQL) on Render, or accounts and memory are lost when the server restarts.
+- **Kubara Lab** (`apps/kubara/`) is a tool under Tools. It runs wholly in the browser; `.m` files made or attached in the chat open in it.

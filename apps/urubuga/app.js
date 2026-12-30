@@ -6,7 +6,9 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const keep = { get(k) { try { return JSON.parse(localStorage.getItem("urubuga:" + k)) || []; } catch { return []; } }, set(k, v) { try { localStorage.setItem("urubuga:" + k, JSON.stringify(v)); } catch {} } };
 const COLOURS = ["blue", "green", "red", "orange", "gold"];
 const START = [["https://en.wikipedia.org/wiki/Rwanda", "Wikipedia: Rwanda"], ["https://en.wikipedia.org/wiki/Burundi", "Wikipedia: Burundi"], ["https://developer.mozilla.org/en-US/docs/Web/HTML", "MDN: HTML"], ["https://www.ur.ac.rw", "University of Rwanda"]];
-const past = []; let now = null, turn = 0;
+// Each tab remembers its own way back.
+let turn = 0;
+const tabs = [{ past: [], now: null, title: "New tab", kind: "web" }]; let tab = tabs[0];
 
 /** The rule of the desktop browser: is it an address, or words to search for? */
 function isAddress(t) {
@@ -28,6 +30,21 @@ function home() {
   if (old.length) page.append(el("h2", { textContent: "Read before" }), tiles(old), el("p"), el("div", { className: "acts" }, el("button", { type: "button", textContent: "Clear history", onclick: () => { keep.set("history", []); home(); } })));
   page.append(el("h2", { textContent: "On a computer" }), el("p", { className: "soft" }, "Urubuga is also a full desktop browser with tabs, videos and sign-in. It needs Python and PyQt6. ", el("a", { href: "desktop", textContent: "Download browser.py" })));
 }
+function pictures(q, list) {
+  $("address").value = q;
+  page.replaceChildren(el("h1", { textContent: q }), el("p", { className: "soft", textContent: list.length ? "Free pictures from Wikimedia Commons. Check each licence before you use one." : "No pictures were found." }),
+    el("div", { className: "pics" }, ...list.map((x) => el("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, el("img", { src: x.image, alt: x.title, loading: "lazy" }), el("small", { textContent: x.text || x.title })))));
+}
+function drawTabs() {
+  $("tabs").replaceChildren(...tabs.map((t) => {
+    const name = el("button", { type: "button", className: "name", textContent: t.title, title: t.title, onclick: () => show(t) });
+    const shut = el("button", { type: "button", textContent: "×", title: "Close tab", onclick: () => { tabs.splice(tabs.indexOf(t), 1); if (!tabs.length) tabs.push({ past: [], now: null, title: "New tab", kind: "web" }); show(tabs.includes(tab) ? tab : tabs[tabs.length - 1]); } });
+    shut.setAttribute("aria-label", "Close tab " + t.title);
+    return el("span", { className: t === tab ? "on" : "" }, name, shut);
+  }), el("button", { type: "button", textContent: "+", title: "New tab", onclick: () => { if (tabs.length < 8) { const t = { past: [], now: null, title: "New tab", kind: tab.kind }; tabs.push(t); show(t); } } }));
+  for (const b of $("kinds").children) b.classList.toggle("on", b.dataset.kind === tab.kind);
+}
+function show(t) { tab = t; go(t.now || "", true); }
 function results(q, list) {
   $("address").value = q;
   page.replaceChildren(el("h1", { textContent: q }), ...list.map((x) => el("div", { className: "hit" }, el("button", { type: "button", textContent: x.title, onclick: () => go(x.url) }), el("small", { textContent: x.url.replace(/^https?:\/\//, "").slice(0, 90) }), el("p", { textContent: x.text }))));
@@ -49,13 +66,15 @@ function article(p) {
 }
 async function go(text, back) {
   text = text.trim(); const mine = ++turn;
-  if (!back && now !== null) past.push(now);
-  now = text; $("back").disabled = !past.length; scrollTo(0, 0);
+  if (!back && tab.now !== null) tab.past.push(tab.now);
+  tab.now = text; tab.title = text ? text.replace(/^https?:\/\/(www\.)?/, "").slice(0, 22) : "New tab";
+  drawTabs(); $("back").disabled = !tab.past.length; scrollTo(0, 0);
   if (!text) return home();
   $("address").value = text; page.replaceChildren(el("p", { className: "soft", textContent: "Opening…" }));
   try {
-    const url = isAddress(text), r = await post(url ? "read" : "search", url ? { url: text } : { q: text });
-    if (mine === turn) url ? article(r) : results(text, r);
+    const url = isAddress(text), kind = tab.kind, r = await post(url ? "read" : "search", url ? { url: text } : { q: text, kind });
+    if (mine !== turn) return;
+    if (url) { article(r); tab.title = r.title.slice(0, 22); drawTabs(); } else (kind === "pictures" ? pictures : results)(text, r);
   } catch (e) {
     if (mine !== turn) return;
     page.replaceChildren(el("h1", { textContent: "This did not open" }), el("p", { textContent: e.message }));
@@ -64,5 +83,6 @@ async function go(text, back) {
 }
 $("bar").onsubmit = (e) => { e.preventDefault(); $("address").blur(); if ($("address").value.trim()) go($("address").value); };
 $("home").onclick = () => go("");
-$("back").onclick = () => { if (past.length) go(past.pop(), true); };
+$("back").onclick = () => { if (tab.past.length) go(tab.past.pop(), true); };
+for (const b of $("kinds").children) b.onclick = () => { tab.kind = b.dataset.kind; if (tab.now && !isAddress(tab.now)) go(tab.now, true); else drawTabs(); };
 go("");

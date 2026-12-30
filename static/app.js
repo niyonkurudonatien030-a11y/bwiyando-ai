@@ -45,7 +45,9 @@ function md(text) {
     const lang = (p.firstElementChild?.className.match(/language-(\S+)/) || [])[1] || "text";
     const w = el("div", { className: "code" });
     p.replaceWith(w);
-    w.append(el("div", {}, el("span", { textContent: lang }), el("button", { type: "button", textContent: "Copy", onclick: () => copy(p.innerText) })), p);
+    const acts = el("span", {}, el("button", { type: "button", textContent: "Copy", onclick: () => copy(p.innerText) }));
+    if (!SHARED && (lang === "python" || lang === "py")) acts.prepend(el("button", { type: "button", textContent: "Run", onclick: () => BwiLab.manual(p.innerText, w) }));
+    w.append(el("div", {}, el("span", { textContent: lang }), acts), p);
   });
   return box;
 }
@@ -78,6 +80,7 @@ function fileCard(f) {
   down.setAttribute("aria-label", "Download " + f.name);
   const card = el("div", { className: "file" }, NOVIEW.includes(ext(f.name)) ? el("div", { className: "what" }, ...what) : el("button", { type: "button", onclick: () => view(f) }, ...what),
     openIn(f), down);
+  if (f.mime.startsWith("video/")) return el("div", { style: "width:100%" }, card, el("video", { controls: true, preload: "metadata", playsInline: true, src: url + "?view=1", className: "clip" }));
   if (!f.mime.startsWith("audio/") || ext(f.name) === "mid") return card;
   const box = el("div", { style: "width:100%" }, card);
   box.append(el("audio", { controls: true, preload: "none", src: url + "?view=1", style: "margin-top:8px" }));
@@ -91,6 +94,7 @@ async function view(f) {
   $("vopen").replaceChildren(...[openIn(f)].filter(Boolean)); $("view").hidden = false;
   body.replaceChildren();
   if (isPic(f)) return body.append(el("img", { className: ext(f.name), src: url + "?view=1", alt: f.name }));
+  if (f.mime.startsWith("video/")) return body.append(el("video", { controls: true, className: "clip", src: url + "?view=1" }));
   if (f.mime === "text/html") { const i = el("iframe", { title: f.name }); i.setAttribute("sandbox", "allow-scripts allow-forms allow-modals"); i.src = url + "/preview"; return body.append(i); }
   try {
     const { text } = await api(`/files/${f.id}/text`);
@@ -112,7 +116,12 @@ async function shrink(file) {
   } catch { return file; }
 }
 async function addFiles(list) {
-  for (const raw of list) {
+  const ready_ = [];
+  for (const one of list) {
+    if (/^(audio|video)\//.test(one.type)) { toast("Reading " + one.name + "…"); ready_.push(...await BwiLab.prepare(one)); }
+    else ready_.push(one);
+  }
+  for (const raw of ready_) {
     if (S.pend.length >= 8) { toast("Up to 8 files per message."); break; }
     const item = { name: raw.name }; S.pend.push(item); drawPend();
     (async () => {
@@ -154,6 +163,8 @@ function ai() {
   n.wait.setAttribute("aria-label", "Thinking");
   n.apps = el("div", { className: "files", hidden: true });
   n.box.append(n.steps, n.body, n.wait, n.files, n.apps, n.end);
+  n.runs = el("div"); n.body.before(n.runs);
+  n.run = (r) => { const c = BwiLab.card(r); n.runs.append(c); return c; };
   n.app = (id) => { const t = tool(id); if (!t) return; n.apps.hidden = false; n.apps.append(toolCard(t)); };
   n.step = (t) => { n.steps.hidden = false; n.steps.append(el("li", { textContent: t })); };
   n.file = (f) => { n.files.hidden = false; n.files.append(fileCard(f)); };
@@ -183,7 +194,7 @@ function draw() {
   document.body.classList.toggle("empty", !S.msgs.length);
   $("msgs").replaceChildren(...S.msgs.map((m) => {
     if (m.role === "user") return mine(m);
-    const n = ai(); (m.meta.steps || []).forEach(n.step); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); (m.meta.apps || []).forEach(n.app); n.finish(m);
+    const n = ai(); (m.meta.steps || []).forEach(n.step); (m.meta.runs || []).forEach(n.run); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); (m.meta.apps || []).forEach(n.app); n.finish(m);
     return n.box;
   }));
 }
@@ -202,7 +213,7 @@ async function ask({ text = "", files = null, redo = null }) {
   const paint = () => { timer = null; n.text(out.content); stick(); };
   try {
     let r;
-    try { r = await fetch("/api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, files: files.map((f) => f.id), web: $("web").ariaPressed === "true", redo_from: redo, turn: stop.turn }) }); }
+    try { r = await fetch("/api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lab: true, chat_id: chat, text, files: files.map((f) => f.id), web: $("web").ariaPressed === "true", redo_from: redo, turn: stop.turn }) }); }
     catch (e) { if (e.name === "AbortError") throw e; throw new Error("No connection to the server. Check your internet."); }
     if (!r.ok) { if (r.status === 401) askLogin(true); throw new Error((await r.json().catch(() => ({}))).error || "The server did not answer properly. Try again."); }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
@@ -218,6 +229,7 @@ async function ask({ text = "", files = null, redo = null }) {
         else if (e.t === "text") { out.content += e.v; timer ??= setTimeout(paint, 70); }
         else if (e.t === "step") { n.step(e.v); stick(); }
         else if (e.t === "file") { made = true; n.file(e.v); stick(); }
+        else if (e.t === "run") { made = true; const card = n.run({ ...e, status: "Starting…" }); stick(); BwiLab.job(e, card, () => !!stop.halted); }
         else if (e.t === "app") { made = true; n.app(e.v); stick(); }
         else if (e.t === "open") { if (S.msgs === msgs && !stop.halted) openTool(e.v); }
         else if (e.t === "done") { out.id = e.id; out.meta = e.meta; kept = e.kept; done = true; }
@@ -245,6 +257,7 @@ function putBack(msgs, before, error, edit) {
 function halt() {
   const b = S.busy; if (!b || b.halted) return;
   b.halted = true;
+  BwiLab.stop();
   const late = setTimeout(() => b.abort(), 2500);
   api("/chat/stop", { json: { turn: b.turn, keep: b.seen() } }).catch(() => {}).finally(() => { clearTimeout(late); b.abort(); });
 }
@@ -422,6 +435,9 @@ addEventListener("message", (e) => {
 function tongue() { $("tongue").lastElementChild.textContent = BwiLang.rw() ? "English" : "Ikinyarwanda"; $("tongue").lastElementChild.lang = BwiLang.rw() ? "en" : "rw"; if (S.tools) drawTools(); drawIdeas(); }
 $("tongue").onclick = () => BwiLang.set(BwiLang.rw() ? "en" : "rw");
 
+/* ---------- Account ---------- */
+BwiLab.wire();
+
 /* ---------- Theme and sign-in ---------- */
 function theme(t) { document.documentElement.dataset.theme = t; document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#1a211d" : "#ffffff"; $("theme").lastElementChild.textContent = t === "dark" ? "Light mode" : "Dark mode"; }
 // Hidden inside the installed app, and on iPhones, where an APK cannot be installed.
@@ -491,6 +507,7 @@ async function start() {
   const asked = new URLSearchParams(location.search);     // from the help of another app: /?ask=... or /?tool=calculator
   try { S.me = await api("/me"); } catch (e) { return toast(e.message); }
   document.title = S.me.name; document.querySelector("[data-name]").textContent = S.me.name;
+  BwiLab.account(S.me.user); $("account").hidden = !!SHARED || !!S.me.locked;
   $("train").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
   $("forgets").hidden = !S.me.temporary || !!SHARED;
   if (S.me.locked) { if (!SHARED) fresh(); return askLogin(true); }

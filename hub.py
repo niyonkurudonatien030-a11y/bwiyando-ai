@@ -45,6 +45,8 @@ CATALOG = [dict(zip(("id", "name", "about", "about_rw", "group", "color", "opens
      "Aljebure, calculus, inganyagaciro diferansiyeli, matrice, ibarurishamibare n'amahame 106, n'intambwe zose.", "Engineering", "blue", []),
     ("circuit", "Circuit simulator", "Place parts, wire them and watch the circuit run, with oscilloscope, spectrum and Bode plot.",
      "Shyiraho ibice, ubihuze urebe inzira y'amashanyarazi ikora, harimo oscilloscope, spectrum na Bode plot.", "Engineering", "red", ["circuit"]),
+    ("kubara", "Kubara Lab", "Scientific computing in your browser: MATLAB-style scripts, plots, circuit and transistor analysis, signals, control and digital logic.",
+     "Imibare ya gihanga muri browser: scripts zisa na MATLAB, ibishushanyo, isesengura ry'inziga na transistor, signals, control n'ibyuma bya digital.", "Engineering", "blue", ["m"]),
     ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.",
      "Andika kandi ukoreshe kode mu ndimi 42, harimo Python ifite windows, charts na turtle.", "Engineering", "green", CODE + ["html", "htm"]),
     ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Amashusho ya piano ya elegitoroniki ushobora kwiyubakira.",
@@ -87,12 +89,13 @@ POLICY = {
     "calculator": "default-src 'self'; " + FONTS + "img-src 'self' data:; " + SAFE,
     "circuit": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
     "p61": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " + SAFE,
-    "urubuga": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
+    "urubuga": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org; " + SAFE,
     "indimi": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "ingoma": "default-src 'self' blob: data:; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
     "inganzo": "default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; " + SAFE,
     "inyandiko": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; " + SAFE,
     "ifoto": "default-src 'self'; " + FONTS + "img-src 'self' blob: data:; " + SAFE,
+    "kubara": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; " + SAFE,
     "inkoranya": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "kiyando": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
 }
@@ -205,7 +208,7 @@ def add_slash(app):
     return redirect(f"/apps/{app}/" + ("?" + request.query_string.decode() if request.query_string else "")) if app in IDS else ("Not found", 404)
 
 
-LIFT = {"ifoto": 128, "circuit": 52, "inganzo": 34, "calculator": 4}        # these tools have buttons at the bottom of a phone
+LIFT = {"ifoto": 128, "circuit": 52, "inganzo": 34, "calculator": 4, "kubara": 52}        # these tools have buttons at the bottom of a phone
 
 
 def with_help(app, r):
@@ -471,8 +474,12 @@ def _web(work):
 @bp.post("/apps/urubuga/api/search")
 def web_search():
     import tools
-    q = str((request.get_json(silent=True) or {}).get("q", "")).strip()[:300]
-    return _web(lambda: [{"title": t, "url": u, "text": s} for t, u, s in tools.web_search(q)])
+    body = request.get_json(silent=True) or {}
+    q, kind = str(body.get("q", "")).strip()[:300], body.get("kind")
+    if kind == "pictures":
+        return _web(lambda: tools.picture_search(q))
+    find = tools.wiki_search if kind == "wikipedia" else tools.web_search
+    return _web(lambda: [{"title": t, "url": u, "text": s} for t, u, s in find(q)])
 
 
 @bp.post("/apps/urubuga/api/read")

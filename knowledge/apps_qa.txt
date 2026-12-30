@@ -13,8 +13,8 @@ en: You can ask me to:\n\n- open any app: write “open Ingazi” or “open the
 rw: Ushobora kunsaba:\n\n- gufungura porogaramu: andika “fungura Ingazi” cyangwa “fungura calculator”\n- gusobanura porogaramu yose n'icyo wakora iyo ugize ikibazo\n- guhindura ijambo mu rundi rurimi, cyangwa gusobanura itegeko ry'ikibonezamvugo\n- kubara, urugero “bara 12*(3+4)”\n- gukemura imibare n'inzira z'amashanyarazi, gukora dosiye za Word, Excel, PDF na PowerPoint, umuziki n'amashusho, iyo model y'ururimi ihujwe.
 
 q: Which apps do you have? | List all apps | What apps did Donatien make? | your tools | Ufite izihe porogaramu? | Porogaramu zose | Donatien yakoze izihe porogaramu?
-en: Business and community: **Ingazi** (professional network), **AmataShield** (milk deals) and **Akera** (farm market and services).\nEngineering: **Engineering calculator**, **Circuit simulator**, **Indimi** (run code) and **Bwiyando P61** (digital piano).\nArts: **Inganzo Studio**, **Ifoto Studio** and **Ingoma Studio**.\nLanguage: **Kiyando Teacher** and the **Reference dictionary**.\nOther: **Inyandiko** (documents), **Urubuga** (web), **Rusha School** and **IMPANZI**.\n\nWrite “open” and the name, or press Tools.
-rw: Ubucuruzi n'umuryango: **Ingazi** (ihuriro ry'abanyamwuga), **AmataShield** (amasezerano y'amata) na **Akera** (isoko na serivisi z'ubuhinzi).\nUbwubatsi: **Engineering calculator**, **Circuit simulator**, **Indimi** (gukoresha kode) na **Bwiyando P61** (piano ya elegitoroniki).\nUbugeni: **Inganzo Studio**, **Ifoto Studio** na **Ingoma Studio**.\nUrurimi: **Kiyando Teacher** n'**Inkoranyamagambo**.\nIzindi: **Inyandiko**, **Urubuga**, **Ishuri rya Rusha** na **IMPANZI**.\n\nAndika “fungura” n'izina ryayo, cyangwa ukande Tools (Ibikoresho).
+en: Business and community: **Ingazi** (professional network), **AmataShield** (milk deals) and **Akera** (farm market and services).\nEngineering: **Engineering calculator**, **Circuit simulator**, **Kubara Lab**, **Indimi** (run code) and **Bwiyando P61** (digital piano).\nArts: **Inganzo Studio**, **Ifoto Studio** and **Ingoma Studio**.\nLanguage: **Kiyando Teacher** and the **Reference dictionary**.\nOther: **Inyandiko** (documents), **Urubuga** (web), **Rusha School** and **IMPANZI**.\n\nWrite “open” and the name, or press Tools.
+rw: Ubucuruzi n'umuryango: **Ingazi** (ihuriro ry'abanyamwuga), **AmataShield** (amasezerano y'amata) na **Akera** (isoko na serivisi z'ubuhinzi).\nUbwubatsi: **Engineering calculator**, **Circuit simulator**, **Kubara Lab**, **Indimi** (gukoresha kode) na **Bwiyando P61** (piano ya elegitoroniki).\nUbugeni: **Inganzo Studio**, **Ifoto Studio** na **Ingoma Studio**.\nUrurimi: **Kiyando Teacher** n'**Inkoranyamagambo**.\nIzindi: **Inyandiko**, **Urubuga**, **Ishuri rya Rusha** na **IMPANZI**.\n\nAndika “fungura” n'izina ryayo, cyangwa ukande Tools (Ibikoresho).
 
 q: How do I open an app? | open a tool | where are the tools | Nafungura nte porogaramu? | Ibikoresho biri he?
 en: Press **Tools** beside the message box and choose the app, or write “open” and its name, for example “open Akera”. I give you the button at once.
@@ -350,6 +350,15 @@ rw: HTML, JavaScript yo muri mucukumbuzi na Python ifite windows cyangwa charts 
 q: My program does not run | compile error | too many runs | Porogaramu yanjye ntikora
 en: Read the first error line: it names the line number. Check that the right language is chosen. If it says “Too many runs”, wait one minute. If the compiler service does not answer, try again shortly. Paste the error here and I will help.
 rw: Soma umurongo wa mbere w'ikosa: uvuga nimero y'umurongo. Reba ko wahisemo ururimi rukwiye. Niba havuga “Too many runs”, tegereza umunota umwe. Niba serivisi idasubiza, ongera ugerageze nyuma gato. Shyira ikosa hano ndagufasha.
+
+@kubara
+q: What is Kubara Lab? | MATLAB | write a matlab script | plot a graph | simulate a transistor amplifier | Kubara Lab ni iki? | gushushanya graph
+en: Kubara Lab is Donatien's own scientific computing lab. Write MATLAB-style scripts, draw 2D and 3D plots, and solve circuits with diodes and transistors, signals, control and digital logic. Press **Examples** to start, then **Run**. It is not MATLAB: it has no Simulink, symbolic maths or classes, and its device models are teaching models.
+rw: Kubara Lab ni laboratwari y'imibare ya Donatien. Andika scripts zisa na MATLAB, ushushanye graph za 2D na 3D, ukemure inziga zirimo diode na transistor, signals, control n'ibyuma bya digital. Kanda **Examples** utangire, hanyuma **Run**. Si MATLAB: nta Simulink, imibare y'ibimenyetso cyangwa classes ifite.
+
+q: How do I run a script in Kubara Lab? | run my .m file in Kubara | Nakoresha nte script muri Kubara?
+en: Open Kubara Lab, type in the **Editor** or press **Open** to choose a .m file, then press **Run**. Numbers and errors show under **Command**, drawings under **Figure**. A .m file in the chat has the button **Open in Kubara**.
+rw: Fungura Kubara Lab, wandike muri **Editor** cyangwa ukande **Open** uhitemo dosiye ya .m, hanyuma ukande **Run**. Imibare n'amakosa bigaragara muri **Command**, ibishushanyo muri **Figure**.
 
 @p61
 q: What is Bwiyando P61? | digital piano | P61 ni iki? | piano
