@@ -166,4 +166,9 @@ def default_registry() -> SymbolRegistry:
     add(_sym("ground", "ground", [("REF", "1", "ground", 0, 0)]))
     add(_sym("probe", "probe", [("MEAS", "1", "test", 0, 0)]))
     add(_sym("generic2", "box", [("A", "1", "passive", 0, 0), ("B", "2", "passive", 40, 0)]))
+    # v0.9 structural parts: a coupling annotation has no terminals at all (it names two inductors
+    # that are already drawn), and a block is the symbol of a subcell -- its pins are generated
+    # from that cell's ports by kubara.project.schematic.materialise_block_symbols.
+    add(_sym("coupler", "note", [], bbox=(0, -10, 30, 10)))
+    add(_sym("block", "block", [], bbox=(0, -20, 60, 20)))
     return reg

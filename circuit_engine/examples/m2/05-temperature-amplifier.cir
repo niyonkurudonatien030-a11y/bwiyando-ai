@@ -1,0 +1,18 @@
+* M2 example 5 -- temperature-dependent amplifier bias and gain (BJT + MOSFET mirror load).
+*   python3 scripts/run_engine.py examples/m2/05-temperature-amplifier.cir temp-sweep \
+*       --sweep-start 255 --sweep-stop 395 --sweep-points 6
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=dc  probe=V(C) min=0.2 max=9
+* KUBARA-EXPECT analysis=ac  probe=V(C) min=0 max=500
+* KUBARA-NOTES Three different mechanisms move this operating point with temperature: IS(T) lifts
+*   the collector current at fixed Vbe, BF(T)=BF*theta^AF lifts beta, and TF(T)=TF*theta^1.5 slows
+*   the transit. The high-frequency corner moves too, because the charge itself is hotter.
+VCC VCC 0 DC 10
+R1 VCC B 82k
+R2 B 0 22k
+RC VCC C 1.5k
+Q1 C B 0 Q2N
+RE E 0 220
+Q2 C E 0 Q2N
+.model Q2N NPN(IS=1.5e-17 BF=240 NF=1 VAF=85 IKF=0.12 CJE=32p VJE=0.75 MJE=0.37 CJC=7p VJC=0.75 MJC=0.33 TF=430p TR=50n AF=1)
+.end

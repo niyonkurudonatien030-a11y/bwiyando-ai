@@ -1,0 +1,41 @@
+* KUBARA v0.8 example 3 -- global rails and bus-expanded ports.
+*
+* Two things this demonstrates that v0.7 could not:
+*
+* 1. .global VDD keeps ONE shared rail. Before v0.8 the root naming scope was built without the
+*    .global names, so every instance silently received its own private X1_VDD, X2_VDD ... -- a
+*    rail that connected nothing. tests/test_v08.py asserts the flattened net is still named VDD.
+* 2. A bus port. D[3:0] expands MSB-first to D3, D2, D1, D0, so four wires connect as one name --
+*    the way a data bus is drawn on a schematic. Net names are matched case-sensitively here, so
+*    the bus is written the same way in the declaration, the body and the X line.
+*
+* Circuit: four LED channels from the shared 5 V rail through 470 ohm into the bus pins. A pin
+* pulled low lights its LED; a pin held at the rail leaves it dark. Pattern below = 0b0011 lit.
+* Measured (v0.8): I(V0) = I(V1) = -7.4868 mA (lit), and I(V2) = I(V3) = -1.1e-16 A, i.e.
+* dark to machine precision rather than merely small.
+*
+* KUBARA-EXPECT analysis=dc probe=I(V1) min=-0.009 max=-0.005
+
+.global VDD
+
+.subckt led_bus D[3:0]
+Rb  VDD A3 470
+R1a VDD A2 470
+R2a VDD A1 470
+R3a VDD A0 470
+D3 A3 D3 LED
+D2 A2 D2 LED
+D1 A1 D1 LED
+D0 A0 D0 LED
+.ends
+
+VDD  VDD 0  DC 5
+V3   D3  0  DC 5
+V2   D2  0  DC 5
+V1   D1  0  DC 0.4
+V0   D0  0  DC 0.4
+X1   D[3:0] led_bus
+
+.model LED D(IS=2.2e-12 N=1.8 RS=8 CJO=24p TT=12n BV=5 IBV=1e-3)
+
+.end

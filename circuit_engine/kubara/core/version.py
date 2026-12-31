@@ -5,7 +5,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_FALLBACK = "0.8.0"
+_FALLBACK = "0.12.0"
 
 
 def version() -> str:

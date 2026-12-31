@@ -218,3 +218,11 @@ a.tool{text-decoration:none;color:inherit}.tool>svg:last-child:not(:first-child)
 #mlistmine .src{display:flex;align-items:center;gap:6px}
 #mlistmine .src p{flex:1;margin:4px 0;font-size:14px;overflow-wrap:anywhere}
 .danger{color:var(--red)}
+
+.plan{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:14.5px}
+.plan p{margin:0 0 6px}.plan ol{margin:0;padding:0;list-style:none}.plan li{overflow-wrap:anywhere}
+.plan li.done b{color:var(--green)}.plan li.failed b{color:var(--red)}.plan li.doing{font-weight:600}
+.worklog{margin:0 0 10px;font-size:14px;color:var(--soft)}.worklog summary{cursor:pointer}.worklog details{margin:4px 0 4px 12px}
+.worklog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:var(--code);border-radius:8px;padding:8px;margin:4px 0}
+.note{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.note input{flex:1;min-width:0;font:inherit;font-size:14.5px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.note small{width:100%;color:var(--soft)}

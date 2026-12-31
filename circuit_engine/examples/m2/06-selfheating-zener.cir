@@ -1,0 +1,16 @@
+* M2 example 6 -- electrothermal feedback: a shunt Zener reference that heats itself.
+*   python3 scripts/run_engine.py examples/m2/06-selfheating-zener.cir dc --self-heating
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=dc probe=V(A) min=4 max=8
+* KUBARA-EXPECT analysis=tran probe=V(A) min=4 max=8
+* KUBARA-NOTES Run in mode 'coupled': dissipation raises each junction temperature, and the
+*   temperature moves BV (TBV), IS and CJO back. The series resistor carries most of the watts, so
+*   it gets its own thermal path -- THR-K-02 verifies that the converged point satisfies
+*   Tj = Tamb + Rth*P(Tj) when checked from the opposite direction.
+V1 IN 0 DC 24
+R1 IN A 1k THJA=40 CTH=0.02
+D1 0 A ZM THJA=180 CTH=0.008
+R2 A 0 4k7 THJA=60
+.model ZM D(IS=1e-15 N=1.0 BV=5.6 IBV=1m TBV=4e-4 CJO=8p)
+.temp 30
+.end

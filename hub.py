@@ -25,6 +25,7 @@ from flask import Blueprint, Response, jsonify, redirect, request, send_from_dir
 import compilers
 import db
 import ikiyando
+import keep
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APPS = os.path.join(HERE, "apps")
@@ -136,6 +137,7 @@ def load(name, folder, file="server.py"):
 
 def ingoma():
     os.environ.setdefault("INGOMA_STORE", os.path.join(DATA, "ingoma"))
+    keep.folder("ingoma", os.environ["INGOMA_STORE"])     # put songs back before the app reads them
     return load("ingoma", "ingoma")
 
 
@@ -515,6 +517,7 @@ def kiyando_app():
         m.config.update(SESSION_COOKIE_NAME="kiyando", SESSION_COOKIE_PATH="/apps/kiyando", SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),
                         MAX_CONTENT_LENGTH=2 * 1024 * 1024)
         m.secret_key = "kiyando:" + str(G["app"].secret_key)
+        keep.tables("kiyando-learners", sys.modules["kiyando.db"].DB_PATH)
     return m
 
 

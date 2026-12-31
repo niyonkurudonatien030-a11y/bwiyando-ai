@@ -21,6 +21,8 @@ The compiler does exactly that, in this order:
 """
 from __future__ import annotations
 
+import re
+
 from ..core.errors import TopologyError
 from ..core.project import build_connectivity, load_document
 from ..core.symbols import SYMBOL_TO_ELEMENT
@@ -37,7 +39,14 @@ def _line(kind: str, ref: str, nodes: list[str], value: str, model: str) -> str:
     if kind in ("R", "C", "L"):
         return f"{ref} {' '.join(nodes)} {value}"
     if kind in ("V", "I"):
-        return f"{ref} {' '.join(nodes)} DC {value}"
+        text = str(value).strip()
+        # A drawn source can carry a shape ("PULSE(0 5 1u ...)", "SIN(...)", "PWL ...") or an
+        # explicit analysis clause ("AC 1", "DC 5").  Prefixing those with DC produced the line
+        # "VP n 0 DC PULSE(...)", which the reader rejects -- and a silent "DC 0" fallback would
+        # have been worse: the analysis would have run and simulated the wrong stimulus.
+        if re.match(r"^(PULSE|SIN|EXP|PWL|DC\b|AC\b)", text, re.IGNORECASE):
+            return f"{ref} {' '.join(nodes)} {text}"
+        return f"{ref} {' '.join(nodes)} DC {text}"
     if kind == "D":
         return f"{ref} {' '.join(nodes)} {model}"
     if kind == "Q":
@@ -59,84 +68,26 @@ def _line(kind: str, ref: str, nodes: list[str], value: str, model: str) -> str:
 
 def compile_project(document: dict, *, analysis: str = "dc",
                     settings: dict | None = None) -> dict:
-    """Compile a project document to ``{netlist, nets, violations, unmapped}``."""
-    project = load_document(document)
-    dsu, names = build_connectivity(project)
-    # 1. which nets are ground?  A ground symbol makes every pin in its connected
-    #    component the reference node -- that is the only thing that gives "0 V" a meaning.
-    ground_roots: set[str] = set()
-    for part in project.parts:
-        if SYMBOL_TO_ELEMENT.get(part.symbol) == "GND":
-            for pin in [p.name for p in project.symbol_of(part).pins]:
-                ref = f"{part.id}:{pin}"
-                if ref in dsu.parent:
-                    ground_roots.add(dsu.find(ref))
-    net_of: dict[str, str] = {}
-    for member in dsu.parent:
-        if member.startswith("label:"):
-            continue
-        root = dsu.find(member)
-        net_of[member] = "0" if root in ground_roots else names.get(root, "N??")
+    """Compile a project document to ``{netlist, nets, violations, unmapped, cells, stats}``.
 
-    lines: list[str] = [NETLIST_HEADER, f"* project: {project.name}"]
-    nets: dict[str, list[str]] = {}
-    violations: list[str] = []
-    unmapped: list[str] = []
-    for net_name in sorted(set(net_of.values())):
-        members = sorted(pin for pin, named in net_of.items() if named == net_name)
-        nets[net_name] = members
-    nets.setdefault("0", [])
+    v0.9: this is the single entry point for *hierarchical* capture too -- it delegates to
+    :func:`kubara.project.schematic.compile_hierarchy`, which compiles each cell of the design tree
+    and emits ``.subckt`` / ``X`` for every block instance.  A v1/v2/v3 document (one cell, no block
+    parts) walks the same code and produces the same element lines in the same order, because there
+    is now exactly one compiler rather than two that could drift apart.
+    """
+    from .schematic import compile_hierarchy
 
-    order = {"V": 0, "I": 0, "R": 1, "C": 1, "L": 1, "G": 2, "E": 2, "D": 3, "Q": 3, "M": 3,
-             "SW": 4}
-    prepared = []
-    for part in project.parts:
-        element_type = SYMBOL_TO_ELEMENT.get(part.symbol)
-        if element_type is None:
-            unmapped.append(f"{part.ref or part.id}: symbol '{part.symbol}' has no element mapping")
-            continue
-        try:
-            symbol = project.symbol_of(part)
-        except TopologyError as exc:
-            violations.append(str(exc))
-            continue
-        pins = [p.name for p in symbol.pins]
-        if element_type in ("PROBE", "GND"):
-            continue
-        try:
-            nodes = [net_of.get(f"{part.id}:{pin}", "0") for pin in pins]
-        except TopologyError as exc:                        # pragma: no cover - guarded above
-            violations.append(str(exc))
-            continue
-        if len(pins) < 2:
-            violations.append(f"{part.ref or part.id}: symbol has {len(pins)} pin(s); "
-                              "a simulatable component needs at least two terminals")
-            continue
-        prepared.append((order.get(element_type, 9), element_type, part, nodes, pins))
-    prepared.sort(key=lambda item: item[1] + str(item[2].id))
-    for _, element_type, part, nodes, pins in prepared:
-        ref = part.ref or f"{element_type}{part.id}"
-        model = part.model or _default_model(element_type, part)
-        if element_type in ("D", "Q", "M", "SW") and not model:
-            violations.append(f"{ref}: no model card selected for a semiconductor")
-            continue
-        try:
-            lines.append(_line(element_type, ref, nodes, part.value or "1", model))
-        except TopologyError as exc:
-            violations.append(str(exc))
-
-    for part in project.parts:
-        if part.model and part.model.upper() not in "\n".join(lines):
-            pass
-    models = _model_block(project)
-    if models:
-        lines.append(models)
-    lines.extend(_analysis_lines(analysis, settings or {}))
-    lines.append(".end")
-    return {"netlist": "\n".join(line for line in lines if line is not None) + "\n",
-            "nets": nets, "violations": violations, "unmapped": unmapped,
-            "stats": {"parts": len(project.parts), "wires": len(project.wires),
-                      "nets": len(nets), "mapped": len(prepared)}}
+    compiled = compile_hierarchy(document, analysis=analysis, settings=settings)
+    return {
+        "netlist": compiled["netlist"],
+        "nets": compiled["nets"],
+        "violations": compiled["violations"],
+        "unmapped": compiled["unmapped"],
+        "cells": compiled["cells"],
+        "instances": compiled["instances"],
+        "stats": compiled["stats"],
+    }
 
 
 MODEL_LIBRARY = {

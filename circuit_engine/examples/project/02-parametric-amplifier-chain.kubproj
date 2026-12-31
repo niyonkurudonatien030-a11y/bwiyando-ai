@@ -1,0 +1,1468 @@
+{
+  "format": "kubara.project",
+  "version": 4,
+  "projectName": "v0.9 example 02: parametric amplifier chain",
+  "symbols": [
+    {
+      "id": "resistor",
+      "graphic": "resistor",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "capacitor",
+      "graphic": "capacitor",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "inductor",
+      "graphic": "inductor",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "potentiometer",
+      "graphic": "potentiometer",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "W",
+          "role": "passive",
+          "x": 20,
+          "y": -20
+        },
+        {
+          "number": "3",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "network_r4",
+      "graphic": "dip",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "IN",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "GND",
+          "role": "ground",
+          "x": 40,
+          "y": -20
+        },
+        {
+          "number": "3",
+          "name": "OUT",
+          "role": "passive",
+          "x": 40,
+          "y": 20
+        },
+        {
+          "number": "4",
+          "name": "VREF",
+          "role": "passive",
+          "x": 0,
+          "y": -20
+        }
+      ]
+    },
+    {
+      "id": "voltage_source",
+      "graphic": "source_v",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "PLUS",
+          "role": "power",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "MINUS",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "current_source",
+      "graphic": "source_i",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "PLUS",
+          "role": "power",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "MINUS",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "graphic": "source_v",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "PLUS",
+          "role": "power",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "MINUS",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "diode",
+      "graphic": "diode",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "ANODE",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "CATHODE",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "led",
+      "graphic": "diode",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "ANODE",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "CATHODE",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "zener",
+      "graphic": "diode",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "ANODE",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "CATHODE",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "npn",
+      "graphic": "bjt_npn",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "3",
+          "name": "COLLECTOR",
+          "role": "passive",
+          "x": 40,
+          "y": -25
+        },
+        {
+          "number": "1",
+          "name": "BASE",
+          "role": "input",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "EMITTER",
+          "role": "passive",
+          "x": 40,
+          "y": 25
+        }
+      ]
+    },
+    {
+      "id": "pnp",
+      "graphic": "bjt_pnp",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "3",
+          "name": "COLLECTOR",
+          "role": "passive",
+          "x": 40,
+          "y": 25
+        },
+        {
+          "number": "1",
+          "name": "BASE",
+          "role": "input",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "EMITTER",
+          "role": "passive",
+          "x": 40,
+          "y": -25
+        }
+      ]
+    },
+    {
+      "id": "nfet",
+      "graphic": "nfet",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "4",
+          "name": "DRAIN",
+          "role": "passive",
+          "x": 40,
+          "y": -25
+        },
+        {
+          "number": "1",
+          "name": "GATE",
+          "role": "input",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "SOURCE",
+          "role": "passive",
+          "x": 40,
+          "y": 25
+        },
+        {
+          "number": "3",
+          "name": "BODY",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "pfet",
+      "graphic": "pfet",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "4",
+          "name": "DRAIN",
+          "role": "passive",
+          "x": 40,
+          "y": 25
+        },
+        {
+          "number": "1",
+          "name": "GATE",
+          "role": "input",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "SOURCE",
+          "role": "passive",
+          "x": 40,
+          "y": -25
+        },
+        {
+          "number": "3",
+          "name": "BODY",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "opamp_5",
+      "graphic": "opamp",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "3",
+          "name": "NON_INVERTING",
+          "role": "input",
+          "x": 0,
+          "y": -15
+        },
+        {
+          "number": "2",
+          "name": "INVERTING",
+          "role": "input",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "number": "7",
+          "name": "VPOS",
+          "role": "power",
+          "x": 20,
+          "y": -35
+        },
+        {
+          "number": "4",
+          "name": "VNEG",
+          "role": "power",
+          "x": 20,
+          "y": 35
+        },
+        {
+          "number": "6",
+          "name": "OUTPUT",
+          "role": "output",
+          "x": 55,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "opamp_3",
+      "graphic": "opamp",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "3",
+          "name": "NON_INVERTING",
+          "role": "input",
+          "x": 0,
+          "y": -15
+        },
+        {
+          "number": "2",
+          "name": "INVERTING",
+          "role": "input",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "number": "6",
+          "name": "OUTPUT",
+          "role": "output",
+          "x": 55,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "comparator",
+      "graphic": "opamp",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 0,
+          "y": -15
+        },
+        {
+          "number": "2",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "number": "6",
+          "name": "OUT",
+          "role": "output",
+          "x": 55,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "vcvs",
+      "graphic": "diamond",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "OUT+",
+          "role": "output",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "OUT-",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 40,
+          "y": 20
+        },
+        {
+          "number": "4",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "id": "vccs",
+      "graphic": "diamond",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "OUT+",
+          "role": "output",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "OUT-",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 40,
+          "y": 20
+        },
+        {
+          "number": "4",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "id": "ccvs",
+      "graphic": "diamond",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "OUT+",
+          "role": "output",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "OUT-",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 40,
+          "y": 20
+        },
+        {
+          "number": "4",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "id": "cccs",
+      "graphic": "diamond",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "OUT+",
+          "role": "output",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "OUT-",
+          "role": "ground",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 40,
+          "y": 20
+        },
+        {
+          "number": "4",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "id": "nand2",
+      "graphic": "gate_and",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "input",
+          "x": 0,
+          "y": -10
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "input",
+          "x": 0,
+          "y": 10
+        },
+        {
+          "number": "3",
+          "name": "Y",
+          "role": "output",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "buf",
+      "graphic": "gate_buf",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "input",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "Y",
+          "role": "output",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "nand2_74",
+      "graphic": "dip14",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A1",
+          "role": "input",
+          "x": 0,
+          "y": 30
+        },
+        {
+          "number": "2",
+          "name": "B1",
+          "role": "input",
+          "x": 0,
+          "y": 10
+        },
+        {
+          "number": "3",
+          "name": "Y1",
+          "role": "output",
+          "x": 40,
+          "y": 30
+        },
+        {
+          "number": "4",
+          "name": "A2",
+          "role": "input",
+          "x": 0,
+          "y": 10
+        },
+        {
+          "number": "5",
+          "name": "B2",
+          "role": "input",
+          "x": 40,
+          "y": 10
+        },
+        {
+          "number": "6",
+          "name": "Y2",
+          "role": "output",
+          "x": 40,
+          "y": 30
+        },
+        {
+          "number": "7",
+          "name": "VSS",
+          "role": "ground",
+          "x": 40,
+          "y": 60
+        },
+        {
+          "number": "8",
+          "name": "Y4",
+          "role": "output",
+          "x": 0,
+          "y": 60
+        },
+        {
+          "number": "9",
+          "name": "B4",
+          "role": "input",
+          "x": 40,
+          "y": 70
+        },
+        {
+          "number": "10",
+          "name": "A4",
+          "role": "input",
+          "x": 0,
+          "y": 70
+        },
+        {
+          "number": "11",
+          "name": "Y3",
+          "role": "output",
+          "x": 40,
+          "y": 60
+        },
+        {
+          "number": "12",
+          "name": "B3",
+          "role": "input",
+          "x": 0,
+          "y": 80
+        },
+        {
+          "number": "13",
+          "name": "A3",
+          "role": "input",
+          "x": 40,
+          "y": 80
+        },
+        {
+          "number": "14",
+          "name": "VCC",
+          "role": "power",
+          "x": 20,
+          "y": -20
+        }
+      ]
+    },
+    {
+      "id": "switch_spst",
+      "graphic": "switch",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "graphic": "motor",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "graphic": "ground",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "REF",
+          "role": "ground",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "probe",
+      "graphic": "probe",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "MEAS",
+          "role": "test",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "generic2",
+      "graphic": "box",
+      "bbox": [
+        0,
+        -20,
+        40,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "role": "passive",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "role": "passive",
+          "x": 40,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "coupler",
+      "graphic": "note",
+      "bbox": [
+        0,
+        -10,
+        30,
+        10
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": []
+    },
+    {
+      "id": "block",
+      "graphic": "block",
+      "bbox": [
+        0,
+        -20,
+        60,
+        20
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": []
+    }
+  ],
+  "cells": [
+    {
+      "id": "root",
+      "name": "Root",
+      "parent": null,
+      "sheet": "root",
+      "ports": [],
+      "params": {},
+      "notes": ""
+    },
+    {
+      "id": "stage",
+      "name": "Stage",
+      "parent": "root",
+      "sheet": "sheet-2",
+      "ports": [
+        {
+          "name": "IN",
+          "direction": "in",
+          "kind": "net",
+          "width": 1,
+          "role": "passive"
+        },
+        {
+          "name": "OUT",
+          "direction": "out",
+          "kind": "net",
+          "width": 1,
+          "role": "passive"
+        }
+      ],
+      "params": {
+        "GAIN": "10",
+        "ROUT": "100",
+        "RIN": "10k"
+      },
+      "notes": ""
+    }
+  ],
+  "parts": [
+    {
+      "id": "1",
+      "type": "V",
+      "symbol": "voltage_source",
+      "value": "10m",
+      "ref": "VS",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "V-THT",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "2",
+      "type": "GND",
+      "symbol": "ground",
+      "value": "",
+      "ref": "GND1",
+      "x": 40,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "3",
+      "type": "BLOCK",
+      "symbol": "block",
+      "value": "",
+      "ref": "X1",
+      "x": 140,
+      "y": -40,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "",
+      "model": "",
+      "params": {
+        "cell": "stage",
+        "GAIN": "4"
+      },
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "4",
+      "type": "R",
+      "symbol": "resistor",
+      "value": "1k",
+      "ref": "RB",
+      "x": 260,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "R0805",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "5",
+      "type": "BLOCK",
+      "symbol": "block",
+      "value": "",
+      "ref": "X2",
+      "x": 360,
+      "y": -40,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "",
+      "model": "",
+      "params": {
+        "cell": "stage",
+        "ROUT": "1k"
+      },
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "6",
+      "type": "R",
+      "symbol": "resistor",
+      "value": "10k",
+      "ref": "RL",
+      "x": 480,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "R0805",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "21",
+      "type": "R",
+      "symbol": "resistor",
+      "value": "{RIN}",
+      "ref": "RIN",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "R0805",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "stage"
+    },
+    {
+      "id": "22",
+      "type": "E",
+      "symbol": "vcvs",
+      "value": "{GAIN}",
+      "ref": "EG",
+      "x": 120,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "stage"
+    },
+    {
+      "id": "23",
+      "type": "R",
+      "symbol": "resistor",
+      "value": "{ROUT}",
+      "ref": "RO",
+      "x": 280,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "R0805",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "stage"
+    },
+    {
+      "id": "24",
+      "type": "GND",
+      "symbol": "ground",
+      "value": "",
+      "ref": "GND1",
+      "x": 60,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "footprint": "",
+      "model": "",
+      "params": {},
+      "pin_map": {},
+      "sheet": "root",
+      "cell": "stage"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": "1:PLUS",
+      "b": "3:IN",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "w2",
+      "a": "1:MINUS",
+      "b": "2:REF",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "w3",
+      "a": "3:OUT",
+      "b": "4:A",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "w4",
+      "a": "4:B",
+      "b": "5:IN",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "w5",
+      "a": "5:OUT",
+      "b": "6:A",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "w6",
+      "a": "6:B",
+      "b": "2:REF",
+      "sheet": "root",
+      "cell": "root"
+    },
+    {
+      "id": "s1",
+      "a": "22:OUT-",
+      "b": "24:REF",
+      "sheet": "root",
+      "cell": "stage"
+    },
+    {
+      "id": "s2",
+      "a": "22:IN-",
+      "b": "24:REF",
+      "sheet": "root",
+      "cell": "stage"
+    },
+    {
+      "id": "s3",
+      "a": "21:B",
+      "b": "24:REF",
+      "sheet": "root",
+      "cell": "stage"
+    }
+  ],
+  "labels": [
+    {
+      "pin": "1:PLUS",
+      "name": "SRC",
+      "cell": "root"
+    },
+    {
+      "pin": "3:IN",
+      "name": "SRC",
+      "cell": "root"
+    },
+    {
+      "pin": "3:OUT",
+      "name": "X1OUT",
+      "cell": "root"
+    },
+    {
+      "pin": "4:A",
+      "name": "X1OUT",
+      "cell": "root"
+    },
+    {
+      "pin": "4:B",
+      "name": "X2IN",
+      "cell": "root"
+    },
+    {
+      "pin": "5:IN",
+      "name": "X2IN",
+      "cell": "root"
+    },
+    {
+      "pin": "5:OUT",
+      "name": "VOUT",
+      "cell": "root"
+    },
+    {
+      "pin": "6:A",
+      "name": "VOUT",
+      "cell": "root"
+    },
+    {
+      "pin": "21:A",
+      "name": "IN",
+      "cell": "stage"
+    },
+    {
+      "pin": "22:IN+",
+      "name": "IN",
+      "cell": "stage"
+    },
+    {
+      "pin": "22:OUT+",
+      "name": "INT",
+      "cell": "stage"
+    },
+    {
+      "pin": "23:A",
+      "name": "INT",
+      "cell": "stage"
+    },
+    {
+      "pin": "23:B",
+      "name": "OUT",
+      "cell": "stage"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "root",
+      "name": "Root"
+    }
+  ],
+  "models": [],
+  "params": {},
+  "globals": [],
+  "netClasses": {},
+  "library": [],
+  "pcb": {},
+  "meta": {
+    "header": "Stage(GAIN=10, ROUT=100, RIN=10k) instantiated twice: X1 GAIN=4, X2 ROUT=1k.\n* Hand chain (no solver involved):\n*   V(SRC)=10 mV (ideal source); X1 internal = 4 * 10 mV = 40 mV\n*   V(OUT1) = 40 m * (RB+RIN)/(ROUT+RB+RIN) = 40 m * 11000/11100 = 39.6396 mV\n*   V(IN2)  = V(OUT1) * RIN/(RB+RIN) = 36.0360 mV\n*   X2 internal = 10 * V(IN2) = 360.360 mV\n*   V(OUT)  = 360.360 m * RL/(ROUT2+RL) = 360.360 m * 10/11 = 327.600 mV"
+  }
+}

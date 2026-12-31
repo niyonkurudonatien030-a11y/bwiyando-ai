@@ -1,0 +1,15 @@
+* M2 example 3 -- MOSFET switching with charge-conserved terminal charges.
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=tran probe=V(OUT) min=-0.5 max=5.5
+* KUBARA-NOTES The gate waveform has a plateau: the drive current first charges the overlap
+*   capacitance, then the channel charge (2/5 of Cox*W*L*U on the source side, 4/15 on the drain
+*   side at pinch), while QG+QD+QS+QB stays zero to machine precision. Set "charges": false in the
+*   API (or --no-charges on the CLI) to see the M1 waveform, which has no plateau at all.
+VDD DD 0 DC 5
+V1 IN 0 DC 0 PULSE(0 5 0 1.5n 1.5n 150n 320n)
+RG IN G 220
+M1 OUT G 0 0 NM
+RL DD OUT 220
+CL OUT 0 15p
+.model NM NMOS(LEVEL=1 VTO=0.8 KP=1.1e-4 LAMBDA=0.025 UO=600 L=8e-7 W=3e-5 CGSO=8e-10 CGDO=8e-10 CBD=1.2e-14 CBS=1.2e-14 PHI=0.35 GAMMA=0.55 PB=0.75)
+.end

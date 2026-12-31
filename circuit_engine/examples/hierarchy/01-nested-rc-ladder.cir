@@ -1,0 +1,34 @@
+* KUBARA v0.8 example 1 -- hierarchical subcircuits, parameters and reuse.
+*
+* Four identical sections could be pasted four times; instead ONE block is declared and
+* instantiated four times, with the first two overriding the component values on the X line and
+* the last two taking the .subckt defaults. tests/test_v08.py proves this solves to exactly the
+* same node voltages as the same network written flat (0.000e+00 difference), so hierarchy is a
+* compilation step here, not a display convenience.
+*
+* Each block carries R2 to ground on its own output. That is not decorative: without it the four
+* sections form a capacitor-only chain with no DC path anywhere, the engine reports the circuit as
+* singular and refuses to solve it, and the message names the nets. Real boards always have that
+* resistor (bias, input leakage, a scope probe); an example that omitted it would be teaching a
+* netlist that cannot be built.
+*
+* Run:  python scripts/run_engine.py examples/hierarchy/01-nested-rc-ladder.cir tran \
+*           --tstop 100u --tstep 2u --probe v(OUT4)
+* Measured (v0.8): V(OUT4) swings from -0.1406 V (the AC-coupling undershoot, which is real and
+* is exactly what a scope shows on a capacitive ladder) up to +4.6997 V.
+* KUBARA-EXPECT analysis=tran probe=V(OUT4) min=-0.2 max=5.0
+
+.subckt rcline in out r=1k c=100n rb=100k
+R1 in mid {r}
+C1 mid out {c}
+R2 out 0 {rb}
+.ends
+
+V1 IN 0 DC 0 PULSE(0 5 0 1u 1u 50u 100u)
+Xa IN  N1    rcline r=470 c=220n
+Xb N1  N2    rcline r=470 c=220n
+Xc N2  N3    rcline
+Xd N3  OUT4  rcline
+
+.tran 2u 100u
+.end

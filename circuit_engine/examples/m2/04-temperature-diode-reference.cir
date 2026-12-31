@@ -1,0 +1,14 @@
+* M2 example 4 -- temperature-dependent diode clamp. Sweep it with:
+*   python3 scripts/run_engine.py examples/m2/04-temperature-diode-reference.cir temp-sweep \
+*       --sweep-start 250 --sweep-stop 400 --sweep-points 7
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=dc probe=V(OUT) min=0.3 max=1.1
+* KUBARA-NOTES The 1 mA drive is fixed, so V(OUT) is the junction's own Vbe-like voltage: it falls
+*   roughly 2 mV per kelvin (TEMP-D-01/TEMP-Q-02 measure the slope against the derived law
+*   N*Vt(T)*ln(I/IS(T)) with IS(T) from EG and XTI).
+I1 A 0 DC 1m
+D1 A 0 DM
+Rleak A 0 1G
+.model DM D(IS=1e-15 N=1.0 EG=1.11 XTI=3 CJO=3p TT=8n)
+.temp 25
+.end

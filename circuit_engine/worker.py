@@ -87,6 +87,10 @@ def schematic(data):
 
 
 def answer(op, data):
+    if op == "api":     # PCB, HDL, automation and project labs: the studio's own backend
+        import webshim
+        status, body = webshim.handle(data["method"], data["path"], data.get("body"))
+        return {"status": status, "body": body}
     if op == "schematic":
         return schematic(data)
     if op == "analyze":
@@ -135,7 +139,8 @@ if __name__ == "__main__":
         pass
     try:
         job = json.load(sys.stdin)
-        result = {"status": 200, "body": answer(job["op"], job["data"])}
+        body = answer(job["op"], job["data"])
+        result = body if job["op"] == "api" else {"status": 200, "body": body}
         text = json.dumps(result, allow_nan=False, default=str)
     except MemoryError:
         text = json.dumps({"status": 422, "body": {"detail": "This circuit needs more memory than the site allows."}})

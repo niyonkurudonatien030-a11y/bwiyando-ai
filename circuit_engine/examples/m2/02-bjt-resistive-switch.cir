@@ -1,0 +1,15 @@
+* M2 example 2 -- BJT switching with stored base charge (CJE/CJC/TF/TR).
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=tran probe=V(C) min=-1 max=11
+* KUBARA-EXPECT analysis=ac  probe=V(C) min=0 max=200
+* KUBARA-NOTE The collector does not snap high when the base is pulled low: the stored base
+*   charge Qb = Int(Cje)dV + Int(Cjc)dV + TF*qB*IF must be removed first. That storage delay is
+*   produced by the charge model, not typed in. TR-Q-01 in the verification suite measures the
+*   same mechanism against I_B/Cbe and beta*IB.
+VCC VCC 0 DC 10
+RC VCC C 1k
+Q1 C B 0 KM
+RB B IN 4.7k
+V1 IN 0 DC 0 PULSE(0 3.3 0 2n 2n 3u 6u)
+.model KM NPN(IS=8e-17 BF=220 NF=1 VAF=90 IKF=0.35 CJE=28p VJE=0.75 MJE=0.36 CJC=6.5p VJC=0.75 MJC=0.33 TF=380p TR=42n FC=0.5)
+.end

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1421"><title>Kubara Automation Lab — studies, faults, product models</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="project-lab.css">
+</head><body>
+<header><div class="mark">K</div><div><h1>Kubara Automation Lab</h1>
+<div class="sub">SENSITIVITY · TOLERANCE · OPTIMISATION · FAULTS · PRODUCT MODELS</div></div>
+<div class="spacer"></div><nav><a href="project-lab.html">Project Lab</a><a href="engine-lab.html">Engine Lab</a>
+<a href="logic-lab.html">Logic Lab</a><a href="hdl-lab.html">HDL Lab</a><a href="pcb-lab.html">PCB Lab</a><a href="index.html">Editor</a></nav></header>
+<main>
+<section class="col"><h2>Circuit under study</h2>
+<textarea id="netlist" spellcheck="false">V1 in 0 DC 10
+Ra in out 2k
+Rb out 0 1k
+.end
+</textarea>
+<h2>Parameters (REF=VALUE@TOL%) and probes</h2>
+<div class="row"><label>Parameters<input id="params" value="Ra=2k@10, Rb=1k@10" size="26"></label>
+<label>Probes<input id="probes" value="V(out)" size="16"></label>
+<label>Spec (probe=lo,hi)<input id="spec" value="V(out)=3.0,3.7" size="18"></label></div>
+<div class="row"><label>Optimise to (probe=value)<input id="targets" value="V(out)=3.333" size="24"></label>
+<label>Nearest E24 for<input id="pick" value="4.7k" size="10"></label></div>
+<div class="row"><label>Analysis<select id="analysis"><option>dc</option><option>ac</option><option>tran</option></select></label>
+<label>tstop<input id="tstop" value="100u" size="8"></label><label>tstep<input id="tstep" value="100n" size="8"></label>
+<label>Samples<input id="samples" value="200" size="6"></label></div>
+<div class="row"><button id="run" class="go">Run study</button>
+<button data-cmd="sensitivity">Sensitivity only</button><button data-cmd="worst-case">Corners only</button>
+<button data-cmd="faults">Fault scan</button></div>
+<div class="row"><button data-cmd="optimise">Optimise</button><button data-cmd="stress">Stress</button>
+<button data-cmd="reliability">Reliability</button><button id="selectbtn">Nearest E24</button></div>
+<div id="verdict" class="verdict"></div></section>
+<section class="col"><h2>Study result</h2><div id="summary" class="kv-list"></div>
+<h2>Report (markdown, generated from the same payload)</h2><pre id="report">no run yet</pre>
+<div class="row"><button id="copyreport">Copy report</button><button id="downloadreport">Download .md</button></div></section>
+<section class="col wide"><h2>Plots (SVG from the measured values, no charting library)</h2><div id="plots" class="svgview"></div>
+<h2>Product behavioural models</h2>
+<table id="models"><thead><tr><th>Model</th><th>Subsystem</th><th>Kind</th><th>Status</th><th>Primary approximation</th></tr></thead><tbody></tbody></table>
+<pre id="model detail">pick a model above for equations and inputs</pre>
+</section></main>
+<script src="ui-core.js"></script><script src="automation-lab.js"></script></body></html>

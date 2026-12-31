@@ -1,0 +1,70 @@
+{
+  "format": "kubara-circuits",
+  "version": 2,
+  "projectName": "Example \u2014 10 V resistor divider",
+  "parts": [
+    {
+      "id": 1,
+      "type": "V",
+      "x": 180,
+      "y": 160,
+      "rotation": 0,
+      "value": "10",
+      "ref": "V1",
+      "category": "Sources"
+    },
+    {
+      "id": 2,
+      "type": "R",
+      "x": 360,
+      "y": 160,
+      "rotation": 0,
+      "value": "1k",
+      "ref": "R1",
+      "category": "Passive"
+    },
+    {
+      "id": 3,
+      "type": "R",
+      "x": 540,
+      "y": 160,
+      "rotation": 0,
+      "value": "1k",
+      "ref": "R2",
+      "category": "Passive"
+    },
+    {
+      "id": 4,
+      "type": "GND",
+      "x": 180,
+      "y": 300,
+      "rotation": 0,
+      "value": "",
+      "ref": "",
+      "category": "Connectors"
+    }
+  ],
+  "wires": [
+    {
+      "id": 1,
+      "a": "1:1",
+      "b": "2:0"
+    },
+    {
+      "id": 2,
+      "a": "2:1",
+      "b": "3:0"
+    },
+    {
+      "id": 3,
+      "a": "3:1",
+      "b": "4:0"
+    },
+    {
+      "id": 4,
+      "a": "1:0",
+      "b": "4:0"
+    }
+  ],
+  "pcbTracks": []
+}

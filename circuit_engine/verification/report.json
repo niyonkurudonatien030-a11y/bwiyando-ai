@@ -1,16 +1,16 @@
 {
-  "generated_utc": "2026-12-30T06:04:23Z",
+  "generated_utc": "2026-12-30T17:54:43Z",
   "engine": {
     "name": "kubara-native",
-    "version": "0.8.0"
+    "version": "0.12.0"
   },
   "summary": {
-    "cases": 104,
-    "checks": 324,
+    "cases": 115,
+    "checks": 435,
     "failed_cases": 0,
     "failed_checks": 0,
     "passed": true,
-    "runtime_ms": 85951.3
+    "runtime_ms": 86035.2
   },
   "results": [
     {
@@ -176,7 +176,7 @@
         }
       ],
       "worst_error": 6.52811138479592e-14,
-      "runtime_ms": 351.29578899977787,
+      "runtime_ms": 300.7567499998913,
       "verification": {
         "note": "engine modules tested directly"
       },
@@ -224,7 +224,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.9486489998380421,
+      "runtime_ms": 0.937757999963651,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -322,7 +322,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.34202999995613936,
+      "runtime_ms": 0.32585399958406924,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -424,7 +424,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.3741310010809684,
+      "runtime_ms": 0.37598600010824157,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -512,7 +512,7 @@
         }
       ],
       "worst_error": 1.0842021724855044e-19,
-      "runtime_ms": 0.34742099887807854,
+      "runtime_ms": 0.34662300004129065,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -607,7 +607,7 @@
         }
       ],
       "worst_error": 1.8070036208091741e-16,
-      "runtime_ms": 0.26281800091965124,
+      "runtime_ms": 0.24993999977596104,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -672,7 +672,7 @@
         }
       ],
       "worst_error": 1.2335811384723962e-16,
-      "runtime_ms": 0.20574599875544664,
+      "runtime_ms": 0.20940900003552088,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -748,7 +748,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.24116699933074415,
+      "runtime_ms": 0.23965999980646302,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -831,7 +831,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.4039819996251026,
+      "runtime_ms": 0.4009070003121451,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -930,7 +930,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.41799300015554763,
+      "runtime_ms": 0.418007000007492,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -1044,7 +1044,7 @@
         }
       ],
       "worst_error": 1.591319668629391e-16,
-      "runtime_ms": 0.37825099934707396,
+      "runtime_ms": 0.37950499972794205,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -1147,7 +1147,7 @@
         }
       ],
       "worst_error": 3.0076804795854014e-15,
-      "runtime_ms": 0.8832259991322644,
+      "runtime_ms": 0.8982560002550599,
       "verification": {
         "converged": true,
         "iterations": 6,
@@ -1268,7 +1268,7 @@
         }
       ],
       "worst_error": 2.000692944648108e-10,
-      "runtime_ms": 1.3945520004199352,
+      "runtime_ms": 1.3958770000499499,
       "verification": {
         "converged": true,
         "iterations": 13,
@@ -1450,7 +1450,7 @@
         }
       ],
       "worst_error": 6.645243444933162e-13,
-      "runtime_ms": 2.4359530016226927,
+      "runtime_ms": 2.4421080001957307,
       "verification": {
         "converged": true,
         "iterations": 25,
@@ -1636,7 +1636,7 @@
         }
       ],
       "worst_error": 0.04079715076984769,
-      "runtime_ms": 6.937677000678377,
+      "runtime_ms": 4.20295999992959,
       "verification": {
         "converged": true,
         "iterations": 29,
@@ -1852,7 +1852,7 @@
         }
       ],
       "worst_error": 2.5869439923553726e-12,
-      "runtime_ms": 2.670609999768203,
+      "runtime_ms": 2.6408570001876797,
       "verification": {
         "converged": true,
         "iterations": 16,
@@ -2031,7 +2031,7 @@
         }
       ],
       "worst_error": 1.028066520802895e-13,
-      "runtime_ms": 2.3450400003639515,
+      "runtime_ms": 2.3063829999045993,
       "verification": {
         "converged": true,
         "iterations": 11,
@@ -2205,7 +2205,7 @@
         }
       ],
       "worst_error": 2.1128705642966482e-09,
-      "runtime_ms": 1.1968460003117798,
+      "runtime_ms": 1.1806980000983458,
       "verification": {
         "converged": true,
         "iterations": 5,
@@ -2317,7 +2317,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.8116340013657464,
+      "runtime_ms": 0.809342000138713,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2391,7 +2391,7 @@
         }
       ],
       "worst_error": 2.1684043449710089e-16,
-      "runtime_ms": 0.788104000093881,
+      "runtime_ms": 0.7814720001988462,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2476,7 +2476,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.9200370004691649,
+      "runtime_ms": 0.9131070000876207,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2598,7 +2598,7 @@
         }
       ],
       "worst_error": 2.970736768978694e-05,
-      "runtime_ms": 84.25110600001062,
+      "runtime_ms": 80.15909499999907,
       "verification": {
         "method": "trap",
         "accepted_steps": 207,
@@ -2631,6 +2631,8 @@
           "requested_tstop_s": 0.005
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 3,
         "errors": []
       },
       "error": ""
@@ -2688,7 +2690,7 @@
         }
       ],
       "worst_error": 6.541252488034832e-05,
-      "runtime_ms": 45.62210199947003,
+      "runtime_ms": 46.000767999885284,
       "verification": {
         "method": "trap",
         "accepted_steps": 205,
@@ -2721,6 +2723,8 @@
           "requested_tstop_s": 0.00517
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 1,
         "errors": []
       },
       "error": ""
@@ -2778,7 +2782,7 @@
         }
       ],
       "worst_error": 0.0006328104170645887,
-      "runtime_ms": 262.45983599983447,
+      "runtime_ms": 271.43067700035317,
       "verification": {
         "method": "trap",
         "accepted_steps": 564,
@@ -2811,6 +2815,8 @@
           "requested_tstop_s": 0.006
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 4,
         "errors": []
       },
       "error": ""
@@ -2868,7 +2874,7 @@
         }
       ],
       "worst_error": 8.333354575178476e-05,
-      "runtime_ms": 8188.025478000782,
+      "runtime_ms": 8167.784874000063,
       "verification": {
         "method": "trap",
         "accepted_steps": 14046,
@@ -2901,6 +2907,8 @@
           "requested_tstop_s": 0.0004
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 5,
         "errors": []
       },
       "error": ""
@@ -2936,7 +2944,7 @@
         }
       ],
       "worst_error": 4.429856232783246e-06,
-      "runtime_ms": 42.61523199966177,
+      "runtime_ms": 42.39905099984753,
       "verification": {
         "method": "trap",
         "accepted_steps": 107,
@@ -2969,6 +2977,8 @@
           "requested_tstop_s": 0.002
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 3,
         "errors": []
       },
       "error": ""
@@ -3026,7 +3036,7 @@
         }
       ],
       "worst_error": 5.054341229993042e-07,
-      "runtime_ms": 1770.4382829997485,
+      "runtime_ms": 1757.618167000146,
       "verification": {
         "method": "trap",
         "accepted_steps": 3000,
@@ -3059,6 +3069,8 @@
           "requested_tstop_s": 0.06
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 3,
         "errors": []
       },
       "error": ""
@@ -3116,7 +3128,7 @@
         }
       ],
       "worst_error": 0.002252149343053844,
-      "runtime_ms": 5.11015300071449,
+      "runtime_ms": 5.19928899984734,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3164,7 +3176,7 @@
         }
       ],
       "worst_error": 2.220446049250313e-16,
-      "runtime_ms": 4.1330830008519115,
+      "runtime_ms": 4.166999000062788,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3212,7 +3224,7 @@
         }
       ],
       "worst_error": 1.5988758927942825e-09,
-      "runtime_ms": 8.345918999111746,
+      "runtime_ms": 8.687580000241724,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3260,7 +3272,7 @@
         }
       ],
       "worst_error": 2.8421709430404013e-16,
-      "runtime_ms": 355.26378900067357,
+      "runtime_ms": 355.71796800013544,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3308,7 +3320,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.8891859997675056,
+      "runtime_ms": 1.0212109996246,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3345,7 +3357,7 @@
         }
       ],
       "worst_error": 2.1389938941079402e-05,
-      "runtime_ms": 1540.901499998654,
+      "runtime_ms": 1533.4676289999152,
       "verification": {
         "method": "trap",
         "accepted_steps": 4000,
@@ -3378,6 +3390,8 @@
           "requested_tstop_s": 0.02
         },
         "stop_time_source": "caller settings",
+        "converged": true,
+        "matrix_size": 3,
         "errors": []
       },
       "error": ""
@@ -3402,7 +3416,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.1346139997622231,
+      "runtime_ms": 0.1442259999748785,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3426,7 +3440,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.12221300130477175,
+      "runtime_ms": 0.13128500040693325,
       "verification": {},
       "error": "TopologyError: [topology] 1 net(s) connect to only one component pin and therefore carry no current: SPARE (C1)"
     },
@@ -3450,7 +3464,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07742299931123853,
+      "runtime_ms": 0.07940300019981805,
       "verification": {},
       "error": "TopologyError: [topology] ideal source 'V1' is tied directly to ideal source 'V2' at net A: a loop of ideal voltage sources has no solution. Add the resistance you know is there (wire, track, or an explicit series R)."
     },
@@ -3474,7 +3488,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.0514109997311607,
+      "runtime_ms": 0.05146200010130997,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3498,7 +3512,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.057922001360566355,
+      "runtime_ms": 0.056521999795222655,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [units] R1: 'banana' is not an engineering value (line 2)\n    >> R1 A OUT banana"
     },
@@ -3522,7 +3536,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.06489200131909456,
+      "runtime_ms": 0.06475300006059115,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [topology] device references model 'NEVER_DEFINED', which is not defined (no .model card) (line 3)\n    >> D1 K 0 NEVER_DEFINED"
     },
@@ -3546,7 +3560,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.02855099955922924,
+      "runtime_ms": 0.027802000204246724,
       "verification": {},
       "error": "NetlistError: [netlist] directive '.include' is not accepted: a netlist must not read files, run commands or change the solver environment (line 1)\n    >> .include /etc/passwd"
     },
@@ -3570,7 +3584,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.01877999966382049,
+      "runtime_ms": 0.018740000086836517,
       "verification": {},
       "error": "NetlistError: [netlist] line 3: .ends without a matching .subckt"
     },
@@ -3594,7 +3608,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05465200047183316,
+      "runtime_ms": 0.05360199975257274,
       "verification": {},
       "error": "NetlistError: [netlist] duplicate element name 'R1' (line 3)\n    >> R1 OUT 0 1k"
     },
@@ -3618,7 +3632,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05167199924471788,
+      "runtime_ms": 0.05018299998482689,
       "verification": {},
       "error": "NetlistError: [netlist] instance X1: subcircuit 'MYBLOCK' is not defined in this document (known: (none defined)). Kubara refuses rather than emitting an empty black box. (line 2)"
     },
@@ -3642,7 +3656,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.08444199920631945,
+      "runtime_ms": 0.06888200005050749,
       "verification": {},
       "error": "KubaraError: [engine] unknown analysis 'noise' (use dc, tran, ac, dc-sweep, param-sweep or temp-sweep)"
     },
@@ -3666,7 +3680,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.09557299927109852,
+      "runtime_ms": 0.08771400007390184,
       "verification": {},
       "error": "KubaraError: [engine] a transient analysis needs an explicit stop time: pass tstop= or add a `.tran TSTEP TSTOP` line. Refusing to invent one, because a silently-truncated simulation looks exactly like a complete one"
     },
@@ -3712,7 +3726,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011539999832166359,
+      "runtime_ms": 0.010572000064712483,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3815,7 +3829,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011500000255182385,
+      "runtime_ms": 0.011560000075405696,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3874,7 +3888,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011660000382107683,
+      "runtime_ms": 0.012129999959142879,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3911,7 +3925,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011071000699303113,
+      "runtime_ms": 0.012851000064983964,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3948,7 +3962,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.008409999281866476,
+      "runtime_ms": 0.009410000075149583,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3985,7 +3999,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.006599999323952943,
+      "runtime_ms": 0.006658999609499006,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4011,7 +4025,7 @@
         }
       ],
       "worst_error": 3.4245277359695346e-14,
-      "runtime_ms": 0.008519999028067105,
+      "runtime_ms": 0.008150999747158494,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4037,7 +4051,7 @@
         }
       ],
       "worst_error": 4.931572032935194e-14,
-      "runtime_ms": 0.004110999725526199,
+      "runtime_ms": 0.0039210003706102725,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4074,7 +4088,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.016900001355679706,
+      "runtime_ms": 0.01565100001243991,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4100,7 +4114,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.002529999619582668,
+      "runtime_ms": 0.0024800001483527012,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4170,7 +4184,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07875300070736557,
+      "runtime_ms": 0.07945300012579537,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4262,7 +4276,7 @@
         }
       ],
       "worst_error": 1.7763568394002505e-15,
-      "runtime_ms": 0.024529999791411683,
+      "runtime_ms": 0.025800999992497964,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4321,7 +4335,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.021901001673541032,
+      "runtime_ms": 0.02430199992886628,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4380,7 +4394,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.01238999902852811,
+      "runtime_ms": 0.012490000244724797,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4439,7 +4453,7 @@
         }
       ],
       "worst_error": 8.673617379884035e-15,
-      "runtime_ms": 0.010661000487743877,
+      "runtime_ms": 0.01049999991664663,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4498,7 +4512,7 @@
         }
       ],
       "worst_error": 1.734723475976807e-14,
-      "runtime_ms": 0.010199999451288022,
+      "runtime_ms": 0.009898999905999517,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4557,7 +4571,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.009559998943586834,
+      "runtime_ms": 0.009530000170343556,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4605,7 +4619,7 @@
         }
       ],
       "worst_error": 0.00033060281338995206,
-      "runtime_ms": 13.236226001026807,
+      "runtime_ms": 13.313047999872651,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -4664,7 +4678,7 @@
         }
       ],
       "worst_error": 2.000000000206338,
-      "runtime_ms": 0.00911999995878432,
+      "runtime_ms": 0.009389999831910245,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4734,7 +4748,7 @@
         }
       ],
       "worst_error": 9.656992260043106e-09,
-      "runtime_ms": 47.61138199864945,
+      "runtime_ms": 48.277269000209344,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4793,7 +4807,7 @@
         }
       ],
       "worst_error": 2.098483563393409e-09,
-      "runtime_ms": 179.13471899919386,
+      "runtime_ms": 179.72026400002505,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4841,7 +4855,7 @@
         }
       ],
       "worst_error": 6.052276015815438e-06,
-      "runtime_ms": 1.2202260004414711,
+      "runtime_ms": 1.228578999871388,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4889,7 +4903,7 @@
         }
       ],
       "worst_error": 9.344872453343687e-11,
-      "runtime_ms": 61.81364599979133,
+      "runtime_ms": 61.783383000147296,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4937,7 +4951,7 @@
         }
       ],
       "worst_error": 2.398253720169467e-13,
-      "runtime_ms": 166.06704900004843,
+      "runtime_ms": 165.94928000040454,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5018,7 +5032,7 @@
         }
       ],
       "worst_error": 1.3860720890441115e-09,
-      "runtime_ms": 116.01741400045285,
+      "runtime_ms": 116.1290380000537,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5044,7 +5058,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 9.31368800047494,
+      "runtime_ms": 9.392839000156528,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5070,7 +5084,7 @@
         }
       ],
       "worst_error": 9.417027056075828e-14,
-      "runtime_ms": 78.38331099992502,
+      "runtime_ms": 78.41820500016183,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5151,7 +5165,7 @@
         }
       ],
       "worst_error": 5.916456789157541e-16,
-      "runtime_ms": 5.768441998952767,
+      "runtime_ms": 5.750352000177372,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5210,7 +5224,7 @@
         }
       ],
       "worst_error": 3.916154859205906e-06,
-      "runtime_ms": 734.2946549997578,
+      "runtime_ms": 731.0541589999957,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5247,7 +5261,7 @@
         }
       ],
       "worst_error": 1.3284218062112816e-09,
-      "runtime_ms": 216.99896900099702,
+      "runtime_ms": 217.26529999978084,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5306,7 +5320,7 @@
         }
       ],
       "worst_error": 0.0001810318349048388,
-      "runtime_ms": 4524.216220999733,
+      "runtime_ms": 4495.334114999878,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5365,7 +5379,7 @@
         }
       ],
       "worst_error": 0.009394488841126753,
-      "runtime_ms": 4137.348408001344,
+      "runtime_ms": 4117.1487619999425,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5424,7 +5438,7 @@
         }
       ],
       "worst_error": 0.048697313033288024,
-      "runtime_ms": 8390.797832998942,
+      "runtime_ms": 8388.547084000038,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5472,7 +5486,7 @@
         }
       ],
       "worst_error": 1.3575987457209156e-06,
-      "runtime_ms": 379.7420190003322,
+      "runtime_ms": 379.99888700005613,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5542,7 +5556,7 @@
         }
       ],
       "worst_error": 0.9516964080461624,
-      "runtime_ms": 2734.4559880002635,
+      "runtime_ms": 2734.6887960002277,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5612,7 +5626,7 @@
         }
       ],
       "worst_error": 1.5126621990949521e-12,
-      "runtime_ms": 1.6040779992181342,
+      "runtime_ms": 1.623346000087622,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5660,7 +5674,7 @@
         }
       ],
       "worst_error": 1.5343764442426181e-10,
-      "runtime_ms": 6.851544998426107,
+      "runtime_ms": 6.856838000203425,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5730,7 +5744,7 @@
         }
       ],
       "worst_error": 1.7530297853340928e-07,
-      "runtime_ms": 2.654349000295042,
+      "runtime_ms": 2.684218000013061,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5778,7 +5792,7 @@
         }
       ],
       "worst_error": 9.038525645201821e-14,
-      "runtime_ms": 4.184915000223555,
+      "runtime_ms": 4.173809000349138,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5848,7 +5862,7 @@
         }
       ],
       "worst_error": 1.79206970658761e-16,
-      "runtime_ms": 6.780133000575006,
+      "runtime_ms": 6.829825999830064,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5896,7 +5910,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.9533979993866524,
+      "runtime_ms": 1.9670589999805088,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5955,7 +5969,7 @@
         }
       ],
       "worst_error": 7.096783945309884e-05,
-      "runtime_ms": 1891.8452779998916,
+      "runtime_ms": 1916.5576569998848,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5992,7 +6006,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.37587000042549334,
+      "runtime_ms": 0.38738500006729737,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6051,7 +6065,7 @@
         }
       ],
       "worst_error": 1.1599765485925673e-06,
-      "runtime_ms": 1583.624476001205,
+      "runtime_ms": 1590.087673999733,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6099,7 +6113,7 @@
         }
       ],
       "worst_error": 4.2365126965705554e-13,
-      "runtime_ms": 6.332388998998795,
+      "runtime_ms": 6.30504499986273,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6136,7 +6150,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.3792299996566726,
+      "runtime_ms": 1.3719449998461641,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6195,7 +6209,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 6.82448400038993,
+      "runtime_ms": 6.819844000347075,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6243,7 +6257,7 @@
         }
       ],
       "worst_error": 0.07122848458790543,
-      "runtime_ms": 237.64785599996685,
+      "runtime_ms": 238.15450699976282,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6324,7 +6338,7 @@
         }
       ],
       "worst_error": 1.7239513660918134e-06,
-      "runtime_ms": 20773.04844399987,
+      "runtime_ms": 20731.304893000015,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6361,7 +6375,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 39.29082399918116,
+      "runtime_ms": 38.80185800016989,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6420,7 +6434,7 @@
         }
       ],
       "worst_error": 0.02787135336834723,
-      "runtime_ms": 5783.376257999407,
+      "runtime_ms": 5765.08103399965,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6468,7 +6482,7 @@
         }
       ],
       "worst_error": 0.004535966848817874,
-      "runtime_ms": 13744.98910300099,
+      "runtime_ms": 13741.72601600003,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6527,7 +6541,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 4678.8542560007045,
+      "runtime_ms": 4671.799419000308,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6586,7 +6600,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.9691500001499662,
+      "runtime_ms": 1.9650489998639387,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6645,7 +6659,7 @@
         }
       ],
       "worst_error": 6.250080929670297e-07,
-      "runtime_ms": 1.3087590014038142,
+      "runtime_ms": 1.3052220001554815,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6682,7 +6696,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.5462070002977271,
+      "runtime_ms": 0.522030999945855,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6741,7 +6755,7 @@
         }
       ],
       "worst_error": 0.001273151779202751,
-      "runtime_ms": 2660.628714000268,
+      "runtime_ms": 2641.3736449999305,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6800,7 +6814,7 @@
         }
       ],
       "worst_error": 3.014830253651e-16,
-      "runtime_ms": 3.4544530008133734,
+      "runtime_ms": 3.55020400002104,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6848,7 +6862,1393 @@
         }
       ],
       "worst_error": 2.499462545599594e-05,
-      "runtime_ms": 30.28877499855298,
+      "runtime_ms": 31.715471999632427,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "Q-PROJ-01",
+      "title": "Hierarchical divider compiled from a drawn tree",
+      "category": "schematic-hierarchy",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "compile produced a hierarchical netlist",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the cell must appear as .subckt and its instance as an X line",
+          "raised": null
+        },
+        {
+          "label": "engine accepted it",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "kubara.engine.run on the compiled text",
+          "raised": null
+        },
+        {
+          "label": "source node = 9 V",
+          "expected": 9.0,
+          "actual": 9.0,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "an ideal source fixes its own node: V(SRC) = 9 V by definition",
+          "raised": null
+        },
+        {
+          "label": "divider output vs exact rational algebra",
+          "expected": 2.25,
+          "actual": 2.25,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "V = Vs * (R2||RL) / (R1 + R2||RL) = 9 * (2/3) / (2 + 2/3) = 9/4 = 2.25, computed with Fraction (no float rounding, no solver involvement)",
+          "raised": null
+        },
+        {
+          "label": "hierarchy added no violation",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "compile must report nothing for a well-drawn tree",
+          "raised": null
+        },
+        {
+          "label": "block instance count",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "one sheet symbol was drawn on the root sheet",
+          "raised": null
+        },
+        {
+          "label": "unused arithmetic guard (want == measured path)",
+          "expected": 2.25,
+          "actual": 2.25,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "states the closed form used: 9/4 V",
+          "raised": null
+        }
+      ],
+      "worst_error": 0.0,
+      "runtime_ms": 22.22632800021529,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "Q-PROJ-02",
+      "title": "Parametric subcell instantiated twice with overrides",
+      "category": "schematic-hierarchy",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "V(SRC) = 10 mV (ideal source)",
+          "expected": 0.01,
+          "actual": 0.01,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "cascade of two exact rational dividers written in this file; instance overrides (GAIN=4 on X1, ROUT=1k on X2) are what make the two numbers differ, so an ignored override cannot pass",
+          "raised": null
+        },
+        {
+          "label": "X1 internal = GAIN1 * Vin",
+          "expected": 0.04,
+          "actual": 0.04,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "cascade of two exact rational dividers written in this file; instance overrides (GAIN=4 on X1, ROUT=1k on X2) are what make the two numbers differ, so an ignored override cannot pass",
+          "raised": null
+        },
+        {
+          "label": "V(X1OUT) = 40m * 11000/11100",
+          "expected": 0.03963963963963964,
+          "actual": 0.039639639639639644,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 1.7504936893947783e-16,
+          "status": "PASS",
+          "theory": "cascade of two exact rational dividers written in this file; instance overrides (GAIN=4 on X1, ROUT=1k on X2) are what make the two numbers differ, so an ignored override cannot pass",
+          "raised": null
+        },
+        {
+          "label": "V(X2IN) = V(X1OUT) * 10/11",
+          "expected": 0.036036036036036036,
+          "actual": 0.03603603603603604,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 1.9255430583342559e-16,
+          "status": "PASS",
+          "theory": "cascade of two exact rational dividers written in this file; instance overrides (GAIN=4 on X1, ROUT=1k on X2) are what make the two numbers differ, so an ignored override cannot pass",
+          "raised": null
+        },
+        {
+          "label": "V(VOUT) = 10*V(X2IN) * 10/11",
+          "expected": 0.3276003276003276,
+          "actual": 0.3276003276003277,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 3.3889557826682906e-16,
+          "status": "PASS",
+          "theory": "cascade of two exact rational dividers written in this file; instance overrides (GAIN=4 on X1, ROUT=1k on X2) are what make the two numbers differ, so an ignored override cannot pass",
+          "raised": null
+        },
+        {
+          "label": "subckt declares its parameter defaults",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the cell's params must appear on the .subckt line",
+          "raised": null
+        },
+        {
+          "label": "instance overrides reach the X line",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "params other than the cell target become instance parameters",
+          "raised": null
+        }
+      ],
+      "worst_error": 3.3889557826682906e-16,
+      "runtime_ms": 2.5533630000609264,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "Q-PROJ-03",
+      "title": "Bus port, global rail and a project-defined model card",
+      "category": "schematic-hierarchy",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "bus port expanded MSB-first",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "D[3:0] must expand MSB-first, the hardware order",
+          "raised": null
+        },
+        {
+          "label": "instance carries four nets",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "one connection per expanded bit",
+          "raised": null
+        },
+        {
+          "label": "rail emitted as .global",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 1e-09,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "project.globals must survive into the netlist, or the rail silently becomes one instance's private net",
+          "raised": null
+        },
+        {
+          "label": "custom card emitted",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the project's own card, not the generic library entry",
+          "raised": null
+        },
+        {
+          "label": "lit channel current vs device equation",
+          "expected": 0.007486947638948853,
+          "actual": 0.007486784479620381,
+          "tolerance": 0.002,
+          "mode": "rel",
+          "error": 2.17925029450858e-05,
+          "status": "PASS",
+          "theory": "bisection on 5 V = I*(470+RS) + N*VT*ln(1+I/IS) with the card's IS/N/RS read from the project; the engine never sees this equation",
+          "raised": null
+        },
+        {
+          "label": "dark channel current ~ 0",
+          "expected": 0.0,
+          "actual": 1.1102230246251565e-16,
+          "tolerance": 1e-09,
+          "mode": "abs",
+          "error": 1.1102230246251565e-16,
+          "status": "PASS",
+          "theory": "a pin held at the rail has 0 V across the series path, so no current",
+          "raised": null
+        },
+        {
+          "label": "pattern 0b0011: two lit",
+          "expected": 2,
+          "actual": 2,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the drawn bit pattern, read back out of the physics",
+          "raised": null
+        }
+      ],
+      "worst_error": 2.17925029450858e-05,
+      "runtime_ms": 8.500403000198276,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "Q-PROJ-04",
+      "title": "Partitioning preserves the circuit across DC, AC and transient",
+      "category": "schematic-hierarchy",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "two boundary ports invented",
+          "expected": 2,
+          "actual": 2,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "MID and SRC reach outside the selection; the ground-connected pin does not, because 0 is global",
+          "raised": null
+        },
+        {
+          "label": "port names came from the drawn net names",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a port takes the net's own label, so the caller's names survive the edit",
+          "raised": null
+        },
+        {
+          "label": "a ground symbol was placed in the child",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "CS's return pin needs its own reference symbol in the new cell",
+          "raised": null
+        },
+        {
+          "label": "original DC answer vs Cramer",
+          "expected": 4.615384615384615,
+          "actual": 4.615384615384615,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "2x2 Cramer solution of the conductance matrix, computed in this file",
+          "raised": null
+        },
+        {
+          "label": "original DC answer vs Cramer (out)",
+          "expected": 3.846153846153846,
+          "actual": 3.846153846153845,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 2.3092638912203257e-16,
+          "status": "PASS",
+          "theory": "same solution",
+          "raised": null
+        },
+        {
+          "label": "partition preserves dc",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "21 matched numeric paths, worst difference 1.332e-15 against the derived bound 1.776e-11 (8 reassociations x epsilon x scale); element count 6 vs 6",
+          "raised": null
+        },
+        {
+          "label": "partitions rename subcell internals, not the caller's nets",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "_numeric_leaves matches by name, so a renamed net shows up in only_before/only_after rather than as a false equality",
+          "raised": null
+        },
+        {
+          "label": "renamed internals are reported, never hidden",
+          "expected": 9,
+          "actual": 9,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the parts that moved into the cell get flattened names on both sides of the comparison; the counts must match",
+          "raised": null
+        },
+        {
+          "label": "partition preserves ac",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "420 matched numeric paths, worst difference 0.000e+00 against the derived bound 1.776e-09 (8 reassociations x epsilon x scale); element count 6 vs 6",
+          "raised": null
+        },
+        {
+          "label": "partition preserves tran",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "42 matched numeric paths, worst difference 1.332e-15 against the derived bound 1.776e-11 (8 reassociations x epsilon x scale); element count 6 vs 6",
+          "raised": null
+        }
+      ],
+      "worst_error": 2.3092638912203257e-16,
+      "runtime_ms": 31.197220000194648,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "R-ERC-01",
+      "title": "ERC/DRC refuse exactly what they claim to refuse",
+      "category": "design-rules",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "the legal fixture is error-free",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "every rule that follows is asserted as a *delta* against this baseline, so a rule that fires on everything cannot pass this suite",
+          "raised": null
+        },
+        {
+          "label": "rule registry covers ERC and DRC",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "ERC + DRC codes are one published table",
+          "raised": null
+        },
+        {
+          "label": "ERC-14 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Unknown or self-instantiating cell on a block part -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-14', 'ERC-15']",
+          "raised": null
+        },
+        {
+          "label": "ERC-14 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Unknown or self-instantiating cell on a block part -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-14', 'ERC-15']",
+          "raised": null
+        },
+        {
+          "label": "ERC-01 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Duplicate reference designator in one cell -- fixture built to break exactly this rule; findings were ['ERC-01']",
+          "raised": null
+        },
+        {
+          "label": "ERC-06 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: No reference node (ground) in the design -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-06']",
+          "raised": null
+        },
+        {
+          "label": "ERC-03 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Semiconductor without a model card -- fixture built to break exactly this rule; findings were ['DRC-03', 'ERC-03']",
+          "raised": null
+        },
+        {
+          "label": "ERC-04 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Model card referenced but never defined -- fixture built to break exactly this rule; findings were ['DRC-03', 'ERC-04']",
+          "raised": null
+        },
+        {
+          "label": "ERC-16 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Parameter referenced with no definition in any scope -- fixture built to break exactly this rule; findings were ['ERC-16']",
+          "raised": null
+        },
+        {
+          "label": "ERC-17 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Parameter value is not a number in engineering notation -- fixture built to break exactly this rule; findings were ['ERC-17']",
+          "raised": null
+        },
+        {
+          "label": "ERC-22 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Two ports of one cell are shorted together -- fixture built to break exactly this rule; findings were ['DRC-06', 'ERC-22']",
+          "raised": null
+        },
+        {
+          "label": "ERC-15 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "warning: Cell is defined but never instantiated -- fixture built to break exactly this rule; findings were ['ERC-15']",
+          "raised": null
+        },
+        {
+          "label": "ERC-20 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Part or wire belongs to a cell that does not exist -- fixture built to break exactly this rule; findings were ['ERC-08', 'ERC-20']",
+          "raised": null
+        },
+        {
+          "label": "DRC-02 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Wire endpoint does not resolve to a pin -- fixture built to break exactly this rule; findings were ['DRC-02']",
+          "raised": null
+        },
+        {
+          "label": "DRC-03 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Two symbols overlap on the drawing -- fixture built to break exactly this rule; findings were ['DRC-03', 'ERC-07']",
+          "raised": null
+        },
+        {
+          "label": "DRC-04 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "warning: Pin is off the 10-unit capture grid -- fixture built to break exactly this rule; findings were ['DRC-03', 'DRC-04']",
+          "raised": null
+        },
+        {
+          "label": "DRC-05 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Net label is invalid or attached to a pin that does not exist -- fixture built to break exactly this rule; findings were ['DRC-05']",
+          "raised": null
+        },
+        {
+          "label": "DRC-07 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "warning: Part has no footprint (cannot be manufactured as drawn) -- fixture built to break exactly this rule; findings were ['DRC-07']",
+          "raised": null
+        },
+        {
+          "label": "ERC-13 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Bus width mismatch between a bus port and its connections -- fixture built to break exactly this rule; findings were ['ERC-05', 'ERC-08', 'ERC-10', 'ERC-12', 'ERC-13']",
+          "raised": null
+        },
+        {
+          "label": "ERC-19 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Part value cannot be parsed as an engineering number -- fixture built to break exactly this rule; findings were ['ERC-19']",
+          "raised": null
+        },
+        {
+          "label": "ERC-19 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Part value cannot be parsed as an engineering number -- fixture built to break exactly this rule; findings were ['ERC-19']",
+          "raised": null
+        },
+        {
+          "label": "ERC-23 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "error: Two cells collapse onto the same block name -- fixture built to break exactly this rule; findings were ['ERC-12', 'ERC-14', 'ERC-15', 'ERC-23']",
+          "raised": null
+        },
+        {
+          "label": "a legal design raises nothing",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "the fixture above must be clean, otherwise every rule above is measured against noise",
+          "raised": null
+        }
+      ],
+      "worst_error": 0,
+      "runtime_ms": 64.79511599991383,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "R-ERC-02",
+      "title": "Compilation refuses unrepresentable trees",
+      "category": "design-rules",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "compile refuses: unknown cell",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] X1 in cell 'root': block instantiates unknown cell 'ghost' -- create the subcell, or set params.cell to an existing cell (available: root, div))",
+          "raised": null
+        },
+        {
+          "label": "compile refuses: duplicate block names",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] cells 'div' and 'div2' both map to netlist block name 'DIVIDER' -- rename one cell; the compiler will not merge two blocks by guessing)",
+          "raised": null
+        }
+      ],
+      "worst_error": 0.0,
+      "runtime_ms": 2.3723060003248975,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "S-EXP-01",
+      "title": "Project exports are the design, verified as artefacts",
+      "category": "design-export",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "json export round-trips",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "export -> load -> export must be byte-stable, which is what makes a project file diffable in a repository",
+          "raised": null
+        },
+        {
+          "label": "json keeps the design tree",
+          "expected": 2,
+          "actual": 2,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the fixture has a root cell and one subcell",
+          "raised": null
+        },
+        {
+          "label": "BOM header columns",
+          "expected": 10,
+          "actual": 10,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "qty,reference,value,symbol,cell,footprint,model,unit_cost,params,note",
+          "raised": null
+        },
+        {
+          "label": "BOM quantity equals the purchasable parts",
+          "expected": 5,
+          "actual": 5,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "counted straight off the document: every part that is not a ground symbol, probe or coupling note has to be bought",
+          "raised": null
+        },
+        {
+          "label": "BOM lists each refdes exactly once",
+          "expected": 5,
+          "actual": 5,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the reference column is a fold, so a duplicated or dropped refdes changes the set size without changing the total",
+          "raised": null
+        },
+        {
+          "label": "net table row per pin",
+          "expected": 14,
+          "actual": 14,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the compiled cells' net membership counted here, then matched against the exported rows -- an exporter that drops a pin changes the count",
+          "raised": null
+        },
+        {
+          "label": "exported netlist == compiled netlist",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "one compiler, so screen / API / export cannot disagree",
+          "raised": null
+        },
+        {
+          "label": "svg is well-formed XML",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "parsed with xml.etree, not by eye",
+          "raised": null
+        },
+        {
+          "label": "svg has one group per cell",
+          "expected": 2,
+          "actual": 2,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "root and Divider are drawn as separate <g> elements",
+          "raised": null
+        },
+        {
+          "label": "pdf xref offsets land on their objects",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "abs",
+          "error": 0,
+          "status": "PASS",
+          "theory": "every entry of the cross-reference table was re-derived from the bytes; an offset that points anywhere else means a damaged file",
+          "raised": null
+        },
+        {
+          "label": "pdf page count matches the cells",
+          "expected": 2,
+          "actual": 2,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "one page per cell; the page tree is the only way a reader can know",
+          "raised": null
+        },
+        {
+          "label": "pdf carries the reference designators",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "text drawn from part refs, so the PDF is a document and not a raster of a screenshot",
+          "raised": null
+        }
+      ],
+      "worst_error": 0.0,
+      "runtime_ms": 10.917750999851705,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "T-AUTO-01",
+      "title": "Sensitivity against analytic derivatives",
+      "category": "automation-studies",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "nominal output = 10/3 V",
+          "expected": 3.3333333333333335,
+          "actual": 3.3333333333333335,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "series divider by definition: 10*1k/(2k+1k)",
+          "raised": null
+        },
+        {
+          "label": "S(Vout, Ra) vs the analytic derivative",
+          "expected": -0.6666666666666666,
+          "actual": -0.6666740741563792,
+          "tolerance": 0.0002,
+          "mode": "rel",
+          "error": 1.111123456892793e-05,
+          "status": "PASS",
+          "theory": "d(lnV)/d(lnRa) = -Ra/(Ra+Rb) = -2/3; the 2e-4 bound is the central-difference truncation error at 0.5 % step, not a fitted slack",
+          "raised": null
+        },
+        {
+          "label": "S(Vout, Rb) vs the analytic derivative",
+          "expected": 0.6666666666666666,
+          "actual": 0.6666685185236654,
+          "tolerance": 0.0002,
+          "mode": "rel",
+          "error": 2.7777854981203554e-06,
+          "status": "PASS",
+          "theory": "d(lnV)/d(lnRb) = +Ra/(Ra+Rb) = +2/3",
+          "raised": null
+        },
+        {
+          "label": "sensitivities of a ratio sum to zero",
+          "expected": 0.0,
+          "actual": -5.5556327138717165e-06,
+          "tolerance": 0.0002,
+          "mode": "abs",
+          "error": 5.5556327138717165e-06,
+          "status": "PASS",
+          "theory": "V depends only on Ra/Rb, so the two normalised sensitivities must cancel -- an independent structural identity",
+          "raised": null
+        },
+        {
+          "label": "raw dV/dR matches the closed derivative",
+          "expected": -0.0011111111111111111,
+          "actual": -0.0011111234569272988,
+          "tolerance": 0.0002,
+          "mode": "rel",
+          "error": 1.1111234568951349e-05,
+          "status": "PASS",
+          "theory": "dV/dRa = -Vs*Rb/(Ra+Rb)^2 = -1/900 V per ohm",
+          "raised": null
+        },
+        {
+          "label": "the ranking is deterministic and non-empty",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "both arms have equal magnitude sensitivity in a two-resistor divider, so the ranking must contain both names in a stable order rather than guess one",
+          "raised": null
+        }
+      ],
+      "worst_error": 1.1111234568951349e-05,
+      "runtime_ms": 3.741901000012149,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "T-AUTO-02",
+      "title": "Corner grid, worst-case band, seeded Monte Carlo",
+      "category": "automation-studies",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "worst-case band is corner-exact",
+          "expected": 2.903225806451613,
+          "actual": 2.9032258064516125,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 1.5296406117057712e-16,
+          "status": "PASS",
+          "theory": "min at Ra=+10 %, Rb=-10 %: 10*900/(2200+900), a rational number computed in this file",
+          "raised": null
+        },
+        {
+          "label": "worst-case band upper corner",
+          "expected": 3.793103448275862,
+          "actual": 3.7931034482758625,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 1.170780644150165e-16,
+          "status": "PASS",
+          "theory": "max at Ra=-10 %, Rb=+10 %: 10*1100/(1800+1100)",
+          "raised": null
+        },
+        {
+          "label": "corner count is a full 2^2 factorial",
+          "expected": 4,
+          "actual": 4,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "two parameters, exhaustive grid: 4 solver runs",
+          "raised": null
+        },
+        {
+          "label": "spec verdict fails when the band exceeds it",
+          "expected": false,
+          "actual": false,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "band [2.903, 3.793] does not fit [3.0, 3.7]; a green PASS here with these numbers would be the bug",
+          "raised": null
+        },
+        {
+          "label": "Monte Carlo mean near the nominal",
+          "expected": 3.3333333333333335,
+          "actual": 3.3107570517281117,
+          "tolerance": 0.02,
+          "mode": "rel",
+          "error": 0.006772884481566521,
+          "status": "PASS",
+          "theory": "symmetric uniform perturbations make E[V] ~ nominal; deviation measures sampling noise at n=240, so the bound is a statement about the sample size",
+          "raised": null
+        },
+        {
+          "label": "Monte Carlo band inside the corner band",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a monotone network cannot sample outside its corner envelope: this is the consistency test between the two methods",
+          "raised": null
+        },
+        {
+          "label": "the same seed reproduces the same study",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "seeded reproducibility is the whole point of reporting the seed",
+          "raised": null
+        },
+        {
+          "label": "yield is stated as a count, not a feeling",
+          "expected": 240,
+          "actual": 240,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the sample count is part of the claim about the yield",
+          "raised": null
+        }
+      ],
+      "worst_error": 0.006772884481566521,
+      "runtime_ms": 114.52804600003219,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "T-AUTO-03",
+      "title": "Optimisation, fault injection, stress, selection, comparison",
+      "category": "automation-studies",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "optimiser result reproduces the requested output",
+          "expected": 3.5,
+          "actual": 3.4999934999935,
+          "tolerance": 0.0001,
+          "mode": "rel",
+          "error": 1.8571447143297552e-06,
+          "status": "PASS",
+          "theory": "the physical claim: re-solving the design at the optimiser's answer gives the 3.5 V that was asked for; the rational target Rb=70000/65=1076.923076 ohm is shown separately so a lucky parameter value cannot hide a wrong circuit",
+          "raised": null
+        },
+        {
+          "label": "optimiser lands within simplex tolerance of the rational Rb",
+          "expected": 1076.923076923077,
+          "actual": 1076.91650390625,
+          "tolerance": 2e-05,
+          "mode": "rel",
+          "error": 6.103515624983759e-06,
+          "status": "PASS",
+          "theory": "relative bound 2e-5 is the simplex stopping criterion the optimiser was allowed to use, not a fitted slack; the exact value is 1076.923076923 ohm",
+          "raised": null
+        },
+        {
+          "label": "optimiser objective is at solver noise level",
+          "expected": 0.0,
+          "actual": 4.225008450204611e-11,
+          "tolerance": 1e-08,
+          "mode": "abs",
+          "error": 4.225008450204611e-11,
+          "status": "PASS",
+          "theory": "squared output error < 1e-8 V^2, i.e. under 0.1 mV at the output",
+          "raised": null
+        },
+        {
+          "label": "all six injected faults were classified",
+          "expected": 6,
+          "actual": 6,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "3 components x {open, short}",
+          "raised": null
+        },
+        {
+          "label": "this network has no blind spot at V(out)",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "both arms and the source move the only probe; a non-zero count here means the fault model or the probe definition is broken, not that the design is robust",
+          "raised": null
+        },
+        {
+          "label": "a dead source is detected",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "removing the excitation must move the output",
+          "raised": null
+        },
+        {
+          "label": "comparison delta matches a hand ratio",
+          "expected": -0.20833333333333348,
+          "actual": -0.20833333333333348,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "10*1000/3200 minus 10*1000/3000, computed as exact fractions",
+          "raised": null
+        },
+        {
+          "label": "dissipation equals V^2/R on Ra",
+          "expected": 0.022222222222222223,
+          "actual": 0.02222222222222222,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 1.5612511283791264e-16,
+          "status": "PASS",
+          "theory": "(20/3 V)^2 / 2 k = 44.444 mW from the same node voltages",
+          "raised": null
+        },
+        {
+          "label": "E24 contains 4.7k exactly",
+          "expected": 0.0,
+          "actual": 0.0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "preferred-value lookup is arithmetic and 4.7 is an E24 mantissa",
+          "raised": null
+        },
+        {
+          "label": "E24 cannot hit 5.0k, and says so",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "5.0 is not an E24 mantissa; reporting zero error there would be an invented result",
+          "raised": null
+        },
+        {
+          "label": "an exact ratio is representable",
+          "expected": 0.0,
+          "actual": 0.0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "2.0 and 1.0 are both E24 members",
+          "raised": null
+        },
+        {
+          "label": "an awkward ratio reports its cost",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "e is not an E24 ratio",
+          "raised": null
+        }
+      ],
+      "worst_error": 6.103515624983759e-06,
+      "runtime_ms": 12.036275999889767,
+      "verification": {
+        "note": "engine-free reference family, evaluated directly"
+      },
+      "error": ""
+    },
+    {
+      "id": "U-PROD-01",
+      "title": "Product models: battery, VBUS, sensor front end, buck DC path",
+      "category": "product-models",
+      "passed": true,
+      "engine_ok": true,
+      "checks": [
+        {
+          "label": "battery terminal vs rational Thevenin",
+          "expected": 3.29035126722988,
+          "actual": 3.2903512672298807,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 2.699342251223759e-16,
+          "status": "PASS",
+          "theory": "V = Voc - I*(RS+RP) with I = Voc/(Rload+RS+RP), all exact fractions",
+          "raised": null
+        },
+        {
+          "label": "VBUS sink vs I*R loop drop",
+          "expected": 4.9667,
+          "actual": 4.966699999999999,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 3.576533391185798e-16,
+          "status": "PASS",
+          "theory": "two 20 m connectors + 26.6 m cable at 0.5 A: 33.3 mV drop, by hand",
+          "raised": null
+        },
+        {
+          "label": "analytic droop agrees with the solver",
+          "expected": 0.0333,
+          "actual": 0.033299999999999996,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 2.0837519230952635e-16,
+          "status": "PASS",
+          "theory": "vbus_drop() vs the same rational loop resistance",
+          "raised": null
+        },
+        {
+          "label": "sensor gain stage vs finite-loop-gain formula",
+          "expected": 3.2999340013199734,
+          "actual": 3.2999340013199716,
+          "tolerance": 1e-09,
+          "mode": "rel",
+          "error": 5.383007171324359e-16,
+          "status": "PASS",
+          "theory": "Vout = A*Vin/(1+A*beta) with A=1e5, beta=Rg/(Rf+Rg)=0.5; the ideal 2.0x answer would be wrong by 66 uV, and this check catches that",
+          "raised": null
+        },
+        {
+          "label": "buck DC path (switch closed) vs rational divider",
+          "expected": 4.944560982918789,
+          "actual": 4.944560982894066,
+          "tolerance": 1e-10,
+          "mode": "rel",
+          "error": 5.0001071027702094e-12,
+          "status": "PASS",
+          "theory": "5 V through RON=25m + DCR=12m into 3.3 ohm; the L is a short and C an open at DC, and those are the definitions being relied on",
+          "raised": null
+        },
+        {
+          "label": "battery runtime at k=1 is C/I*depth",
+          "expected": 13.333333333333336,
+          "actual": 13.333333333333336,
+          "tolerance": 1e-09,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "Ah/A = h; the depth-of-discharge factor is the only modifier",
+          "raised": null
+        },
+        {
+          "label": "Peukert exponent shortens runtime",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "higher exponent = more loss at high current",
+          "raised": null
+        },
+        {
+          "label": "LDO efficiency from first principles",
+          "expected": 0.6596701649175413,
+          "actual": 0.6596701649175413,
+          "tolerance": 1e-12,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "Pout/(Pout+Ploss) with Ploss=(Vin-Vout)*I + Vin*Iq",
+          "raised": null
+        },
+        {
+          "label": "buck duty for 3.3 out of 5 V",
+          "expected": 0.66,
+          "actual": 0.6599999999999999,
+          "tolerance": 1e-15,
+          "mode": "rel",
+          "error": 1.6821560979169038e-16,
+          "status": "PASS",
+          "theory": "D = Vout/Vin in CCM",
+          "raised": null
+        },
+        {
+          "label": "Friis cascade against hand-entered constants",
+          "expected": 1.3780336967898892,
+          "actual": 1.37803382319692,
+          "tolerance": 1e-06,
+          "mode": "rel",
+          "error": 9.172999988107713e-08,
+          "status": "PASS",
+          "theory": "F1, F2, F3, G1, G2 written here as decimal conversions of the dB inputs (10^(x/10)), combined by Friis; the function under test supplied none of them. The 1e-6 bound is the 7-significant-digit precision of the decimals written here, not a slack around the result",
+          "raised": null
+        },
+        {
+          "label": "the first stage dominates the cascade",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "14 dB of LNA ahead of the mixer keeps the total within 0.2 dB of F1 -- why a receiver's first stage is the one designed first",
+          "raised": null
+        },
+        {
+          "label": "thermal rise from P*Rth",
+          "expected": 12.0,
+          "actual": 12.0,
+          "tolerance": 1e-09,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "dT = P*RthJA: 0.8 W * 15 K/W",
+          "raised": null
+        },
+        {
+          "label": "jitter and guard consume part of every cycle",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "T_usable = T - 2*(3*sigma) - guard = 41.667 ns - 210 ps - 250 ps, so usable < T and the loss is 1.1 % of the cycle: the check is on the budget, not on a fabricated maximum frequency",
+          "raised": null
+        },
+        {
+          "label": "jitter budget arithmetic is exact",
+          "expected": 4.120666666666667e-08,
+          "actual": 4.120666666666667e-08,
+          "tolerance": 1e-15,
+          "mode": "rel",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "subtraction of the same three terms, written in this file",
+          "raised": null
+        },
+        {
+          "label": "every product model declares its approximations",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "a behavioural model without a stated limitation is the thing this project must not ship",
+          "raised": null
+        },
+        {
+          "label": "no model claims to be simulatable without a netlist",
+          "expected": 0,
+          "actual": 0,
+          "tolerance": 0,
+          "mode": "rel",
+          "error": 0,
+          "status": "PASS",
+          "theory": "kind must match what the artefact can do",
+          "raised": null
+        },
+        {
+          "label": "structural models are labelled as such",
+          "expected": true,
+          "actual": true,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "the USB entry gives terminals and a power path, not protocol behaviour",
+          "raised": null
+        }
+      ],
+      "worst_error": 9.172999988107713e-08,
+      "runtime_ms": 8.134946999689419,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6901,6 +8301,46 @@
         "quasi-static charge: no non-quasistatic distributed-channel model, so behaviour above ~gm/(2*pi*Q) is not captured"
       ],
       "module": "kubara.circuit.transient"
+    },
+    {
+      "feature": "automation.fault_detection",
+      "status": "integration_tested",
+      "evidence": "T-AUTO-03 injects open/short on every named component and classifies what the probes can see",
+      "tolerance": "n/a (5 % default deviation threshold, reported)",
+      "caveats": [
+        "DC-level fault model only: opens/shorts as extreme values. No intermittent faults, no parameter drift, no test-point coverage analysis"
+      ],
+      "module": "kubara.automation"
+    },
+    {
+      "feature": "automation.optimisation",
+      "status": "numerically_validated",
+      "evidence": "T-AUTO-03: the optimum is re-solved and must reproduce the requested output; the rational target is computed independently in the case file",
+      "tolerance": "objective < 1e-8 (V^2); parameter within 2e-5 relative of the exact solution",
+      "caveats": [
+        "Nelder-Mead on a bounded simplex with penalty walls; unconstrained global optimality is not claimed and multimodal objectives are not searched exhaustively"
+      ],
+      "module": "kubara.automation"
+    },
+    {
+      "feature": "automation.reliability",
+      "status": "unit_tested",
+      "evidence": "tests/test_v10.py checks the arithmetic against hand evaluation of the same formula",
+      "tolerance": "n/a",
+      "caveats": [
+        "MIL-HDBK-217F STYLE part-count arithmetic with generic educational base rates: NOT a qualification, NOT vendor data, no wear-out mechanism, no mission profile integration"
+      ],
+      "module": "kubara.automation"
+    },
+    {
+      "feature": "automation.studies",
+      "status": "numerically_validated",
+      "evidence": "T-AUTO-01 (analytic derivatives, structural identity S+S=0), T-AUTO-02 (rational corner extrema + seeded reproducibility), T-AUTO-03 (optimiser re-solved at its own answer)",
+      "tolerance": "1e-12 on corner/rational values; 2e-4 relative on central-difference sensitivities (stated as truncation of the difference, not fitted)",
+      "caveats": [
+        "sensitivity and corners assume monotonicity and *verify* it, adding an interior sweep when a parameter is non-monotone; Monte Carlo draws are uniform/gaussian over the tolerance band declared in the design -- there is no statistical parts database here"
+      ],
+      "module": "kubara.automation"
     },
     {
       "feature": "devices.bjt",
@@ -7099,6 +8539,90 @@
       "module": "kubara.cpu"
     },
     {
+      "feature": "product.models",
+      "status": "numerically_validated",
+      "evidence": "U-PROD-01: battery Thevenin droop, USB VBUS drop, sensor finite-gain stage and the buck's switch-closed DC path, each against exact rational arithmetic or a stated closed form",
+      "tolerance": "1e-10 relative against the closed forms",
+      "caveats": [
+        "every model is labelled simulatable / analytical / structural and states its approximations; these are interface and energy models, not vendor device models, and none is hardware-validated",
+        "the buck's 1 MHz hard-switching transient is NOT reproduced by the integrator at tight tolerances (carried limitation), so no average-vs-D*Vin claim is made for it",
+        "the LDO has no netlist: a regulator needs clamp equations, which the engine refuses"
+      ],
+      "module": "kubara.product"
+    },
+    {
+      "feature": "project.drc",
+      "status": "integration_tested",
+      "evidence": "tests/test_v09.py DRC cases + R-ERC-01 fixtures",
+      "tolerance": "n/a",
+      "caveats": [
+        "geometry rules use symbol bounding boxes; no copper/annular-ring rules yet (that is the PCB stage, v0.12)"
+      ],
+      "module": "kubara.project.drc"
+    },
+    {
+      "feature": "project.erc",
+      "status": "integration_tested",
+      "evidence": "R-ERC-01: every rule has a fixture that breaks exactly that rule, measured as a delta against a clean design; R-ERC-02 refuses malformed trees at compile time",
+      "tolerance": "n/a (symbolic verdicts)",
+      "caveats": [
+        "driver/conflict analysis is structural (pin roles and element kinds), not a solve; a net reachable through a passive is treated as driven by design, which is right for analog coupling and coarser than a full fault-injection engine"
+      ],
+      "module": "kubara.project.erc"
+    },
+    {
+      "feature": "project.exports",
+      "status": "integration_tested",
+      "evidence": "S-EXP-01: JSON round-trip, BOM/net CSV counts against the compiled design, SVG parsed with xml.etree, PDF cross-reference table re-derived from the bytes",
+      "tolerance": "exact for structure; CSV counts matched to the netlist",
+      "caveats": [
+        "PDF is vector text/lines written by kubara.project.exporters (no dependency, no raster), single font set, no layer or OCR support",
+        "no DXF/Fritzing/KiCad import yet -- v0.9 exports Kubara's own format plus CSV/SVG/PDF/netlist"
+      ],
+      "module": "kubara.project.exporters"
+    },
+    {
+      "feature": "project.format_v4",
+      "status": "numerically_validated",
+      "evidence": "tests/test_v09.py migration + round-trip cases; S-EXP-01 export/load equality",
+      "tolerance": "byte-identical after export -> load -> export",
+      "caveats": [
+        "v1/v2/v3 documents migrate; v3 label-merging across pages becomes cell-scoped, and the migration records the affected names instead of choosing a reading for the user"
+      ],
+      "module": "kubara.core.project"
+    },
+    {
+      "feature": "project.hierarchy_capture",
+      "status": "numerically_validated",
+      "evidence": "Q-PROJ-01..03 (exact rational algebra, rational divider cascades, bisection on the diode equation), tests/test_v09.py compile cases",
+      "tolerance": "1e-12 relative on DC node voltages against hand arithmetic",
+      "caveats": [
+        "ports bind to nets by label or by drawing; a port part object is not needed, and no electrical meaning is attached to page geometry",
+        "behavioural sources are usable inside cells, but B-element equations remain refused"
+      ],
+      "module": "kubara.project.schematic"
+    },
+    {
+      "feature": "project.library_policy",
+      "status": "unit_tested",
+      "evidence": "tests/test_v09.py refuse paths outside models/ and unknown files; duplicate/unsupported cards raise",
+      "tolerance": "n/a",
+      "caveats": [
+        "only the two files listed in BUNDLED_FILES may be read; .include/.lib in a netlist remain refused (v0.8 policy)"
+      ],
+      "module": "kubara.project.library"
+    },
+    {
+      "feature": "project.partition",
+      "status": "numerically_validated",
+      "evidence": "Q-PROJ-04: DC/AC/tran equivalence by matched numeric path after extracting a subcell",
+      "tolerance": "8 * epsilon * scale, derived from reassociation only; measured 1.33e-15 V on the fixture",
+      "caveats": [
+        "element names inside the new cell change (that is what hierarchy means), so the comparison matches by name and reports the renamed set instead of ignoring it"
+      ],
+      "module": "kubara.project.partition"
+    },
+    {
       "feature": "rf.field_solver_2d",
       "status": "unit_tested",
       "evidence": "tests/test_rf.py: uniform-field capacitance vs eps*A/d, 2nd-order convergence ratio measured",
@@ -7158,6 +8682,16 @@
         "reported as mode 'fixed'/'sweep': dissipation is measured but has no electrical effect"
       ],
       "module": "kubara.physics.temperature"
+    },
+    {
+      "feature": "ui.project_manager",
+      "status": "integration_tested",
+      "evidence": "project-lab.html + tests/test_v09.py endpoint contract tests (in-process ASGI)",
+      "tolerance": "n/a",
+      "caveats": [
+        "the screen reads the same API the CLI uses; it is not a canvas editor -- schematic drawing/editing UI remains the v0.5 editor, and hierarchy is managed here"
+      ],
+      "module": "project-lab.js"
     },
     {
       "feature": "ui.schematic_editor",

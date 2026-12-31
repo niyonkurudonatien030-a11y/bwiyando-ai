@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1421"><title>Kubara Project Lab — hierarchy, rules, exports</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="project-lab.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><div class="mark">K</div></a>
+  <div><h1>Kubara Project Lab</h1><div class="sub">DESIGN TREE · ERC / DRC · PARTITIONING · EXPORTS</div></div>
+  <div class="spacer"></div>
+  <nav>
+    <a href="engine-lab.html">Engine Lab</a>
+    <a href="logic-lab.html">Logic Lab</a>
+    <a href="automation-lab.html">Automation</a><a href="hdl-lab.html">HDL Lab</a>
+    <a href="model-library.html">Models</a>
+    <a href="index.html">Editor</a>
+  </nav>
+</header>
+
+<main>
+  <section class="col">
+    <h2>Project</h2>
+    <div class="row"><select id="example" aria-label="Bundled example"></select>
+      <button id="reload">Open</button> <label>Open project file <input type="file" id="openfile" accept=".kubproj,.kubara,.json"></label></div>
+    <div class="row"><input id="saveName" placeholder="Name for this project" size="16"> <button id="save">Save</button>
+      <select id="saved" aria-label="Saved project"></select> <button id="openSaved">Open saved</button> <button id="deleteSaved">Delete</button></div>
+    <div id="savedlist" class="kv-list"></div>
+    <div id="summary" class="kv-list"></div>
+    <h2>Design tree</h2>
+    <ul id="tree" class="tree"></ul>
+    <h2>Selected cell</h2>
+    <div id="cellinfo" class="kv-list"></div>
+    <div class="row">
+      <label>Move into a new cell
+        <input id="refs" placeholder="R1, R2" size="14"></label>
+      <label>Name <input id="cellname" placeholder="Filter" size="10"></label>
+      <button id="partition">Partition</button>
+    </div>
+    <div id="partition-report"></div>
+  </section>
+
+  <section class="col">
+    <h2>Rules</h2>
+    <div class="row">
+      <label>Analysis <select id="analysis">
+        <option value="dc">dc</option><option value="ac">ac</option>
+        <option value="tran">tran</option></select></label>
+      <label>tstop <input id="tstop" value="20u" size="7"></label>
+      <label>tstep <input id="tstep" value="200n" size="7"></label>
+      <button id="check" class="go">Check + simulate</button>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <table id="findings"><thead><tr><th>Rule</th><th>Severity</th><th>Where</th><th>Finding</th><th>Fix</th></tr></thead><tbody></tbody></table>
+    <h2>Simulation</h2>
+    <div id="simsummary" class="kv-list"></div>
+    <pre id="result">no run yet</pre>
+    <h2>Hierarchical netlist</h2>
+    <pre id="netlist">no compile yet</pre>
+  </section>
+
+  <section class="col wide">
+    <h2>Deliverables</h2>
+    <div class="row">
+      <button data-format="json">project.json</button>
+      <button data-format="bom-csv">bom.csv</button>
+      <button data-format="nets-csv">nets.csv</button>
+      <button data-format="netlist">netlist.cir</button>
+      <button data-format="svg">schematic.svg</button>
+      <button data-format="pdf">schematic.pdf</button>
+    </div>
+    <div id="svgview" class="svgview"></div>
+    <pre id="exportview">pick an export</pre>
+    <h2>Library and licences</h2>
+    <pre id="library">not loaded</pre>
+  </section>
+</main>
+<script src="ui-core.js"></script><script src="project-lab.js"></script>
+</body></html>

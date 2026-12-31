@@ -1,0 +1,19 @@
+* M2 example 8 -- temperature-dependent amplifier *response* (gain and bandwidth vs temperature).
+*   python3 scripts/run_engine.py examples/m2/08-temperature-amplifier-response.cir ac --start 100 --stop 1e8 --points 12 --sweep dec
+*   python3 scripts/run_engine.py examples/m2/08-temperature-amplifier-response.cir temp-sweep --analysis ac \
+*       --sweep-start 255 --sweep-stop 400 --sweep-points 6 --start 1e3 --stop 1e8 --points 8
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=ac  probe=V(OUT) min=0 max=600
+* KUBARA-EXPECT analysis=dc  probe=V(OUT) min=0.5 max=11
+* KUBARA-NOTES Mid-band gain is gm*Rc with gm = Ic/(kT/q): hotter means more collector current
+*   (IS(T)) but also a larger Vt, and TF(T)=TF*theta^1.5 plus CJE(T)/CJC(T) pull the -3 dB corner
+*   down. Both effects come from the same temperature laws the DC analysis uses -- no separate
+*   "AC model" exists in Kubara.
+VCC VCC 0 DC 12
+V1 IN 0 DC 0.7 AC 1
+RB IN B 1k
+RC VCC OUT 2.2k
+Q1 OUT B 0 QA
+.model QA NPN(IS=1e-17 BF=180 NF=1 VAF=100 IKF=0.05 CJE=40p VJE=0.75 MJE=0.35 CJC=5p VJC=0.75 MJC=0.3 TF=500p TR=60n AF=1)
+.temp 27
+.end

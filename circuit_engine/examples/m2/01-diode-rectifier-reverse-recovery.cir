@@ -1,0 +1,18 @@
+* M2 example 1 -- rectification with reverse recovery (charge storage in the transient).
+*
+* KUBARA_NATIVE_ENGINE: yes. Everything below is solved by kubara/ (MNA + Newton + trap
+* integration + the diode's depletion/diffusion charge models).
+*
+* KUBARA-EXPECT analysis=tran probe=V(OUT) min=-1 max=12
+* KUBARA-NOTE Without TT the diode blocks the instant the source reverses. With TT=100n the
+*   stored minority charge must be swept out first: the recovery shows up as a reverse current
+*   through R2 and a notch on V(OUT) near the 50 ns edge.
+* KUBARA-NOTES temperature=300K reference; see examples/m2/04 for the same diode hot.
+V1 IN 0 DC 0 PULSE(-8 8 0 2n 2n 50n 200n)
+RS IN A 20
+D1 A 0 DM
+R2 A 0 1k
+C1 A 0 100p
+.model DM D(IS=1e-15 N=1.0 TT=100n CJO=20p VJ=0.75 M=0.33 FC=0.5)
+.options TNOM=27
+.end

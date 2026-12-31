@@ -12,7 +12,17 @@ PDFs, reads files you attach, and makes files you can download.
 | Whole projects | ZIP |
 | Realistic pictures | only when you set `IMAGE_MODEL` (usually paid) |
 
-It cannot make video.
+It cannot make video from nothing. It can edit an attached video (cut, speed, look, caption, resize, mute), up to 90 seconds.
+
+## Working on its own
+
+- **Shows its plan** and ticks off the steps; **Show the work** opens every tool call with what went in and out.
+- **Corrections while it works:** type them in the box under the answer.
+- **Circuits:** from a netlist, a description or a picture it can draw the schematic, simulate it, show the oscilloscope or Bode plot, check the result against the requirement, and make a PCB, Gerber files and a report (`designer.py`). A pasted netlist is solved even without an AI key. Planning, pictures and descriptions need the AI model.
+- **Helpers:** it can hand at most two sub-tasks per answer to a second model conversation (uses more of the model's quota).
+- **Teach it without code:** add a `.md` file to `knowledge/manuals/` or `knowledge/theory/`.
+- **Self-knowledge:** it reads the manuals; only the signed-in owner can make it read the source code and recent failures.
+- **Kiyando accounts and Ingoma songs** are copied into PostgreSQL (when `DATABASE_URL` is set) and restored after a restart.
 
 ## The tools inside
 

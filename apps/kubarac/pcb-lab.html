@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1421"><title>Kubara PCB Lab — board build, DRC, fab files</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--panel:#142235;--line:#2a4059;--text:#e7eff8;--muted:#91a6bc;--accent:#22c7a5;--warn:#f0b429;--bad:#ef6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+header{height:64px;display:flex;align-items:center;gap:14px;padding:0 22px;background:#101d2e;border-bottom:1px solid var(--line)}
+header .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(140deg,#22c7a5,#146c8f);display:grid;place-items:center;font-weight:800}
+header a{color:inherit;text-decoration:none}header .sub{color:var(--accent);font-size:11px;letter-spacing:1.3px}
+header nav{margin-left:auto;display:flex;gap:8px}header nav a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(420px,1.25fr);gap:16px;padding:18px;max-width:1600px;margin:0 auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font-size:19px;margin:0}h2{font-size:13px;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+textarea{width:100%;min-height:280px;background:#0a1522;border:1px solid var(--line);border-radius:8px;color:#cfe4f5;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+label{display:grid;gap:6px;color:var(--muted);font-size:12px}select,input{background:#0d1928;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:9px 10px;font:inherit}
+button{background:#0d1928;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 14px;font:inherit;cursor:pointer}
+button.go{background:#087e70;border-color:#12a88f;font-weight:700}
+.verdict{margin-top:10px;border-radius:9px;padding:11px 13px;background:#0d1928;border:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px}
+.ok{color:var(--accent)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid #22354c;padding:7px;text-align:left;font-variant-numeric:tabular-nums}th{color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #22354c;padding:7px 0;font-size:13px}
+.kv span:last-child{color:var(--accent);font-weight:600}
+pre{background:#0a1522;border:1px solid var(--line);border-radius:8px;padding:11px;max-height:260px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#a9c7de;white-space:pre-wrap}
+.board svg{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+</style>
+</head><body>
+<header><div class="mark">K</div><div><h1>Kubara PCB Lab</h1>
+<div class="sub">NETLIST TO FAB FILES · v0.12 · DRC + AUDITED GERBER/EXCELLON</div></div>
+<div class="spacer"></div><nav><a href="hdl-lab.html">HDL Lab</a><a href="automation-lab.html">Automation</a>
+<a href="engine-lab.html">Engine Lab</a><a href="index.html">Editor</a></nav></header>
+<main>
+<section><h2>Netlist (Kubara SPICE subset)</h2>
+<textarea id="netlist" spellcheck="false">* Demo board: LED driver with filter. Build, check DRC, fetch audited fab files.
+V1 IN 0 DC 9
+R1 IN LED 330
+D1 LED K KUBARA_D
+C1 K 0 10u
+R2 K 0 1k
+.model KUBARA_D D(IS=1e-15 N=1.0)
+.end</textarea>
+<div class="row"><label>Board W (mil)<input id="bw" value="1800" size="7"></label>
+<label>Board H (mil)<input id="bh" value="1100" size="7"></label>
+<label>Target Z (ohm)<input id="zohm" value="50" size="6"></label>
+<button id="zbtn">Solve trace width</button></div>
+<div class="row"><button id="build" class="go">Build + route + DRC</button>
+<button id="fab">Get fab files</button><button id="downloadset">Download .txt bundle</button></div>
+<div id="verdict" class="verdict"><span>idle — press Build</span></div>
+<h2>Impedance / stackup</h2><pre id="zout">no solve yet (formula is Hammerstad-Jensen microstrip / IPC-2141 stripline; ranges refused, never extrapolated)</pre></section>
+<section><h2>Board preview (SVG from the model)</h2><div id="board" class="board"></div>
+<h2>DRC findings</h2><table id="drc"><thead><tr><th>rule</th><th>got</th><th>want</th><th>message</th></tr></thead><tbody></tbody></table>
+<h2>Fab export audit (each file re-parsed by the tool that wrote it)</h2><pre id="audit">no export yet</pre>
+<h2>Placement / routing stats</h2><div id="stats"></div></section>
+</main>
+<script src="ui-core.js"></script><script src="pcb-lab.js"></script></body></html>

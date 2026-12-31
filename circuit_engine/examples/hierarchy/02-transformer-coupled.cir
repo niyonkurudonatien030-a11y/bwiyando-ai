@@ -1,0 +1,33 @@
+* KUBARA v0.8 example 2 -- mutual coupling and a transformer, expressed in netlist syntax.
+*
+* SPICE's K-line:  K<name> <inductor1> <inductor2> <coupling>.  The sign of k carries the dot
+* convention, so k = -0.99 reverses one winding; |k| > 1 is refused outright, because a
+* coupling coefficient above unity has no physical meaning (the coils would share more flux than
+* exists) and the reflected impedance would go negative.
+*
+* 1 mH primary, 4 mH secondary: the turns ratio is sqrt(4/1) = 2. Verified in tests/test_v08.py
+* against (a) an independent RK4 integration of the coupled loop equations written in the test,
+* (b) the closed-form AC mesh solution (agreement 2.1e-16), and (c) an energy balance on two
+* different report grids.
+*
+* Measured (v0.8, 5 us / 10 ns grid): I(L1) rises to 41.45 mA, I(L2) reaches -9.476 mA and
+* V(S1) peaks at 9.476 V -- the secondary voltage exceeds the 5 V drive, which is the whole
+* point of a transformer, and the negative sign is the chosen dot reference direction.
+* Energy closes: supply 7.4769e-07 J = heat 4.6935e-07 J + field 2.7834e-07 J (+M sign),
+* residual 1.0e-05 relative. Run:
+*   python scripts/run_engine.py examples/hierarchy/02-transformer-coupled.cir tran \
+*       --tstop 5u --tstep 10n --probe i(L2) --probe v(S1)
+*
+* KUBARA-EXPECT analysis=tran probe=V(S1) min=-0.1 max=11.0
+
+VS P1 0 DC 0 AC 1 PULSE(0 5 0 20n 20n 10u 20u)
+L1 P1 N1 1m
+RP N1 0 10
+L2 S1 0 4m
+RL S1 0 1k
+K1 L1 L2 0.99
+
+.ic i(L1)=0
+
+.tran 10n 5u
+.end

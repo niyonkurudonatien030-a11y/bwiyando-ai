@@ -154,6 +154,98 @@ DECLARATIONS: dict[str, tuple[Level, str, str, list[str], str]] = {
         "retained from v0.5 as /api/simulate for cross-checking only",
         "n/a", ["NOT Kubara's engine; absent in this build environment, so nothing in the verification "
          "report depends on it"], "backend.main"),
+    # ---- v0.9 design flow (project base) -------------------------------------------
+    # ---- v0.10 automation and product models ---------------------------------------
+    "automation.studies": (Level.NUMERICALLY_VALIDATED,
+        "T-AUTO-01 (analytic derivatives, structural identity S+S=0), T-AUTO-02 (rational corner "
+        "extrema + seeded reproducibility), T-AUTO-03 (optimiser re-solved at its own answer)",
+        "1e-12 on corner/rational values; 2e-4 relative on central-difference sensitivities (stated "
+        "as truncation of the difference, not fitted)",
+        ["sensitivity and corners assume monotonicity and *verify* it, adding an interior sweep when a "
+         "parameter is non-monotone; Monte Carlo draws are uniform/gaussian over the tolerance band "
+         "declared in the design -- there is no statistical parts database here"],
+        "kubara.automation"),
+    "automation.fault_detection": (Level.INTEGRATION_TESTED,
+        "T-AUTO-03 injects open/short on every named component and classifies what the probes can see",
+        "n/a (5 % default deviation threshold, reported)",
+        ["DC-level fault model only: opens/shorts as extreme values. No intermittent faults, no "
+         "parameter drift, no test-point coverage analysis"],
+        "kubara.automation"),
+    "automation.reliability": (Level.UNIT_TESTED,
+        "tests/test_v10.py checks the arithmetic against hand evaluation of the same formula",
+        "n/a",
+        ["MIL-HDBK-217F STYLE part-count arithmetic with generic educational base rates: NOT a "
+         "qualification, NOT vendor data, no wear-out mechanism, no mission profile integration"],
+        "kubara.automation"),
+    "automation.optimisation": (Level.NUMERICALLY_VALIDATED,
+        "T-AUTO-03: the optimum is re-solved and must reproduce the requested output; the rational "
+        "target is computed independently in the case file",
+        "objective < 1e-8 (V^2); parameter within 2e-5 relative of the exact solution",
+        ["Nelder-Mead on a bounded simplex with penalty walls; unconstrained global optimality is not "
+         "claimed and multimodal objectives are not searched exhaustively"],
+        "kubara.automation"),
+    "product.models": (Level.NUMERICALLY_VALIDATED,
+        "U-PROD-01: battery Thevenin droop, USB VBUS drop, sensor finite-gain stage and the buck's "
+        "switch-closed DC path, each against exact rational arithmetic or a stated closed form",
+        "1e-10 relative against the closed forms",
+        ["every model is labelled simulatable / analytical / structural and states its approximations; "
+         "these are interface and energy models, not vendor device models, and none is hardware-validated",
+         "the buck's 1 MHz hard-switching transient is NOT reproduced by the integrator at tight "
+         "tolerances (carried limitation), so no average-vs-D*Vin claim is made for it",
+         "the LDO has no netlist: a regulator needs clamp equations, which the engine refuses"],
+        "kubara.product"),
+
+    "project.format_v4": (Level.NUMERICALLY_VALIDATED,
+        "tests/test_v09.py migration + round-trip cases; S-EXP-01 export/load equality",
+        "byte-identical after export -> load -> export",
+        ["v1/v2/v3 documents migrate; v3 label-merging across pages becomes cell-scoped, and the "
+         "migration records the affected names instead of choosing a reading for the user"],
+        "kubara.core.project"),
+    "project.hierarchy_capture": (Level.NUMERICALLY_VALIDATED,
+        "Q-PROJ-01..03 (exact rational algebra, rational divider cascades, bisection on the diode "
+        "equation), tests/test_v09.py compile cases",
+        "1e-12 relative on DC node voltages against hand arithmetic",
+        ["ports bind to nets by label or by drawing; a port part object is not needed, and no "
+         "electrical meaning is attached to page geometry",
+         "behavioural sources are usable inside cells, but B-element equations remain refused"],
+        "kubara.project.schematic"),
+    "project.partition": (Level.NUMERICALLY_VALIDATED,
+        "Q-PROJ-04: DC/AC/tran equivalence by matched numeric path after extracting a subcell",
+        "8 * epsilon * scale, derived from reassociation only; measured 1.33e-15 V on the fixture",
+        ["element names inside the new cell change (that is what hierarchy means), so the comparison "
+         "matches by name and reports the renamed set instead of ignoring it"],
+        "kubara.project.partition"),
+    "project.erc": (Level.INTEGRATION_TESTED,
+        "R-ERC-01: every rule has a fixture that breaks exactly that rule, measured as a delta "
+        "against a clean design; R-ERC-02 refuses malformed trees at compile time",
+        "n/a (symbolic verdicts)",
+        ["driver/conflict analysis is structural (pin roles and element kinds), not a solve; a net "
+         "reachable through a passive is treated as driven by design, which is right for analog "
+         "coupling and coarser than a full fault-injection engine"],
+        "kubara.project.erc"),
+    "project.drc": (Level.INTEGRATION_TESTED,
+        "tests/test_v09.py DRC cases + R-ERC-01 fixtures", "n/a",
+        ["geometry rules use symbol bounding boxes; no copper/annular-ring rules yet (that is the "
+         "PCB stage, v0.12)"], "kubara.project.drc"),
+    "project.exports": (Level.INTEGRATED_TESTED if False else Level.INTEGRATION_TESTED,
+        "S-EXP-01: JSON round-trip, BOM/net CSV counts against the compiled design, SVG parsed with "
+        "xml.etree, PDF cross-reference table re-derived from the bytes",
+        "exact for structure; CSV counts matched to the netlist",
+        ["PDF is vector text/lines written by kubara.project.exporters (no dependency, no raster), "
+         "single font set, no layer or OCR support",
+         "no DXF/Fritzing/KiCad import yet -- v0.9 exports Kubara's own format plus CSV/SVG/PDF/netlist"],
+        "kubara.project.exporters"),
+    "project.library_policy": (Level.UNIT_TESTED,
+        "tests/test_v09.py refuse paths outside models/ and unknown files; duplicate/unsupported "
+        "cards raise", "n/a",
+        ["only the two files listed in BUNDLED_FILES may be read; .include/.lib in a netlist remain "
+         "refused (v0.8 policy)"], "kubara.project.library"),
+    "ui.project_manager": (Level.INTEGRATION_TESTED,
+        "project-lab.html + tests/test_v09.py endpoint contract tests (in-process ASGI)",
+        "n/a", ["the screen reads the same API the CLI uses; it is not a canvas editor -- schematic "
+                "drawing/editing UI remains the v0.5 editor, and hierarchy is managed here"],
+        "project-lab.js"),
+
     "ui.schematic_editor": (Level.INTEGRATION_TESTED,
         "v0.5 editor retained; tests/test_release.py checks the wiring and the new engine selector exists",
         "n/a", ["multi-pin symbol rendering still limited in the browser canvas; connectivity is typed in core"],

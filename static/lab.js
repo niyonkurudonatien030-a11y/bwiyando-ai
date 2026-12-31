@@ -263,6 +263,10 @@ const BwiLab = (() => {
     const list = await api("/memory");
     $("mlistmine").replaceChildren(...(list.length ? list.map((m) => el("div", { className: "src" },
       el("p", { textContent: (m.kind === "skill" ? "Skill: " : "") + m.text.slice(0, 300) }),
+      iconBtn("edit", "Change this", () => {
+        const text = prompt("Change what the assistant remembers", m.text);
+        if (text?.trim()) api("/memory/" + m.id, { method: "PUT", json: { text } }).then(memories, fail);
+      }),
       iconBtn("bin", "Forget this", () => api("/memory/" + m.id, { method: "DELETE" }).then(memories, fail)))) : [el("p", { textContent: "Nothing yet. Tell the assistant about yourself, or add it here." })]));
   }
   async function show() {

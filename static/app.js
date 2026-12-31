@@ -158,6 +158,21 @@ function mine(m) {
   box.dataset.id = m.id;
   return box;
 }
+// While it works the person can correct it: the note is read before its next step.
+function noteBox(running) {
+  const input = el("input", { maxLength: 600, placeholder: "Correct or add something while it works" });
+  const said = el("small");
+  const form = el("form", { className: "note" }, input, el("button", { className: "btn", textContent: "Send" }), said);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    try { await api("/chat/note", { json: { turn: running.turn, text } }); input.value = ""; said.textContent = "Sent. It will read it before its next step."; }
+    catch (x) { said.textContent = x.message; }
+  };
+  return form;
+}
+
 function ai() {
   const n = { box: el("div", { className: "ai" }), steps: el("ul", { className: "steps", hidden: true }), wait: el("div", { className: "wait" }, ...Array.from({ length: 5 }, () => el("i"))), body: el("div"), files: el("div", { className: "files", hidden: true }), end: el("div") };
   n.wait.setAttribute("aria-label", "Thinking");
@@ -168,9 +183,24 @@ function ai() {
   n.app = (id) => { const t = tool(id); if (!t) return; n.apps.hidden = false; n.apps.append(toolCard(t)); };
   n.step = (t) => { n.steps.hidden = false; n.steps.append(el("li", { textContent: t })); };
   n.file = (f) => { n.files.hidden = false; n.files.append(fileCard(f)); };
+  // The plan it follows, and the work behind it: every tool it used, with what went in and what came out.
+  n.planBox = el("div", { className: "plan", hidden: true });
+  n.log = el("details", { className: "worklog", hidden: true }, el("summary", { textContent: "Show the work" }));
+  n.runs.before(n.planBox, n.log);
+  n.plan = (p) => {
+    n.planBox.hidden = false;
+    const marks = { todo: "○", doing: "◐", done: "✓", failed: "✗" };
+    n.planBox.replaceChildren(el("p", { textContent: p.understanding }), el("ol", {}, ...p.steps.map((s) => el("li", { className: s.state }, el("b", { textContent: marks[s.state] + " " }), s.text))));
+    n.planBox.dataset.raw = "";
+  };
+  n.work = (w) => {
+    n.log.hidden = false;
+    n.log.append(el("details", {}, el("summary", { textContent: w.tool.replace(/_/g, " ") }), el("pre", { textContent: w.input }), el("pre", { textContent: w.output })));
+  };
   n.text = (t) => n.body.replaceChildren(md(t));
   n.finish = (m) => {
     n.wait.remove();
+    n.note?.remove();
     const x = m.meta || {};
     if (x.taught?.length) n.end.append(el("div", { className: "srcs" }, icon("teach"), "From my training: " + x.taught.join(", ")));
     if (x.sources?.length) n.end.append(el("div", { className: "srcs" }, icon("globe"), ...x.sources.filter((s) => /^https?:/.test(s.url)).slice(0, 6).map((s) => el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", textContent: s.title || s.url }))));
@@ -194,7 +224,7 @@ function draw() {
   document.body.classList.toggle("empty", !S.msgs.length);
   $("msgs").replaceChildren(...S.msgs.map((m) => {
     if (m.role === "user") return mine(m);
-    const n = ai(); (m.meta.steps || []).forEach(n.step); (m.meta.runs || []).forEach(n.run); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); (m.meta.apps || []).forEach(n.app); n.finish(m);
+    const n = ai(); (m.meta.steps || []).forEach(n.step); (m.meta.runs || []).forEach(n.run); if (m.meta.plan) n.plan(m.meta.plan); (m.meta.work || []).forEach(n.work); if (m.content) n.text(m.content); (m.meta.files || []).forEach(n.file); (m.meta.apps || []).forEach(n.app); n.finish(m);
     return n.box;
   }));
 }
@@ -227,7 +257,9 @@ async function ask({ text = "", files = null, redo = null }) {
         const e = JSON.parse(p.slice(6));
         if (e.t === "start") { m.id = q.dataset.id = e.user_id; if (!chat && S.msgs === msgs) { S.chat = e.chat_id; history.replaceState(null, "", "#" + e.chat_id); loadList(); } }
         else if (e.t === "text") { out.content += e.v; timer ??= setTimeout(paint, 70); }
-        else if (e.t === "step") { n.step(e.v); stick(); }
+        else if (e.t === "step") { n.step(e.v); if (!n.note) n.end.before(n.note = noteBox(stop)); stick(); }
+        else if (e.t === "plan") { n.plan(e.v); if (!n.note) n.end.before(n.note = noteBox(stop)); stick(); }
+        else if (e.t === "work") { n.work(e.v); stick(); }
         else if (e.t === "file") { made = true; n.file(e.v); stick(); }
         else if (e.t === "run") { made = true; const card = n.run({ ...e, status: "Starting…" }); stick(); BwiLab.job(e, card, () => !!stop.halted); }
         else if (e.t === "app") { made = true; n.app(e.v); stick(); }

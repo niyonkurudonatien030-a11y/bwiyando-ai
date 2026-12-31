@@ -1,0 +1,13 @@
+* M2 example 7 -- thermal instability, reported as instability (no fictitious operating point).
+*   python3 scripts/run_engine.py examples/m2/07-thermal-runaway.cir dc --self-heating
+* KUBARA_NATIVE_ENGINE: yes
+* KUBARA-EXPECT analysis=dc probe=V(A) min=-1 max=40
+* KUBARA-NOTES 0.85 V across a junction with 20000 K/W has no self-consistent solution: dP/dT*Rth
+*   exceeds one, so the coupled solver raises ConvergenceError naming thermal runaway instead of
+*   iterating 40 times and publishing a temperature. That refusal is the feature -- THR-K-03 asserts
+*   it, and asserts the same netlist still solves with no thermal path attached.
+V1 A 0 DC 0.85
+D1 A 0 PW THJA=20000 CTH=0.01
+.model PW D(IS=1e-15 N=1.0 EG=1.11 XTI=3)
+.temp 27
+.end

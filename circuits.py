@@ -92,6 +92,13 @@ def verification():
         return Response(f.read(), mimetype="application/json")
 
 
+@bp.route(API + "<any(pcb, hdl, automation, project):area>/<path:rest>", methods=["GET", "POST"])
+def lab(area, rest):
+    G["me"]()
+    body = G["body"]() if request.method == "POST" else None
+    return _reply("api", {"method": request.method, "path": f"/api/{area}/{rest}", "body": body})
+
+
 # What the assistant may call by itself.
 TOOL = {"type": "function", "function": {"name": "simulate_netlist", "description":
         "Solve a SPICE-style netlist with Kubara Circuits, the founder's own engine, and get node voltages or waveform values. "

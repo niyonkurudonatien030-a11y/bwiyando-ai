@@ -76,7 +76,12 @@ function renderVerification(v, analysis) {
       ["failed points", (v.failed_points || []).length, (v.failed_points || []).length ? "bad" : "ok"],
       ["sweep", v.sweep_type || "—"],
       ["charge models", v.charge_models_active ? "on" : "off", v.charge_models_active ? "ok" : "warn"],
-      ["dc gain cross-check", v.dc_gain_check || "—"]);
+      ["dc gain cross-check", !v.dc_gain_check ? "—" : v.dc_gain_check.checked
+        ? (v.dc_gain_check.consistent ? "checked, worst rel err " + fmt(v.dc_gain_check.worst_rel_err)
+           : "MISMATCH worst rel err " + fmt(v.dc_gain_check.worst_rel_err))
+        : "not checked: " + (v.dc_gain_check.reason || "no reason given"),
+        !v.dc_gain_check ? "warn" : v.dc_gain_check.checked
+          ? (v.dc_gain_check.consistent ? "ok" : "bad") : "warn"]);
   } else {
     fields.push(["converged", v.converged ? "yes" : "NO", v.converged ? "ok" : "bad"],
       ["newton iterations", v.iterations ?? "—"], ["strategy", v.strategy || "—"],
@@ -339,7 +344,7 @@ async function run() {
   const analysis = $("analysis").value;
   const settings = physicsSettings();
   const p1 = $("p1").value.trim(), p2 = $("p2").value.trim();
-  if (analysis === "tran") { settings.tstop = p1; settings.tstep = p2; settings.method = $("method").value; settings.reltol = 1e-9; }
+  if (analysis === "tran") { settings.tstop = p1; settings.tstep = p2; settings.method = $("method").value; }
   if (analysis === "ac") { settings.start = p1; settings.stop = p2; settings.points = 40; settings.sweep = "dec"; }
   if (analysis === "dc-sweep") { settings.start = p1; settings.stop = p2; settings.points = 25; settings.source = ($("sweepSource") || {}).value || undefined; }
   if ($("thermalMode").value === "coupled") {

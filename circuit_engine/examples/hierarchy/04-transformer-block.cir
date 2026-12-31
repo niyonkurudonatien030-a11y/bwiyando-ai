@@ -1,0 +1,41 @@
+* KUBARA v0.8 example 4 -- a transformer written as a reusable block, with its own energy proof.
+*
+* This is the combination that had to work for hierarchy to be worth having: the coupling lives
+* INSIDE the subcircuit (K1 names the block's local coils), the block is instantiated twice, and
+* each instance keeps its own flux. A K line is bookkeeping rather than an element, so it is
+* recorded against the instance path (X1/K1) and resolved to the flattened coil names (LX1_1,
+* LX1_2) rather than getting an element row of its own.
+*
+* Both windings are referenced: the secondary carries a 1 Meg bleed, because a galvanically
+* isolated winding has no DC path to the reference node and the engine correctly refuses to invent
+* node voltages for it. That bleed is the winding-to-core insulation resistance of a real
+* transformer; it is included in the balance below rather than treated as a workaround.
+*
+* Verified in tests/test_v08.py: two-loop energy balance (supplied = field + ohmic heat) to 1e-6
+* on a 100 ns grid and 1.7e-7 on 25 ns, both winding currents against an RK4 integration written
+* independently in that file, and AC gain against closed-form mesh analysis to 1e-12.
+*
+* KUBARA-EXPECT analysis=tran probe=V(S1) min=-1.0 max=11.0
+
+.subckt transformer p1 p2 s1 s2 lp=1m ls=4m k=0.99 rp=10 rs=1
+L1 p1 n1 {lp}
+L2 s2 n2 {ls}
+K1 L1 L2 {k}
+Rp n1 p2 {rp}
+Rs n2 s1 {rs}
+.ends
+
+* two independent drives, 10 us apart, to prove the instances do not share magnetic history
+VA A1  0  DC 0 PULSE(0 5 2u 200n 200n 20u 40u)
+VB B1  0  DC 0 PULSE(0 5 12u 200n 200n 20u 40u)
+
+X1 A1 0 SA1 SA2 transformer
+X2 B1 0 SB1 SB2 transformer k=0.95 rp=22
+
+RLA SA1 SA2 1k
+RLB SB1 SB2 1k
+RBA SA2 0 1Meg
+RBB SB2 0 1Meg
+
+.tran 200n 60u
+.end

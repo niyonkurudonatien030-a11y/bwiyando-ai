@@ -1,0 +1,10 @@
+* Kubara mixed-signal bridge template: the VBRIDGE0 card is replaced every co-simulation
+* round by the chopper's real switching instants (PWL 0..Vdd, built by kubara.hdl.mixed).
+VBRIDGE0 gate 0 PWL(0 0 1e-12 0)
+Rg gate cap 1k
+Rd cap 0 10k
+Cf cap 0 100n
+* tau = (Rg||Rd)*Cf ~= 90.9 us; period 8 us -> smoothing.  Steady-state V(cap) mean is set by
+* linearity: duty*Vdd * Rd/(Rg+Rd) = (3/8*3.3)*(10/11) = 1.125 V.  Hand value, not fitted.
+.tran 100n 800u
+.end

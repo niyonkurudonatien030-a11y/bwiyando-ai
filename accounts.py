@@ -175,6 +175,17 @@ def memory_add():
     return jsonify(ok=True)
 
 
+@bp.put("/api/memory/<mid>")
+def memory_edit(mid):
+    a = _mine()
+    text = str(G["body"]().get("text", "")).strip().replace("\x00", "")
+    old = db.one("SELECT kind FROM memory WHERE id=? AND owner=?", mid, a["id"])
+    if not old or not text:
+        raise G["Problem"]("Write something short.")
+    db.run("UPDATE memory SET text=? WHERE id=? AND owner=?", text[:4000 if old["kind"] == "skill" else LONG], mid, a["id"])
+    return jsonify(ok=True)
+
+
 @bp.delete("/api/memory/<mid>")
 def memory_delete(mid):
     db.run("DELETE FROM memory WHERE id=? AND owner=?", mid, _mine()["id"])

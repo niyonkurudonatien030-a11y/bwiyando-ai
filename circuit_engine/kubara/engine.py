@@ -33,7 +33,7 @@ from .netlist.parser import parse_netlist, set_analysis_temperature
 __all__ = ["EngineResult", "run", "native_version", "ENGINE_NAME"]
 
 ENGINE_NAME = "kubara-native"
-ENGINE_VERSION = "0.8.0"
+ENGINE_VERSION = "0.12.0"
 
 
 @dataclass
@@ -223,6 +223,10 @@ def run(text: str, analysis: str = "dc", *, models: dict[str, Model] | None = No
             "diagnostics": solution.diagnostics,
             "stop_time_source": stop_source,
         }
+        # Every accepted step passed Newton, but a run that stopped early did not converge
+        # over the interval that was asked for.
+        result.verification["converged"] = not solution.diagnostics.get("truncated_before_stop")
+        result.verification["matrix_size"] = prepared.size
         result.ok = len(solution.time) > 1
         # Silence is the failure mode being designed out here. A truncated transient is not a wrong
         # answer -- everything it did compute is valid -- but returning 20 % of a waveform without
@@ -340,19 +344,66 @@ def _dc_gain_consistency(prepared, bias, ac_result) -> dict:
     This is an internal cross-check between two independent code paths (nonlinear Newton
     vs complex small-signal), which catches AC stamping errors that a single-path test
     cannot see.
+
+    Method: perturb the single AC-stamped voltage source's DC value by +/- ``delta`` and
+    re-solve the *nonlinear* DC operating point; the secant slope d(probe)/d(stimulus) is an
+    independent measurement of the same quantity the AC solver computes as a phasor
+    magnitude at low frequency.  It is only fair to compare when the sweep reaches low
+    enough frequency (guard below), the stimulus is unique (superposition across several AC
+    sources is not cross-checked -- stated, not hidden), and each solver run converged.
+    A disagreement is reported with its size; nothing here rounds a mismatch away.
     """
     if not ac_result.frequencies or ac_result.frequencies[0] > 1.0:
         return {"checked": False, "reason": "sweep does not reach low enough frequency"}
-    out = {}
+    drivers = [e for e in prepared.circuit.elements
+               if e.kind == "V" and getattr(e.waveform, "ac", None) not in (None, 0, 0.0)]
+    if not drivers:
+        return {"checked": False, "reason": "no AC stimulus in the netlist; nothing to compare"}
+    if len(drivers) > 1:
+        return {"checked": False,
+                "reason": f"{len(drivers)} AC sources; superposition is not cross-checked by this path"}
+    source = drivers[0]
+    amp = abs(complex(source.waveform.ac))
+    base = source.waveform.dc
+    delta = 1e-4 * max(1.0, abs(base))
+
+    def op_point(shift: float) -> dict | None:
+        source.waveform.dc = base + shift
+        try:
+            perturbed = DCSolver(prepared).solve()
+        except (KubaraError, ConvergenceError):
+            return None
+        finally:
+            source.waveform.dc = base
+        if not perturbed.converged:
+            return None
+        return perturbed.node_voltages
+
+    low = op_point(-delta)
+    high = op_point(+delta)
+    if low is None or high is None:
+        return {"checked": False, "reason": "DC perturbation runs did not converge",
+                "driver": source.name}
+
+    rows, worst = {}, 0.0
     for name, magnitudes in ac_result.magnitudes.items():
-        if not name.startswith("V("):
+        if not name.startswith("V(") or not magnitudes:
             continue
         node = name[2:-1]
-        if node not in bias:
+        if node not in low or node not in high:
             continue
-        out[name] = {"ac_at_first_point": magnitudes[0]}
-    return {"checked": True, "note": "compare against a finite-difference DC sensitivity",
-            "values": out}
+        ac_value = magnitudes[0] / amp
+        dc_value = (high[node] - low[node]) / (2.0 * delta)
+        scale = max(abs(ac_value), abs(dc_value))
+        rel = abs(ac_value - dc_value) / scale if scale > 1e-9 else abs(ac_value - dc_value)
+        rows[name] = {"ac_low_f": ac_value, "dc_sensitivity": dc_value, "rel_err": rel}
+        worst = max(worst, rel)
+    tolerance = 1e-2          # secant-vs-tangent curvature + residual noise; a stamping bug is O(1)
+    return {"checked": True, "driver": source.name, "stimulus_ac_amplitude": amp,
+            "dc_delta_volts": delta, "frequency_first_hz": ac_result.frequencies[0],
+            "method": "central-difference nonlinear DC sensitivity vs first AC point",
+            "rows": rows, "worst_rel_err": worst, "tolerance": tolerance,
+            "consistent": worst <= tolerance and bool(rows)}
 
 
 def _jsonable(value):
