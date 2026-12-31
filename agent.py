@@ -55,6 +55,8 @@ PROMPT = ("\n\nWorking on your own\n"
           "search the web for parts when the web is on, propose components with reasons, then design the parts that can be simulated and "
           "say which cannot.\n"
           "- Never claim a result, a file or a test that a tool did not return.\n"
+          "- A circuit is only simulated when the engine solves its netlist (design_circuit, simulate_netlist, solve_circuit, kubara_dc/ac/tran). "
+          "Curves typed in as formulas or constants are illustrations: never call them a simulation or use them to say a design is correct.\n"
           "- When the person adds a note while you work, follow it and change the plan.")
 
 
