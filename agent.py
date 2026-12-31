@@ -28,7 +28,7 @@ DESIGN = _fn("design_circuit", "Draw and simulate a circuit by yourself from a S
              "PCB, Gerbers, a .kubara drawing when possible, and a report. Always give expect with the requirement's numbers, read the checks, "
              "and if one fails change the values and call again. Node 0 is ground; diodes and transistors need .model lines.",
              {"title": S, "netlist": S, "analysis": {"type": "string", "enum": ["dc", "tran", "ac"]},
-              "tstop": S, "tstep": S, "start": S, "stop": S, "pcb": {"type": "boolean"},
+              "tstop": {**S, "description": "End time of a transient, e.g. 200m. Always give it: long enough to reach steady state."}, "tstep": S, "start": S, "stop": S, "pcb": {"type": "boolean"},
               "expect": {"type": "array", "items": {"type": "object", "properties": {
                   "node": S, "measure": {"type": "string", "enum": ["last", "max", "min", "mean", "pp"]},
                   "target": S, "tolerance_pct": {"type": "number"}}, "required": ["node", "target"]}}}, ["title", "netlist", "analysis"])
@@ -82,6 +82,10 @@ def plan(args):
 
 def design(args, ctx):
     analysis = args.get("analysis", "dc")
+    if analysis == "tran":     # models often name the end time "stop"
+        args = {**args, "tstop": args.get("tstop") or args.get("stop") or "10m", "tstep": args.get("tstep") or args.get("step")}
+        if not args["tstep"]:
+            args["tstep"] = f"{designer.value(args['tstop']) / 2000:.6g}"
     files, report = designer.design(str(args["netlist"]), analysis, {k: args[k] for k in ("tstop", "tstep", "start", "stop") if args.get(k)},
                                     args.get("title", "Circuit"), args.get("expect"), args.get("pcb", True) is not False)
     for name, data in files.items():

@@ -277,6 +277,8 @@ def design(netlist, analysis="dc", settings=None, title="Circuit", expect=None, 
         shown = {k: v for k, v in series.items() if k.startswith("V(") and v}
         if shown:
             files[f"{stem}-waveforms.svg"] = scope(xs, shown, analysis == "ac", title)
+        if analysis == "tran":
+            report["simulated_time"] = f"0 to {_si(xs[-1], 's')}; min and max include the start-up"
         report["signals"] = {k: {"min": min(v), "max": max(v), "last": v[-1]} for k, v in list(shown.items())[:10]}
         if analysis == "ac":
             report["corner_minus_3dB"] = {}

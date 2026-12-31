@@ -123,6 +123,11 @@ assert svg.startswith("<svg") and "GND" in svg
 assert designer.value("4.7k") == 4700 and designer.value("2meg") == 2e6 and abs(designer.value("5m") - 0.005) < 1e-12
 print("schematic: ok")
 
+import agent  # noqa: E402
+told = json.loads(agent.design({"netlist": NETLIST, "analysis": "tran", "stop": "200 ms", "pcb": False}, {"owner": "t", "chat_id": "x", "files": [], "apps": [], "admin": True}))
+assert told["simulated_time"].startswith("0 to 200 ms"), told["simulated_time"]
+print("end time under another name: ok")
+
 # PCB, HDL, automation and project labs answer
 for path in ("pcb/health", "hdl/examples", "automation/models", "project/examples"):
     assert c.get("/apps/kubarac/api/" + path).status_code == 200, path
