@@ -35,6 +35,7 @@ import filemaker  # noqa: E402
 import hub  # noqa: E402
 import ikiyando  # noqa: E402
 import lab  # noqa: E402
+import pie_app  # noqa: E402
 import llm  # noqa: E402
 import local  # noqa: E402
 import tools  # noqa: E402
@@ -605,6 +606,18 @@ def talk():
             except Exception:  # help for the answer, never a reason to stop
                 app.logger.exception("local")
             found = brain.search(text, 6) if text else []
+            if text and not files and not llm.ready():     # programming help that needs no model
+                try:
+                    built = pie_app.offline(text)
+                except Exception:
+                    app.logger.exception("pie")
+                    built = None
+                if built:
+                    answer.append(built)
+                    yield send(t="text", v=built)
+                    ctx["apps"].append("pie")
+                    yield send(t="app", v="pie")
+                    return
             if own and not files and not (sandbox and llm.ready() and PROGRAM.search(text)) and (own["kind"] == "maths" and not own["more"] or not llm.ready()):
                 yield from from_memory(own, found, answer, ctx, send)
                 return
@@ -614,7 +627,7 @@ def talk():
             msgs = [{"role": "system", "content": system_prompt(found, web, admin, words, local.passages(own) if own else "",
                                                          accounts.for_prompt(uid) if member else None, sandbox)}] + history(
                 cid, uid, (old["created"], {"role": "user", "content": text, "meta": json.dumps({"files": files})}) if again else None)
-            kit = tools.available(web, admin) + ([LEARN] if admin else []) + [circuits.TOOL] + (lab.TOOLS if sandbox else []) + ([REMEMBER] if member else [])
+            kit = tools.available(web, admin) + ([LEARN] if admin else []) + [circuits.TOOL, pie_app.TOOL] + (lab.TOOLS if sandbox else []) + ([REMEMBER] if member else [])
             for step in range(MAX_STEPS):
                 reply, fresh = None, step > 0
                 for piece in llm.stream(msgs, kit if step < MAX_STEPS - 1 else None):
@@ -641,7 +654,7 @@ def talk():
                         args = json.loads(call["function"]["arguments"] or "{}")
                         if not isinstance(args, dict):
                             raise ValueError("Arguments must be an object.")
-                        what = f"Learning “{str(args.get('question'))[:80]}”" if name == "learn" else "Remembering" if name == "remember" else "Simulating in Kubara Circuits" if name == "simulate_netlist" else tools.label(name, args)
+                        what = f"Learning “{str(args.get('question'))[:80]}”" if name == "learn" else "Remembering" if name == "remember" else "Simulating in Kubara Circuits" if name == "simulate_netlist" else "Checking the code" if name == "check_code" else tools.label(name, args)
                         if name not in lab.NAMES:
                             steps.append(what)
                             yield send(t="step", v=what)
@@ -662,6 +675,8 @@ def talk():
                             seen += pictures
                             runs.append({"purpose": task["purpose"], "code": task.get("code", ""), **record})
                             yield send(t="ran", v=runs[-1])
+                        elif name == "check_code":
+                            result = pie_app.tool(args)
                         elif name == "simulate_netlist":
                             result = circuits.tool(args)
                         elif name == "remember":
@@ -925,6 +940,8 @@ def train_model():
 hub.install(app, me=me, owner=owner_only, file=my_file, Problem=Problem, today=today, access=ACCESS)
 accounts.G.update(Problem=Problem, body=body, by_address=by_address, today=today, try_again=try_again, tries_ok=tries_ok)
 circuits.G.update(me=me, body=body)
+pie_app.G.update(me=me, body=body)
+app.register_blueprint(pie_app.bp)
 app.register_blueprint(circuits.bp)
 lab.G.update(Problem=Problem, body=body, me=me, static=app.send_static_file)
 app.register_blueprint(accounts.bp)

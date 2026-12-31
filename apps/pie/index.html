@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bwiyando PIE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Bwiyando PIE</h1><p>Programming help that works without an AI key</p></header>
+<nav aria-label="Sections">
+  <button data-tab="ask" aria-pressed="true">Ask</button>
+  <button data-tab="search">Examples</button>
+  <button data-tab="learn">Academy</button>
+</nav>
+<main>
+  <section id="ask">
+    <label for="language">Language</label>
+    <select id="language"><option value="">Auto</option><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option></select>
+    <label for="message">Your request (English, Kinyarwanda, French or Kiswahili)</label>
+    <textarea id="message" rows="2" placeholder="Write a C program for the average of five marks"></textarea>
+    <label for="code">Your code (optional: to explain, debug or convert)</label>
+    <textarea id="code" rows="6" spellcheck="false" autocapitalize="off"></textarea>
+    <label class="inline"><input type="checkbox" id="run"> Run it if this server can</label>
+    <button id="send" class="primary">Send</button>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+  <section id="search" hidden>
+    <label for="q">Search the examples</label>
+    <input id="q" type="search" placeholder="loops, pointers, forms, joins">
+    <div id="results"></div>
+  </section>
+  <section id="learn" hidden><div id="courses"></div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

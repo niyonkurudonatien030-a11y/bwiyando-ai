@@ -49,6 +49,8 @@ CATALOG = [dict(zip(("id", "name", "about", "about_rw", "group", "color", "opens
      "Imibare ya gihanga muri browser: scripts zisa na MATLAB, ibishushanyo, isesengura ry'inziga na transistor, signals, control n'ibyuma bya digital.", "Engineering", "blue", ["m"]),
     ("kubarac", "Kubara Circuits", "Draw schematics, simulate them with Donatien's own analog and digital engines, and study waveforms, logic and device models.",
      "Shushanya inziga, uzigerageze na engines za Donatien za analog na digital, urebe waveforms, logic n'imiterere y'ibyuma.", "Engineering", "green", []),
+    ("pie", "Bwiyando PIE", "Programming help that works without an AI key: examples, debugging, web projects and courses for C, C++, Python, JavaScript, HTML, CSS and SQL.",
+     "Ubufasha mu kwandika porogaramu budasaba urufunguzo rwa AI: ingero, gukosora amakosa, imishinga y'imbuga n'amasomo ya C, C++, Python, JavaScript, HTML, CSS na SQL.", "Engineering", "blue", []),
     ("indimi", "Indimi", "Write and run code in 42 languages, with Python windows, charts and turtle.",
      "Andika kandi ukoreshe kode mu ndimi 42, harimo Python ifite windows, charts na turtle.", "Engineering", "green", CODE + ["html", "htm"]),
     ("p61", "Bwiyando P61", "The screens of the digital piano you can build.", "Amashusho ya piano ya elegitoroniki ushobora kwiyubakira.",
@@ -99,6 +101,7 @@ POLICY = {
     "ifoto": "default-src 'self'; " + FONTS + "img-src 'self' blob: data:; " + SAFE,
     "kubara": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; " + SAFE,
     "kubarac": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; " + SAFE,
+    "pie": "default-src 'self'; script-src 'self'; style-src 'self'; " + SAFE,
     "inkoranya": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " + SAFE,
     "kiyando": "default-src 'self'; script-src 'self' 'unsafe-inline'; " + FONTS + "img-src 'self' data:; " + SAFE,
 }

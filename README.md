@@ -181,3 +181,5 @@ Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), D
 - Set `DATABASE_URL` (PostgreSQL) on Render, or accounts and memory are lost when the server restarts.
 - **Kubara Lab** (`apps/kubara/`) is a tool under Tools. It runs wholly in the browser; `.m` files made or attached in the chat open in it.
 - **Kubara Circuits** (`apps/kubarac/` pages, `circuit_engine/`) solves netlists on the server, each in a short-lived process with time and memory limits. ngspice is not needed.
+
+**Bwiyando PIE** (`pie_app.py`, `pie_engine/`, `apps/pie/`): programming help without a model key. It never runs programs on the server.
