@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.15.0",
   "notice": "Educational model library. Generic model cards are approximations, not manufacturer-qualified models.",
   "families": [
     {
@@ -91,27 +91,27 @@
           "id": "2N2222",
           "name": "2N2222 NPN",
           "kind": "spice-model",
-          "status": "model-card-available-pin-symbol-needed",
+          "status": "included-model-symbol",
           "model": "KUBARA_2N2222",
           "pins": [
-            "Collector",
-            "Base",
-            "Emitter"
+            "1: Emitter",
+            "2: Base",
+            "3: Collector"
           ],
-          "notes": "Model card is supplied; current 2-terminal schematic symbol cannot yet represent all three terminals correctly."
+          "notes": "3-pin symbol in the registry (TO-92 flat-face 1=E 2=B 3=C: onsemi/Fairchild PN2222A drawing). Disagreement, stated: the onsemi P2N2222A page and BC547-family parts are C-B-E -- check the body marking. Educational model card."
         },
         {
           "id": "2N3906",
           "name": "2N3906 PNP",
           "kind": "spice-model",
-          "status": "model-card-available-pin-symbol-needed",
+          "status": "included-model-symbol",
           "model": "KUBARA_2N3906",
           "pins": [
-            "Collector",
-            "Base",
-            "Emitter"
+            "1: Emitter",
+            "2: Base",
+            "3: Collector"
           ],
-          "notes": "Model card is supplied; requires a proper 3-pin symbol before schematic simulation."
+          "notes": "3-pin symbol present; TO-92 numbering follows the common PN-series drawing. Verify against the manufacturer page for the exact marking before board fab."
         }
       ]
     },
@@ -123,29 +123,27 @@
           "id": "2N7000",
           "name": "2N7000 NMOS",
           "kind": "spice-model",
-          "status": "model-card-available-pin-symbol-needed",
+          "status": "included-model-symbol",
           "model": "KUBARA_2N7000",
           "pins": [
-            "Drain",
-            "Gate",
-            "Source",
-            "Bulk"
+            "1: Source",
+            "2: Gate",
+            "3: Drain (+4th bulk terminal exists only on 4-terminal packages)"
           ],
-          "notes": "Model card is supplied; requires a proper 4-terminal symbol and pin mapping."
+          "notes": "4-terminal symbol in the registry; numbers are the onsemi 2N7000 TO-92 (Style 22) drawing. Philips/Nexperia SOT54 pins are D-G-S -- verify the maker. Bulk binds to no pad on TO-92."
         },
         {
           "id": "BS170",
           "name": "BS170 NMOS",
           "kind": "spice-model",
-          "status": "model-card-available-pin-symbol-needed",
+          "status": "included-model-symbol",
           "model": "KUBARA_BS170",
           "pins": [
-            "Drain",
-            "Gate",
-            "Source",
-            "Bulk"
+            "1: Drain",
+            "2: Gate",
+            "3: Source (+bulk on 4-terminal packages)"
           ],
-          "notes": "Generic educational approximation; requires a proper 4-terminal symbol."
+          "notes": "4-terminal symbol present; TO-92 BS170 numbers are D-G-S. Generic educational approximation."
         }
       ]
     },
@@ -159,14 +157,16 @@
           "kind": "subcircuit",
           "status": "placeholder",
           "pins": [
-            "Offset+",
-            "Inverting",
-            "Non-inverting",
-            "V-",
-            "V+",
-            "Output"
+            "1: OFFSET_N1",
+            "2: IN-",
+            "3: IN+",
+            "4: V-",
+            "5: OFFSET_N2",
+            "6: OUT",
+            "7: V+",
+            "8: NC"
           ],
-          "notes": "Needs manufacturer/validated subcircuit and a six-pin symbol."
+          "notes": "Real 8-pin DIP08 symbol with datasheet numbers (TI SNOSC25). Visual only: schematic draws/nets/PDF and PCB pads work; SPICE simulation is blocked until a validated macromodel lands."
         },
         {
           "id": "LM358",
@@ -174,16 +174,16 @@
           "kind": "subcircuit",
           "status": "placeholder",
           "pins": [
-            "A+",
-            "A-",
-            "Aout",
-            "B+",
-            "B-",
-            "Bout",
-            "V-",
-            "V+"
+            "1: Aout",
+            "2: A-",
+            "3: A+",
+            "4: V-",
+            "5: B+",
+            "6: B-",
+            "7: Bout",
+            "8: V+"
           ],
-          "notes": "Needs dual-amplifier subcircuit and eight-pin symbol."
+          "notes": "Package pinout recorded for reference; the symbol library ships the single lm741/ne555-style DIPs -- a dual-amplifier symbol is not yet included."
         },
         {
           "id": "NE555",
@@ -191,16 +191,16 @@
           "kind": "subcircuit",
           "status": "placeholder",
           "pins": [
-            "GND",
-            "TRIG",
-            "OUT",
-            "RESET",
-            "CTRL",
-            "THRESH",
-            "DISCH",
-            "VCC"
+            "1: GND",
+            "2: TRIG",
+            "3: OUT",
+            "4: RESET",
+            "5: CTRL",
+            "6: THRES",
+            "7: DISCH",
+            "8: VCC"
           ],
-          "notes": "Needs validated timer subcircuit and eight-pin symbol."
+          "notes": "Real 8-pin DIP symbol (TI SLFS022 numbers; CTRL is TI's 'CONT'). Visual only: simulation blocked with a clear message until a validated timer model lands."
         }
       ]
     },
@@ -214,9 +214,22 @@
           "kind": "digital-model",
           "status": "logic-lab-only",
           "pins": [
-            "14-pin DIP"
+            "1: 1A",
+            "2: 1B",
+            "3: 1Y",
+            "4: 2A",
+            "5: 2B",
+            "6: 2Y",
+            "7: GND",
+            "8: 3Y",
+            "9: 3A",
+            "10: 3B",
+            "11: 4Y",
+            "12: 4A",
+            "13: 4B",
+            "14: VCC"
           ],
-          "notes": "Boolean gate functions are available in Logic Lab; timing/electrical-level SPICE model not included."
+          "notes": "Real 14-pin DIP symbol with every datasheet pin drawn and connectable (TI SN74HC00 / NXP: pin 8 is 3Y -- gate 3 occupies 8..10). Visual only in simulation; Boolean behaviour is Logic Lab's level."
         },
         {
           "id": "74HC04",
@@ -224,9 +237,22 @@
           "kind": "digital-model",
           "status": "logic-lab-only",
           "pins": [
-            "14-pin DIP"
+            "1: 1A",
+            "2: 1Y",
+            "3: 2A",
+            "4: 2Y",
+            "5: 3A",
+            "6: 3Y",
+            "7: GND",
+            "8: 4Y",
+            "9: 4A",
+            "10: 5Y",
+            "11: 5A",
+            "12: 6Y",
+            "13: 6A",
+            "14: VCC"
           ],
-          "notes": "Logic-level function planned; electrical timing model not included."
+          "notes": "Package pinout recorded for reference; a hex-inverter DIP symbol is a stage-4 library item."
         }
       ]
     }

@@ -86,7 +86,7 @@ print(f"questions about the apps: {len(CASES) - len(bad)} of {len(CASES)}")
 assert len(bad) <= 2
 
 for q, ids in {"open ingazi": ["ingazi"], "fungura calculator": ["calculator"], "Mfungurira Akera": ["akera"], "open Ingazi and AmataShield": ["ingazi", "amatashield"],
-               "please open the circuit simulator": ["circuit"], "ndashaka gufungura ingoma": ["ingoma"], "open calculater": ["calculator"], "ifoto": ["ifoto"],
+               "please open the circuit simulator": ["kubarac"], "open the circuit animator": ["circuit"], "ndashaka gufungura ingoma": ["ingoma"], "open calculater": ["calculator"], "ifoto": ["ifoto"],
                "open my dictionary": ["inkoranya"], "nyereka impanzi": ["impanzi"]}.items():
     assert local.answer(q)["apps"] == ids and local.answer(q)["kind"] == "open", (q, local.answer(q))
 for q in ("how do I open an account in ingazi", "open a page for my company", "I want to sell milk", "what is a circuit", "ndashaka indimi nyinshi zo kwiga"):

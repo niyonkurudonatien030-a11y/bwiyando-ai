@@ -1,6 +1,6 @@
 {
   "format": "kubara.project",
-  "version": 4,
+  "version": 5,
   "projectName": "v0.9 example 05: flat RC ladder (partition this)",
   "symbols": [
     {
@@ -349,21 +349,21 @@
           "name": "COLLECTOR",
           "role": "passive",
           "x": 40,
-          "y": -25
+          "y": -20
         },
         {
-          "number": "1",
+          "number": "2",
           "name": "BASE",
           "role": "input",
           "x": 0,
           "y": 0
         },
         {
-          "number": "2",
+          "number": "1",
           "name": "EMITTER",
           "role": "passive",
           "x": 40,
-          "y": 25
+          "y": 20
         }
       ]
     },
@@ -380,25 +380,25 @@
       "provenance": "Kubara original",
       "pins": [
         {
-          "number": "3",
+          "number": "1",
           "name": "COLLECTOR",
           "role": "passive",
           "x": 40,
-          "y": 25
+          "y": 20
         },
         {
-          "number": "1",
+          "number": "2",
           "name": "BASE",
           "role": "input",
           "x": 0,
           "y": 0
         },
         {
-          "number": "2",
+          "number": "3",
           "name": "EMITTER",
           "role": "passive",
           "x": 40,
-          "y": -25
+          "y": -20
         }
       ]
     },
@@ -409,38 +409,38 @@
         0,
         -20,
         40,
-        20
+        40
       ],
       "license": "MIT",
       "provenance": "Kubara original",
       "pins": [
         {
-          "number": "4",
+          "number": "3",
           "name": "DRAIN",
           "role": "passive",
           "x": 40,
-          "y": -25
+          "y": -20
         },
         {
-          "number": "1",
+          "number": "2",
           "name": "GATE",
           "role": "input",
           "x": 0,
           "y": 0
         },
         {
-          "number": "2",
+          "number": "1",
           "name": "SOURCE",
           "role": "passive",
           "x": 40,
-          "y": 25
+          "y": 20
         },
         {
-          "number": "3",
+          "number": "B",
           "name": "BODY",
           "role": "passive",
-          "x": 40,
-          "y": 0
+          "x": 20,
+          "y": 40
         }
       ]
     },
@@ -451,38 +451,38 @@
         0,
         -20,
         40,
-        20
+        40
       ],
       "license": "MIT",
       "provenance": "Kubara original",
       "pins": [
         {
-          "number": "4",
+          "number": "3",
           "name": "DRAIN",
           "role": "passive",
           "x": 40,
-          "y": 25
+          "y": 20
         },
         {
-          "number": "1",
+          "number": "2",
           "name": "GATE",
           "role": "input",
           "x": 0,
           "y": 0
         },
         {
-          "number": "2",
+          "number": "1",
           "name": "SOURCE",
           "role": "passive",
           "x": 40,
-          "y": -25
+          "y": -20
         },
         {
-          "number": "3",
+          "number": "B",
           "name": "BODY",
           "role": "passive",
-          "x": 40,
-          "y": 0
+          "x": 20,
+          "y": 40
         }
       ]
     },
@@ -491,9 +491,9 @@
       "graphic": "opamp",
       "bbox": [
         0,
-        -20,
-        40,
-        20
+        -40,
+        60,
+        40
       ],
       "license": "MIT",
       "provenance": "Kubara original",
@@ -503,34 +503,34 @@
           "name": "NON_INVERTING",
           "role": "input",
           "x": 0,
-          "y": -15
+          "y": -20
         },
         {
           "number": "2",
           "name": "INVERTING",
           "role": "input",
           "x": 0,
-          "y": 15
+          "y": 20
         },
         {
           "number": "7",
           "name": "VPOS",
           "role": "power",
           "x": 20,
-          "y": -35
+          "y": -40
         },
         {
           "number": "4",
           "name": "VNEG",
           "role": "power",
           "x": 20,
-          "y": 35
+          "y": 40
         },
         {
           "number": "6",
           "name": "OUTPUT",
           "role": "output",
-          "x": 55,
+          "x": 60,
           "y": 0
         }
       ]
@@ -541,7 +541,7 @@
       "bbox": [
         0,
         -20,
-        40,
+        60,
         20
       ],
       "license": "MIT",
@@ -552,20 +552,20 @@
           "name": "NON_INVERTING",
           "role": "input",
           "x": 0,
-          "y": -15
+          "y": -20
         },
         {
           "number": "2",
           "name": "INVERTING",
           "role": "input",
           "x": 0,
-          "y": 15
+          "y": 20
         },
         {
           "number": "6",
           "name": "OUTPUT",
           "role": "output",
-          "x": 55,
+          "x": 60,
           "y": 0
         }
       ]
@@ -576,7 +576,7 @@
       "bbox": [
         0,
         -20,
-        40,
+        60,
         20
       ],
       "license": "MIT",
@@ -587,21 +587,161 @@
           "name": "IN+",
           "role": "input",
           "x": 0,
-          "y": -15
+          "y": -20
         },
         {
           "number": "2",
           "name": "IN-",
           "role": "input",
           "x": 0,
-          "y": 15
+          "y": 20
         },
         {
           "number": "6",
           "name": "OUT",
           "role": "output",
-          "x": 55,
+          "x": 60,
           "y": 0
+        }
+      ]
+    },
+    {
+      "id": "lm741",
+      "graphic": "dip8",
+      "bbox": [
+        -10,
+        -40,
+        50,
+        40
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "OFFSET_N1",
+          "role": "passive",
+          "x": 0,
+          "y": -30
+        },
+        {
+          "number": "2",
+          "name": "IN-",
+          "role": "input",
+          "x": 0,
+          "y": -10
+        },
+        {
+          "number": "3",
+          "name": "IN+",
+          "role": "input",
+          "x": 0,
+          "y": 10
+        },
+        {
+          "number": "4",
+          "name": "V-",
+          "role": "power",
+          "x": 0,
+          "y": 30
+        },
+        {
+          "number": "5",
+          "name": "OFFSET_N2",
+          "role": "passive",
+          "x": 40,
+          "y": 30
+        },
+        {
+          "number": "6",
+          "name": "OUT",
+          "role": "output",
+          "x": 40,
+          "y": 10
+        },
+        {
+          "number": "7",
+          "name": "V+",
+          "role": "power",
+          "x": 40,
+          "y": -10
+        },
+        {
+          "number": "8",
+          "name": "NC",
+          "role": "passive",
+          "x": 40,
+          "y": -30
+        }
+      ]
+    },
+    {
+      "id": "ne555",
+      "graphic": "dip8",
+      "bbox": [
+        -10,
+        -40,
+        50,
+        40
+      ],
+      "license": "MIT",
+      "provenance": "Kubara original",
+      "pins": [
+        {
+          "number": "1",
+          "name": "GND",
+          "role": "ground",
+          "x": 0,
+          "y": -30
+        },
+        {
+          "number": "2",
+          "name": "TRIG",
+          "role": "input",
+          "x": 0,
+          "y": -10
+        },
+        {
+          "number": "3",
+          "name": "OUT",
+          "role": "output",
+          "x": 0,
+          "y": 10
+        },
+        {
+          "number": "4",
+          "name": "RESET",
+          "role": "input",
+          "x": 0,
+          "y": 30
+        },
+        {
+          "number": "5",
+          "name": "CTRL",
+          "role": "passive",
+          "x": 40,
+          "y": 30
+        },
+        {
+          "number": "6",
+          "name": "THRES",
+          "role": "input",
+          "x": 40,
+          "y": 10
+        },
+        {
+          "number": "7",
+          "name": "DISCH",
+          "role": "output",
+          "x": 40,
+          "y": -10
+        },
+        {
+          "number": "8",
+          "name": "VCC",
+          "role": "power",
+          "x": 40,
+          "y": -30
         }
       ]
     },
@@ -840,111 +980,111 @@
       "id": "nand2_74",
       "graphic": "dip14",
       "bbox": [
-        0,
-        -20,
-        40,
-        20
+        -10,
+        -70,
+        50,
+        70
       ],
       "license": "MIT",
       "provenance": "Kubara original",
       "pins": [
         {
           "number": "1",
-          "name": "A1",
+          "name": "1A",
           "role": "input",
           "x": 0,
-          "y": 30
+          "y": -60
         },
         {
           "number": "2",
-          "name": "B1",
+          "name": "1B",
           "role": "input",
           "x": 0,
-          "y": 10
+          "y": -40
         },
         {
           "number": "3",
-          "name": "Y1",
+          "name": "1Y",
           "role": "output",
-          "x": 40,
-          "y": 30
+          "x": 0,
+          "y": -20
         },
         {
           "number": "4",
-          "name": "A2",
+          "name": "2A",
           "role": "input",
           "x": 0,
-          "y": 10
+          "y": 0
         },
         {
           "number": "5",
-          "name": "B2",
+          "name": "2B",
           "role": "input",
-          "x": 40,
-          "y": 10
+          "x": 0,
+          "y": 20
         },
         {
           "number": "6",
-          "name": "Y2",
+          "name": "2Y",
           "role": "output",
-          "x": 40,
-          "y": 30
+          "x": 0,
+          "y": 40
         },
         {
           "number": "7",
-          "name": "VSS",
+          "name": "GND",
           "role": "ground",
-          "x": 40,
+          "x": 0,
           "y": 60
         },
         {
           "number": "8",
-          "name": "Y4",
+          "name": "3Y",
           "role": "output",
-          "x": 0,
+          "x": 40,
           "y": 60
         },
         {
           "number": "9",
-          "name": "B4",
+          "name": "3A",
           "role": "input",
           "x": 40,
-          "y": 70
+          "y": 40
         },
         {
           "number": "10",
-          "name": "A4",
+          "name": "3B",
           "role": "input",
-          "x": 0,
-          "y": 70
+          "x": 40,
+          "y": 20
         },
         {
           "number": "11",
-          "name": "Y3",
+          "name": "4Y",
           "role": "output",
           "x": 40,
-          "y": 60
+          "y": 0
         },
         {
           "number": "12",
-          "name": "B3",
+          "name": "4A",
           "role": "input",
-          "x": 0,
-          "y": 80
+          "x": 40,
+          "y": -20
         },
         {
           "number": "13",
-          "name": "A3",
+          "name": "4B",
           "role": "input",
           "x": 40,
-          "y": 80
+          "y": -40
         },
         {
           "number": "14",
           "name": "VCC",
           "role": "power",
-          "x": 20,
-          "y": -20
+          "x": 40,
+          "y": -60
         }
       ]
     },

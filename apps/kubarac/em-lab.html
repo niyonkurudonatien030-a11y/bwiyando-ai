@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1421"><title>Kubara EM Lab — fields, lines, antennas</title>
+<link rel="stylesheet" href="kubara-ui.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+
+header .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(140deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:800}
+header .sub{color:var(--accent);font-size:11px;letter-spacing:1.3px}
+
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:18px;max-width:1680px;margin:0 auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font-size:19px;margin:0}h2{font-size:13px;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+label{display:grid;gap:6px;color:var(--muted);font-size:12px}input,select{background:var(--sunken);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:8px 10px;font:inherit}
+button{background:var(--sunken);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);font-weight:700}
+.verdict{margin-top:8px;border-radius:9px;padding:10px 12px;background:var(--sunken);border:1px solid var(--line);font-size:13px}
+.ok{color:var(--accent)}.bad{color:var(--bad)}pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
+.plot svg{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--panel2);padding:7px 0;font-size:13px}
+.kv span:last-child{color:var(--accent);font-weight:600}
+
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .row>*{flex:1 1 100%}
+}
+</style></head><body>
+<script src="kubara-ui.js"></script>
+<!-- kx:header:start -->
+<header class="kx-header">
+  <a class="kx-brand brand" href="index.html">
+    <span class="kx-mark brandmark" aria-hidden="true">K</span>
+    <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
+  </a>
+  <span class="kx-title"><b>EM Lab</b><span class="kx-sub">MAGNETOSTATICS · TRANSMISSION LINES · TOUCHSTONE · ANTENNAS</span></span>
+  <span class="kx-spacer"></span>
+  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
+  <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
+  <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
+    <a href="index.html">Studio</a>
+    <a href="engine-lab.html">Engine Lab</a>
+    <a href="project-lab.html">Project Lab</a>
+    <a href="hdl-lab.html">HDL Lab</a>
+    <a href="pcb-lab.html">PCB Lab</a>
+    <a href="physics-lab.html">Physics Lab</a>
+    <a href="em-lab.html" aria-current="page">EM Lab</a>
+    <a href="automation-lab.html">Automation</a>
+    <a href="logic-lab.html">Logic Lab</a>
+    <a href="model-library.html">Model Library</a>
+  </nav>
+</header>
+<!-- kx:header:end -->
+<main>
+<section data-kx-panel="panel"><h2>Loop / coil magnetostatics</h2>
+<div class="row"><label>Loop R (m)<input id="lr" value="0.01"></label>
+<label>wire a (m)<input id="lw" value="0.0005"></label>
+<button id="lbtn" class="go">Loop L (Rosa)</button></div>
+<pre id="lout">formula L = mu0 R (ln(8R/a) - 7/4); hand example R=10mm a=0.5mm -> 41.79 nH</pre></section>
+<section data-kx-panel="panel"><h2>Lossy/matched line → S1P</h2>
+<div class="row"><label>Z0<input id="lz0" value="50"></label>
+<label>load (ohm)<input id="ll" value="75"></label>
+<label>length (m)<input id="llx" value="0.1"></label>
+<label>vp (m/s)<input id="lvp" value="2e8"></label>
+<button id="sbtn" class="go">Sweep S1P + Touchstone</button></div>
+<pre id="sout">S11 = Gamma_L * e^(-2 gamma l); file is re-parsed and compared before showing</pre></section>
+<section data-kx-panel="panel"><h2>Bounce ladder (lossless line)</h2>
+<div class="row"><label>Rs<input id="brs" value="25"></label>
+<label>Z0<input id="bz0" value="50"></label>
+<label>TD (s)<input id="btd" value="1e-9"></label>
+<label>load<select id="bload"><option value="open">open</option><option value="75">75</option><option value="0">short</option></select></label>
+<button id="bbtn" class="go">Run bounces</button></div>
+<div class="plot" id="bplot"></div><div id="bstats"></div></section>
+<section data-kx-panel="panel"><h2>Coupled-pair modes (crosstalk screen)</h2>
+<div class="row"><label>L0 nH/m<input id="xl0" value="250"></label>
+<label>Lm nH/m<input id="xlm" value="100"></label>
+<label>C0 pF/m<input id="xc0" value="100"></label>
+<label>Cm pF/m<input id="xcm" value="40"></label>
+<label>len (m)<input id="xl" value="0.1"></label>
+<button id="xbtn" class="go">Even/Odd modal view</button></div>
+<div id="xstats"></div></section>
+<section data-kx-panel="panel"><h2>Half-wave dipole</h2>
+<div class="row"><label>f (Hz)<input id="af" value="2.45e9"></label>
+<button id="abtn" class="go">Pattern + FSPL</button></div>
+<div class="plot" id="aplot"></div><div id="astats"></div></section>
+</main>
+<script src="ui-core.js"></script><script src="em-lab.js"></script></body></html>

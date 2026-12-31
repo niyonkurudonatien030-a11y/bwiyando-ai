@@ -92,7 +92,7 @@ def verification():
         return Response(f.read(), mimetype="application/json")
 
 
-@bp.route(API + "<any(pcb, hdl, automation, project):area>/<path:rest>", methods=["GET", "POST"])
+@bp.route(API + "<any(pcb, hdl, automation, project, physics, em):area>/<path:rest>", methods=["GET", "POST"])
 def lab(area, rest):
     G["me"]()
     body = G["body"]() if request.method == "POST" else None
@@ -131,3 +131,32 @@ def tool(args):
                "summary": {k: {"min": min(v), "max": max(v), "last": v[-1]} for k, v in series.items() if v}}
     out["warnings"] = body.get("warnings")
     return json.dumps(out)[:14000]
+
+
+ENGINE_OPS = {"engine/analyze": "analyze", "engine/thermal": "thermal", "engine/temperature-sweep": "temperature-sweep",
+              "engine/netlist": "netlist", "engine/model-specs": "model-specs"}
+
+
+def labs():
+    """What the assistant can ask for, read from the running code."""
+    status, body = run("catalogue", {})
+    if status != 200:
+        raise ValueError("The list of labs could not be read.")
+    return ([f"POST {path}  body: netlist, analysis, settings" for path in list(ENGINE_OPS)[:3]]
+            + ["POST engine/netlist  body: an editor project (parts, wires)", "GET engine/model-specs"]
+            + [f"{x['method']} {x['path'][len('/api/'):]}" + (f"  body: {json.dumps(x['body'])}" if x["body"] else "")
+               + (f"  # {x['about']}" if x["about"] else "") for x in body["labs"]])
+
+
+def lab_call(path, data=None):
+    """(status, answer) for one lab address such as 'physics/noise' or 'engine/analyze'."""
+    path = str(path).strip().lstrip("/").removeprefix("api/")
+    if isinstance((data or {}).get("netlist"), str):
+        data = dict(data, netlist=_with_models(data["netlist"]))
+    if path in ENGINE_OPS:
+        return run(ENGINE_OPS[path], data or {}, seconds=60)
+    method = "GET" if data is None else "POST"
+    status, body = run("api", {"method": method, "path": "/api/" + path, "body": data}, seconds=60)
+    if status == 404 and data == {}:
+        status, body = run("api", {"method": "GET", "path": "/api/" + path, "body": None})
+    return status, body

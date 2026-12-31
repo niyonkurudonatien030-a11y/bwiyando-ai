@@ -112,7 +112,10 @@ DECLARATIONS: dict[str, tuple[Level, str, str, list[str], str]] = {
         "kubara.digital"),
     "schematic.connectivity": (Level.UNIT_TESTED,
         "tests/test_connectivity.py: union-find nets, coincident-pin joining, labels, multi-pin symbols",
-        "exact", ["the browser editor still draws two-terminal symbols; the kernel supports typed pins"],
+        "exact", ["the browser editor and the kernel share one pin table since v0.15 stage 3 "
+                  "(engine.js mirrors kubara/core/symbols.py; tests/test_v15_stage3.py binds both "
+                  "to the same datasheet numbers); coincident pins join a net in BOTH views, with "
+                  "DRC-08 saying so"],
         "kubara.core.project"),
     "pcb.board_model": (Level.NOT_IMPLEMENTED, "nothing", "n/a",
         ["v0.5's PCB view is an SVG preview; no layer stack, DRC or Gerber generator exists"], "kubara.pcb"),
@@ -247,8 +250,10 @@ DECLARATIONS: dict[str, tuple[Level, str, str, list[str], str]] = {
         "project-lab.js"),
 
     "ui.schematic_editor": (Level.INTEGRATION_TESTED,
-        "v0.5 editor retained; tests/test_release.py checks the wiring and the new engine selector exists",
-        "n/a", ["multi-pin symbol rendering still limited in the browser canvas; connectivity is typed in core"],
+        "v0.5 editor; tests/test_v15_stage3.py checks pins, rotation, hit-testing, net and netlist",
+        "n/a", ["the canvas now draws real pin counts (transistor 3, MOSFET 4, op-amp 5, 74HC00 14, "
+                "LM741 8) from the shared pin model; ICs without a simulation model are marked "
+                "visual-only and refuse to simulate rather than being reduced to two terminals"],
         "app.js"),
 }
 

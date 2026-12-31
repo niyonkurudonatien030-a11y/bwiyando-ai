@@ -118,47 +118,91 @@ def board_from_netlist(text: str, *, width: int = 2000, height: int = 1600,
 def board_from_project(doc: dict, *, width: int = 3000, height: int = 2400,
                        footprints: dict | None = None, rules: Rules = DEFAULT_RULES,
                        bottom: set | None = None) -> Board:
-    """PCB board from a project document (ICs included) via the validated compiler.
+    """PCB board from a project document -- pins bound by datasheet NUMBER (stage 3).
 
-    Footprint resolution order: explicit map -> kind default with pad-count match ->
-    closest library footprint with EXACT pad-count match.  A ref whose pin count no
-    footprint can serve is refused, never silently trimmed.
+    v0.14 read ``compile_hierarchy``'s ``nets`` as if it were a list of rows when it is a
+    dict (so a net name's *letters* became parts and every pin collapsed onto pad 0), and
+    before that ``_pin_index`` guessed pad positions from digits inside pin names.  Both
+    assumptions die here: every endpoint ``part:PIN`` resolves through the project's own
+    symbol table to that pin's physical number, and the number picks the pad.  A pin whose
+    number has no pad on the chosen footprint (an nfet BODY on a 3-lead TO-92) is *skipped
+    and reported*, never renumbered -- the same honesty rule as the schematic compiler.
+
+    Footprint resolution order: explicit map -> ``part.footprint`` (a symbol now sets one,
+    including DIPS) -> ``KIND_DEFAULT`` by reference letter.  A ref whose required numbers
+    no footprint can serve is refused, not trimmed.
     """
+    from kubara.core.errors import TopologyError as _TopologyError
+    from kubara.core.symbols import SYMBOL_DEFAULT_FOOTPRINT
     from kubara.project import compile_hierarchy
 
     comp = compile_hierarchy(doc) if "cells" in doc or "symbols" in doc else doc
+    project = comp.get("project") if isinstance(comp, dict) else None
+    if project is None:
+        raise KeyError("board_from_project needs a compiled document (compile_hierarchy "
+                       "output or a project doc); raw netlists go to board_from_netlist")
     board = Board(width=width, height=height, rules=rules)
-    pins_per_ref: dict[str, int] = {}
-    for entry in comp["nets"]:
-        name, ends = entry[0], entry[1:]
-        endpoints = ends[0] if (len(ends) == 1 and isinstance(ends[0], list)) else ends
-        net = board.nets.setdefault(name, Net(name))
-        for end in endpoints:
-            ref, _, pin = str(end).partition(":")
-            pins_per_ref[ref] = max(pins_per_ref.get(ref, 0), _pin_index(pin) + 1)
-            net.pins.append((ref, _pin_index(pin)))
-    for ref, count in pins_per_ref.items():
-        chosen = (footprints or {}).get(ref)
-        if chosen is None:
-            for candidate in (default_for(ref), *sorted(LIBRARY_NAMES)):
-                if len(resolve(candidate).pads) >= count:
-                    chosen = candidate
-                    break
-        if chosen is None:
-            raise KeyError(f"ref {ref} needs {count} pads; no footprint fits (documented "
-                           "library limit, not a silent trim)")
-        if len(resolve(chosen).pads) < count:
-            raise KeyError(f"ref {ref}: footprint {chosen} has too few pads "
-                           f"({len(resolve(chosen).pads)} < {count})")
-        board.parts[ref] = Part(ref=ref, footprint=chosen,
+    nets = comp["nets"] if isinstance(comp.get("nets"), dict) else {}
+    required: dict[str, set[str]] = {}          # ref -> datasheet pad numbers needed
+    chosen: dict[str, str] = {}                 # ref -> footprint name (explicit/part)
+    skipped: list[str] = []
+    pend: list[tuple[str, str, str]] = []       # (net, ref, pin number) in net order
+    ref_of: dict[str, str] = {}                 # part id -> reference for the board
+    for part in project.parts:
+        ref = part.ref or part.id
+        ref_of.setdefault(part.id, ref)
+        fp = (footprints or {}).get(ref) or part.footprint \
+            or SYMBOL_DEFAULT_FOOTPRINT.get(part.symbol)
+        if fp and ref not in chosen:
+            chosen[ref] = fp
+    def footprint_for(ref: str) -> str:
+        fname = chosen.get(ref)
+        return fname if fname in _LIB else default_for(ref)
+
+    for net_name, members in nets.items():
+        net = board.nets.setdefault(net_name, Net(net_name))
+        for end in members:
+            if str(end).startswith("port:") or ":" not in str(end):
+                continue                        # ports live in the child cell; pads do not
+            pid, _, pin = str(end).partition(":")
+            ref = ref_of.get(pid) or pid
+            try:
+                symbol = project.symbol_of(project.part(pid))
+                physical = symbol.pin(pin).number
+            except (_TopologyError, KeyError):
+                skipped.append(f"{end} (no symbol or pin)")
+                continue
+            fname = footprint_for(ref)
+            if resolve(fname).pad_index(physical) < 0:
+                # A terminal the package does not bring out (the nfet BODY on a 3-lead
+                # TO-92) has no pad to bind to.  It is *reported*, never force-fitted
+                # onto a pad it is not -- and never silently renumbered either.  A pad
+                # the USER explicitly asked for and the footprint lacks stays an error.
+                if (footprints or {}).get(ref):
+                    raise KeyError(f"ref {ref}: requested footprint {fname} has no pad for pin "
+                                   f"number {physical}")
+                skipped.append(f"{ref}:{pin} (terminal number {physical}) has no pad on {fname} "
+                               "-- not a package lead: skipped, never force-fitted")
+                continue
+            required.setdefault(ref, set()).add(str(physical))
+            pend.append((net_name, ref, str(physical)))
+    for net_name, ref, number in pend:
+        board.nets[net_name].pins.append((ref, resolve(footprint_for(ref)).pad_index(number)))
+    for ref in sorted(required):
+        fname = footprint_for(ref)
+        fp = resolve(fname)                      # refuses unknown footprints loudly
+        missing = [n for n in sorted(required[ref]) if fp.pad_index(n) < 0]
+        if missing:                              # unreachable by construction; belt for braces
+            raise KeyError(f"ref {ref}: footprint {fname} has no pad for pin number(s) "
+                           f"{', '.join(missing)} (pads: "
+                           f"{', '.join(p.number or str(i + 1) for i, p in enumerate(fp.pads))})")
+        board.parts[ref] = Part(ref=ref, footprint=fname,
                                 bottom=bool(bottom and ref in bottom))
+    counts: dict[str, int] = {}
+    for part in board.parts.values():
+        counts[part.footprint] = counts.get(part.footprint, 0) + 1
+    board.audit = {"footprint_counts": counts, "skipped_pins": skipped}
     return board
-
-
-def _pin_index(pin: str) -> int:
-    text = str(pin)
-    digits = "".join(ch for ch in text if ch.isdigit())
-    return max(0, int(digits) - 1) if digits else 0
 
 
 LIBRARY_NAMES = tuple(sorted(LIBRARY_LIST))

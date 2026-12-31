@@ -143,9 +143,10 @@ def _load():
         return
     fastapi, pydantic = types.ModuleType("fastapi"), types.ModuleType("pydantic")
     fastapi.APIRouter, fastapi.HTTPException = APIRouter, HTTPException
+    fastapi.Query = Field     # imported by physics_api, not used for any parameter
     pydantic.BaseModel, pydantic.Field, pydantic.field_validator = BaseModel, Field, field_validator
     sys.modules["fastapi"], sys.modules["pydantic"] = fastapi, pydantic
-    for name in ("project_api", "pcb_api", "hdl_api", "automation_api"):
+    for name in ("project_api", "pcb_api", "hdl_api", "automation_api", "physics_api", "em_api"):
         importlib.import_module("backend." + name)
 
 
@@ -170,3 +171,28 @@ def handle(method, path, body):
         except (ValueError, TypeError, KeyError) as e:
             return 422, {"detail": f"{type(e).__name__}: {e}"[:1500]}
     return 404, {"detail": "No such address."}
+
+
+def catalogue():
+    """Every lab address with the fields it takes, read from the code, so new labs need no edits elsewhere."""
+    _load()
+    out = []
+    for verb, pattern, fn in ROUTES:
+        path = re.sub(r"\(\?P<(\w+)>\[\^/\]\+\)", r"{\1}", pattern.pattern[:-2])
+        fields = {}
+        for name, model in typing.get_type_hints(fn).items():
+            if name == "return" or not (isinstance(model, type) and issubclass(model, BaseModel)):
+                continue
+            for field, kind in typing.get_type_hints(model).items():
+                spec = getattr(model, field, ...)
+                default = spec.default if isinstance(spec, _Field) else spec
+                text = str(kind).replace("typing.", "") if typing.get_args(kind) else getattr(kind, "__name__", str(kind))
+                if default is not ...:
+                    text += f" = {default!r}"
+                elif isinstance(spec, _Field) and spec.factory:
+                    text += " (optional)"
+                if isinstance(spec, _Field) and spec.rules:
+                    text += " " + ", ".join(f"{k} {v}" for k, v in spec.rules.items())
+                fields[field] = text
+        out.append({"method": verb, "path": path, "body": fields, "about": (fn.__doc__ or "").strip().split("\n")[0][:160]})
+    return out

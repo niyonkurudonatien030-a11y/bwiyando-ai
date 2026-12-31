@@ -120,7 +120,13 @@ async function run() {
   if (!state.doc) return;
   const body = {document: state.doc, analysis: $("analysis").value, settings: settings()};
   const check = await api("api/project/check", body);
-  const rows = (check.findings || []).map(f =>
+  if (!Array.isArray(check.findings)) {                      // a route error, not a clean design
+    $("verdict").innerHTML = `<span class="bad">NO FINDINGS RETURNED</span>`;
+    $("findings").tBodies[0].innerHTML =
+      `<tr><td colspan="5" class="bad">${esc(JSON.stringify(check).slice(0, 300))}</td></tr>`;
+    return;
+  }
+  const rows = check.findings.map(f =>
     `<tr><td class="code">${f.code}</td><td class="${f.severity === 'error' ? 'bad' : 'warn'}">${f.severity}</td>
      <td>${esc(f.where)}</td><td>${esc(f.message)}</td><td>${esc(f.fix || "")}</td></tr>`).join("");
   $("findings").tBodies[0].innerHTML = rows ||
@@ -132,7 +138,10 @@ async function run() {
   const compiled = await api("api/project/compile", body);
   if (compiled.netlist === undefined) { $("netlist").textContent = String(compiled.detail); return; }
   $("netlist").textContent = compiled.netlist + (compiled.violations.length
-    ? "\n* violations:\n" + compiled.violations.join("\n") : "");
+    ? "\n* violations:\n" + compiled.violations.join("\n") : "")
+    + ((compiled.warnings || []).length
+      ? "\n* warnings (the circuit is legal, check that it is meant):\n"
+      + compiled.warnings.join("\n") : "");
   const sim = await api("api/project/simulate", body);
   $("simsummary").innerHTML = kv([["engine ok", String(sim.ok)], ["analysis", $("analysis").value],
                                   ["cells", sim.compiled.cells.cells], ["instances", sim.compiled.cells.instances],

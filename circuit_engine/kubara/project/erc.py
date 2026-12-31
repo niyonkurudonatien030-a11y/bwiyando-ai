@@ -71,6 +71,7 @@ RULES: dict[str, tuple[str, str]] = {
     "DRC-05": ("error", "Net label is invalid or attached to a pin that does not exist"),
     "DRC-06": ("error", "Coincident pins carry different labels"),
     "DRC-07": ("warning", "Part has no footprint (cannot be manufactured as drawn)"),
+    "DRC-08": ("warning", "Part is connected only by landing on top of existing pins"),
 }
 
 
@@ -113,10 +114,15 @@ def run_erc(document: dict, compiled: dict | None = None, *,
             _add(find, seen, Finding("ERC-14", str(exc), where="compile",
                                      fix="resolve the structural error, then re-run ERC"))
             ctx = None
-    cells = ctx["cells"] if ctx else [{
-        "id": c.id, "path": project.path_of(c.id), "ports": c.port_names(),
-        "port_nets": {}, "nets": {}, "parts": [p.id for p in project.cell_parts(c.id)],
-    } for c in project.cells]
+    if ctx is not None:
+        cells = ctx["cells"]
+    else:
+        # The compiler refused the document, which is exactly when a checker earns its keep: ERC must
+        # still read the nets of the drawing and name the offending objects instead of going quiet.
+        from .schematic import cell_scope
+        cells = [{"id": c.id, "path": project.path_of(c.id), "ports": c.port_names(),
+                  **{key: cell_scope(project, c.id)[key] for key in ("nets", "port_nets")},
+                  "parts": [p.id for p in project.cell_parts(c.id)]} for c in project.cells]
 
     _check_references(project, find, seen)
     _check_block_names(project, find, seen)

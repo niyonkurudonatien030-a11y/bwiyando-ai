@@ -29,8 +29,9 @@ from __future__ import annotations
 import re
 
 from ..core.errors import TopologyError
-from ..core.project import Port, Project, build_connectivity, load_document
-from ..core.symbols import SYMBOL_TO_ELEMENT
+from ..core.project import (Port, Project, build_connectivity, connectivity_defects,
+                            load_document, overlap_warnings)
+from ..core.symbols import (ELEMENT_PIN_ARITY, SYMBOL_TO_ELEMENT, VISUAL_ONLY_SYMBOLS)
 from .compiler import MODEL_LIBRARY, NETLIST_HEADER, _analysis_lines, _default_model, _line
 
 __all__ = ["compile_hierarchy", "materialise_block_symbols", "block_symbol_id",
@@ -88,13 +89,13 @@ def param_names(text: str) -> list[str]:
 _ORDER = {"V": 0, "I": 0, "R": 1, "C": 1, "L": 1, "G": 2, "E": 2, "D": 3, "Q": 3, "M": 3, "SW": 4}
 
 
-def cell_element_lines(project: Project, cell_id: str) -> dict:
-    """Nets and element lines for one cell, in that cell's own naming scope.
+def cell_scope(project: Project, cell_id: str) -> dict:
+    """The electrical scope of one cell: which pin is on which net, and what each port answers to.
 
-    The returned ``net_of`` maps every endpoint reference (``part_id:PIN``) to the net name used
-    in the emitted lines, which is what :mod:`kubara.project.erc` and the net-list CSV export
-    consume.  Nothing here knows about SPICE syntax for hierarchy: block parts are reported in
-    ``blocks`` so the caller can order definitions and instances correctly.
+    Split out of :func:`cell_element_lines` because a checker has to explain a design that the
+    compiler refuses.  When an endpoint names no pin (or two parts share an id) the *netlist* is
+    meaningless and :func:`compile_hierarchy` says so; the nets are still the best description of
+    the drawing, and ERC/DRC exist to point at what is wrong with it.
     """
     cell = project.cell(cell_id)
     dsu, names = build_connectivity(project, cell_id)
@@ -137,11 +138,6 @@ def cell_element_lines(project: Project, cell_id: str) -> dict:
         else:
             port_nets[bit] = current
 
-    lines: list[str] = []
-    blocks: list[dict] = []
-    couplings: list = []
-    violations: list[str] = []
-    unmapped: list[str] = []
     nets: dict[str, list[str]] = {}
     for net_name in sorted(set(net_of.values())):
         nets[net_name] = sorted(pin for pin, named in net_of.items() if named == net_name)
@@ -150,6 +146,29 @@ def cell_element_lines(project: Project, cell_id: str) -> dict:
             nets.setdefault(net_name, [])
             nets[net_name].append(f"port:{cell_id}:{bit}")
     nets.setdefault("0", sorted(set(nets.get("0", []))))
+    port_roots = {bit: dsu.find(f"port:{cell_id}:{bit}") for bit in cell.port_names()}
+    return {"cell": cell_id, "net_of": net_of, "nets": nets, "port_nets": port_nets,
+            "port_roots": port_roots, "has_ground": bool(ground_roots), "dsu": dsu, "names": names}
+
+
+def cell_element_lines(project: Project, cell_id: str) -> dict:
+    """Nets and element lines for one cell, in that cell's own naming scope.
+
+    The returned ``net_of`` maps every endpoint reference (``part_id:PIN``) to the net name used
+    in the emitted lines, which is what :mod:`kubara.project.erc` and the net-list CSV export
+    consume.  Nothing here knows about SPICE syntax for hierarchy: block parts are reported in
+    ``blocks`` so the caller can order definitions and instances correctly.
+    """
+    cell = project.cell(cell_id)
+    scope = cell_scope(project, cell_id)
+    net_of, port_nets = scope["net_of"], scope["port_nets"]
+
+    lines: list[str] = []
+    blocks: list[dict] = []
+    couplings: list = []
+    violations: list[str] = []
+    unmapped: list[str] = []
+    nets: dict[str, list[str]] = scope["nets"]
 
     prepared = []
     for part in project.cell_parts(cell_id):
@@ -164,6 +183,25 @@ def cell_element_lines(project: Project, cell_id: str) -> dict:
             couplings.append(part)
             continue
         if element_type is None:
+            if part.symbol in VISUAL_ONLY_SYMBOLS:
+                # v0.15 stage 3 rule: a shipped symbol with no model is *visual only*.
+                # It draws with every datasheet pin and it nets normally, but it must not
+                # "simulate" as an empty comment or an invented two-terminal stand-in --
+                # the design is refused, by reference, until a real model lands.
+                label = part.ref or part.id
+                names = ""
+                try:
+                    names = ", ".join(p.name for p in project.symbol_of(part).pins)
+                except TopologyError:
+                    pass
+                violations.append(
+                    f"{label}: symbol '{part.symbol}' is visual only -- no simulation model "
+                    f"exists for this part{', pins: ' + names if names else ''}; simulation is "
+                    "blocked rather than approximated. Remove the part, or compile for layout "
+                    "and netlists only (check/export still work)")
+                unmapped.append(f"{part.ref or part.id}: symbol '{part.symbol}' is visual only "
+                                "(no simulation model)")
+                continue
             unmapped.append(f"{part.ref or part.id}: symbol '{part.symbol}' has no element mapping")
             continue
         try:
@@ -174,11 +212,34 @@ def cell_element_lines(project: Project, cell_id: str) -> dict:
         pins = [p.name for p in symbol.pins]
         if element_type in ("PROBE", "GND"):
             continue
-        nodes = [net_of.get(f"{part.id}:{pin}", "0") for pin in pins]
+        # Never default a missing pin to the reference node.  An earlier version wrote
+        # ``net_of.get(ref, "0")``, which turned any bookkeeping gap into a silent short to ground --
+        # the worst kind of answer, because it is numerically plausible.  A pin with no net is an
+        # error we report and skip; the component must not appear in the netlist at all.
+        unnetted = [f"{part.id}:{pin}" for pin in pins if f"{part.id}:{pin}" not in net_of]
+        if unnetted:
+            violations.append(f"{part.ref or part.id}: pin(s) {', '.join(unnetted)} have no net on "
+                              f"cell '{cell_id}' -- refusing to place them on the reference node")
+            continue
+        nodes = [net_of[f"{part.id}:{pin}"] for pin in pins]
         if len(pins) < 2:
             violations.append(f"{part.ref or part.id}: symbol has {len(pins)} pin(s); "
                               "a simulatable component needs at least two terminals")
             continue
+        if element_type != "X":            # the potentiometer refusal is worded below, by name
+            allowed = ELEMENT_PIN_ARITY.get(element_type)
+            if allowed is None:
+                violations.append(
+                    f"{part.ref or part.id}: element '{element_type}' has no pin-count contract "
+                    "in this compiler; the design is blocked, not guessed")
+                continue
+            if len(pins) not in allowed:
+                violations.append(
+                    f"{part.ref or part.id}: symbol '{part.symbol}' exposes {len(pins)} pin(s) "
+                    f"({', '.join(pins)}) but a '{element_type}' netlist line takes "
+                    f"{' or '.join(str(a) for a in allowed)} -- refusing to trim, reorder or "
+                    "invent connections to make the count fit")
+                continue
         prepared.append((_ORDER.get(element_type, 9), element_type, part, nodes, pins))
     prepared.sort(key=lambda item: item[1] + str(item[2].id))
 
@@ -207,11 +268,10 @@ def cell_element_lines(project: Project, cell_id: str) -> dict:
         except TopologyError as exc:
             violations.append(str(exc))
 
-    port_roots = {bit: dsu.find(f"port:{cell_id}:{bit}") for bit in cell.port_names()}
     return {"cell": cell_id, "lines": lines, "nets": nets, "net_of": net_of,
-            "port_nets": port_nets, "port_roots": port_roots,
+            "port_nets": port_nets, "port_roots": scope["port_roots"],
             "blocks": blocks, "violations": violations,
-            "unmapped": unmapped, "has_ground": bool(ground_roots),
+            "unmapped": unmapped, "has_ground": scope["has_ground"],
             "parts": [p.id for _, _, p, _, _ in prepared]}
 
 
@@ -372,6 +432,15 @@ def compile_hierarchy(document, *, analysis: str = "dc", settings: dict | None =
     """Compile a v4 project document into a hierarchical netlist plus the evidence of how."""
     project = load_document(document)
     materialise_block_symbols(project)
+    # Stage 1 gate.  A duplicate part id or an endpoint that names no pin makes the *identity* of a
+    # net undefined: the union-find will happily build a net out of the typo, and the component pin
+    # that was meant to be there quietly loses its connection (and, below, its net -- which used to
+    # default to "0").  Compiling such a document produces a netlist that runs and is wrong, so we
+    # refuse instead and name every offending reference.  Nothing is guessed, nothing defaults.
+    defects = connectivity_defects(project)
+    if defects:
+        raise TopologyError(
+            "the project cannot be compiled: " + "; ".join(d["message"] for d in defects))
     names = cell_names(project)
 
     roots = project.root_cells()
@@ -481,11 +550,18 @@ def compile_hierarchy(document, *, analysis: str = "dc", settings: dict | None =
 
     netlist = "\n".join(l for l in lines if l is not None) + "\n"
     root_id = roots[0].id
+    # Coincident-pin contact is legal in this format, so it is reported and never refused -- but it
+    # must be *said*, because "the part I just dropped happens to sit on the ground pin" is exactly
+    # how the v0.14 smartphone project lost a connection without ever showing an error.
+    overlaps = [w for c in project.cells for w in overlap_warnings(project, c.id)]
+    warnings = [w["message"] for w in overlaps]
     return {
         "netlist": netlist,
         "nets": cell_data[root_id]["nets"],
         "violations": violations,
         "unmapped": unmapped,
+        "warnings": warnings,
+        "overlaps": overlaps,
         "cells": cells_out,
         "instances": instances,
         "globals": list(project.globals),

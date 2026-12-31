@@ -50,7 +50,7 @@ DAILY = int(env("DAILY_LIMIT") or 40)
 SITE_DAILY = int(env("SITE_DAILY_LIMIT") or 400)
 IP_DAILY = int(env("IP_DAILY_LIMIT") or 200)
 CAT = timezone(timedelta(hours=2))  # Kigali and Bujumbura
-AGENT_STEPS = {"design_circuit": "Designing and simulating the circuit", "study": "Studying circuit theory", "tool_manual": "Reading the tool manual",
+AGENT_STEPS = {"kubara_lab": "Working in a Kubara Circuits lab", "design_circuit": "Designing and simulating the circuit", "study": "Studying circuit theory", "tool_manual": "Reading the tool manual",
                "read_code": "Reading the source code", "ask_helper": "A helper is working on part of the task"}
 MAX_STEPS = 16      # room to write a program, run it, fix it and run it again
 PROGRAM = re.compile(r"\b(python|program|code|script|plot|draw|chart|graph|animate|simulate|tkinter|matplotlib|numpy)\b", re.I)
@@ -776,6 +776,9 @@ def talk():
                     msgs.append({"role": "tool", "tool_call_id": call["id"], "content": result})
                 if seen:    # the model looks at what its program drew
                     msgs.append({"role": "user", "content": [{"type": "text", "text": "Pictures made by your program. Check them, then continue."}] + seen})
+            if agent.failures(ctx):
+                answer.append(agent.failures(ctx))
+                yield send(t="text", v=answer[-1])
             # Name the training that the answer really cites, not everything that was looked up.
             low = "".join(answer).lower()
             ctx["taught"].update(r["title"] for r in found)

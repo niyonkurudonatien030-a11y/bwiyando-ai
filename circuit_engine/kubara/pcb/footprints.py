@@ -20,6 +20,7 @@ class Pad:
     w: int                # rect width OR round copper diameter (mil)
     h: int                # rect height (0 for round)
     drill: int = 0        # drill diameter; 0 = SMD
+    number: str = ""      # datasheet pad number (stage 3: pins bind by NUMBER, not index)
 
 
 @dataclass(frozen=True)
@@ -28,23 +29,54 @@ class Footprint:
     pads: tuple
     courtyard: tuple      # (w, h) centred on origin
 
+    def pad_index(self, number: str) -> int:
+        """Index of the pad carrying ``number``; -1 when the footprint has no such pad.
+
+        Unnumbered legacy pads answer positionally (pad *i* is number ``i+1``), because the
+        published pad-list order IS the numbering for the small footprints above.
+        """
+        for i, pad in enumerate(self.pads):
+            if (pad.number or str(i + 1)) == str(number):
+                return i
+        return -1
+
 
 def _row(count: int, pitch: int, w: int, h: int, drill: int = 0) -> tuple:
     start = -(count - 1) * pitch // 2
-    return tuple(Pad(start + i * pitch, 0, "rect", w, h, drill) for i in range(count))
+    return tuple(Pad(start + i * pitch, 0, "rect", w, h, drill, str(i + 1))
+                 for i in range(count))
 
 
-SOIC8 = Footprint("SOIC8", (
-    Pad(-75, -117, "rect", 22, 60), Pad(-25, -117, "rect", 22, 60),
-    Pad(25, -117, "rect", 22, 60), Pad(75, -117, "rect", 22, 60),
-    Pad(75, 117, "rect", 22, 60), Pad(25, 117, "rect", 22, 60),
-    Pad(-25, 117, "rect", 22, 60), Pad(-75, 117, "rect", 22, 60),
-), (240, 240))
+#: 100 mil DIP rows (2.54 mm pitch, 300 mil row span), pad numbers following the package
+#: convention the symbol tables use: left column top->bottom 1..n, right column
+#: bottom->top n+1..2n (pin 1 at the top-left, the notch end).  Coordinates are mils.
+def _dip(count: int, pitch: int = 100) -> tuple:
+    side = count // 2
+    ys = [((2 * i - (side - 1)) * pitch) // 2 for i in range(side)]   # top -> bottom
+    left = [Pad(-150, ys[i], "round", 62, 0, 35, str(i + 1)) for i in range(side)]
+    right = [Pad(150, ys[side - 1 - i], "round", 62, 0, 35, str(side + i + 1))
+             for i in range(side)]
+    return tuple(left + right)
+
+
+SOIC8 = Footprint("SOIC8", tuple(
+    (
+        Pad(-75, -117, "rect", 22, 60, 0, "1"), Pad(-25, -117, "rect", 22, 60, 0, "2"),
+        Pad(25, -117, "rect", 22, 60, 0, "3"), Pad(75, -117, "rect", 22, 60, 0, "4"),
+        Pad(75, 117, "rect", 22, 60, 0, "5"), Pad(25, 117, "rect", 22, 60, 0, "6"),
+        Pad(-25, 117, "rect", 22, 60, 0, "7"), Pad(-75, 117, "rect", 22, 60, 0, "8"),
+    )),
+    (240, 240))
 
 SOIC14 = Footprint("SOIC14", tuple(
-    [Pad(-150 + 50 * i, -117, "rect", 22, 60) for i in range(7)]
-    + [Pad(150 - 50 * i, 117, "rect", 22, 60) for i in range(7)]
+    [Pad(-150 + 50 * i, -117, "rect", 22, 60, 0, str(i + 1)) for i in range(7)]
+    + [Pad(150 - 50 * i, 117, "rect", 22, 60, 0, str(8 + i)) for i in range(7)]
 ), (240, 380))
+
+DIP08 = Footprint("DIP08", _dip(8), (360, 460))
+DIP14 = Footprint("DIP14", _dip(14), (360, 860))
+DIP16 = Footprint("DIP16", _dip(16), (360, 960))
+SIP4 = Footprint("SIP4", _row(4, 100, 62, 62, 35), (480, 100))
 
 LIBRARY: dict[str, Footprint] = {}
 for fp in (
@@ -56,26 +88,35 @@ for fp in (
     Footprint("C0603", _row(2, 62, 35, 40), (80, 55)),
     Footprint("C0805", _row(2, 78, 47, 52), (100, 70)),
     Footprint("SOD123", _row(2, 102, 43, 50), (110, 65)),
-    Footprint("SOT23", ((Pad(-71, -60, "rect", 40, 45), Pad(71, -60, "rect", 40, 45),
-                         Pad(0, 60, "rect", 40, 45))), (140, 130)),
-    Footprint("THT-100", ((Pad(-50, 0, "round", 63, 0, 40), Pad(50, 0, "round", 63, 0, 40))),
+    Footprint("SOT23", ((Pad(-71, -60, "rect", 40, 45, 0, "1"),
+                         Pad(71, -60, "rect", 40, 45, 0, "2"),
+                         Pad(0, 60, "rect", 40, 45, 0, "3"))), (140, 130)),
+    Footprint("THT-100", ((Pad(-50, 0, "round", 63, 0, 40, "1"),
+                           Pad(50, 0, "round", 63, 0, 40, "2"))),
                 (130, 80)),
-    Footprint("THT-300", ((Pad(-150, 0, "round", 70, 0, 40), Pad(150, 0, "round", 70, 0, 40))),
+    Footprint("THT-300", ((Pad(-150, 0, "round", 70, 0, 40, "1"),
+                           Pad(150, 0, "round", 70, 0, 40, "2"))),
                 (360, 90)),
-    Footprint("ELECTROLYTIC_100", ((Pad(-50, 0, "round", 66, 0, 32),
-                                    Pad(50, 0, "round", 66, 0, 32))), (140, 90)),
-    Footprint("TO92", ((Pad(-100, 0, "round", 62, 0, 35), Pad(0, 0, "round", 62, 0, 35),
-                        Pad(100, 0, "round", 62, 0, 35))), (260, 100)),
-    Footprint("HDR2", ((Pad(-50, 0, "round", 70, 0, 40), Pad(50, 0, "round", 70, 0, 40))),
+    Footprint("ELECTROLYTIC_100", ((Pad(-50, 0, "round", 66, 0, 32, "1"),
+                                    Pad(50, 0, "round", 66, 0, 32, "2"))), (140, 90)),
+    Footprint("TO92", ((Pad(-100, 0, "round", 62, 0, 35, "1"),
+                        Pad(0, 0, "round", 62, 0, 35, "2"),
+                        Pad(100, 0, "round", 62, 0, 35, "3"))), (260, 100)),
+    Footprint("HDR2", ((Pad(-50, 0, "round", 70, 0, 40, "1"),
+                        Pad(50, 0, "round", 70, 0, 40, "2"))),
                 (140, 80)),
-    SOIC8, SOIC14,
+    SOIC8, SOIC14, DIP08, DIP14, DIP16, SIP4,
 ):
     LIBRARY[fp.name] = fp
 
 KIND_DEFAULT = {          # reference-letter -> footprint
-    "R": "R0805", "C": "C0805", "L": "R1206", "D": "SOD123", "Q": "SOT23",
-    "U": "SOIC8", "J": "HDR2", "V": "HDR2", "X": "SOIC8", "T": "TO92", "M": "SOT23",
+    "R": "R0805", "C": "C0805", "L": "R1206", "D": "SOD123", "Q": "SOT23", "M": "SOT23",
+    "U": "SOIC8", "J": "HDR2", "V": "HDR2", "X": "SOIC8", "T": "TO92",
 }
+
+#: symbol id -> the footprint a THT-first board wants for it lives in ``kubara.core.symbols``
+#: (stage 3: the pin model makes the datasheet NUMBER the binding, so the package choice is a
+#: lookup with the pins, not a guess).  PCB keeps its own kind defaults in ``KIND_DEFAULT``.
 
 
 def default_for(ref: str) -> str:

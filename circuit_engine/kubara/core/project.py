@@ -4,7 +4,7 @@ Three separate jobs live here, and keeping them separate is the whole point of
 an EDA kernel:
 
 1. :class:`Project` -- the document: cells, parts, wires, labels, ports, PCB data.
-   This is *our* format (``kubara.project`` v4) with a typed, multi-pin pin map and a
+   This is *our* format (``kubara.project`` v5) with a typed, multi-pin pin map and a
    real design hierarchy.
 2. :func:`build_connectivity` -- the electrical interpretation of the drawing:
    union-find over pins joined by wires and by coincident pin coordinates, net
@@ -16,6 +16,17 @@ netlist from that.  Real parts have named pins in a defined order, so v3 stores
 ``pin_map`` per part and wires reference ``part_id:pin_name``.  Migration maps the
 old ``0/1`` onto the symbol's first two pins, which preserves every existing file
 while letting multi-pin devices become correct.
+
+**What v5 adds (stage 3, the real pin model).**  The schema of v4 already stored typed
+pins; what changed is the *trust* placed in them.  Symbol tables now carry datasheet
+pin numbers/names (74HC00, LM741, NE555, 2N2222, 2N7000 in :mod:`kubara.core.symbols`),
+no two pins of one symbol share a coordinate, and :func:`build_connectivity` refuses to
+merge two pins of the *same part* through a coordinate even if a symbol table is bad.
+A pre-v5 document whose wires lean on the old shared-registry names (``U`` chips labelled
+``A1/B1/VSS``; numeric ``npn``/``nfet`` pin references) is rewritten through
+:data:`kubara.core.symbols.LEGACY_PIN_NAMES` by *physical pin number*, and every such
+rewrite -- plus every old out-of-range numeric pin that had to be clamped -- is recorded
+in ``meta.migration_notes``.  Nothing is remapped silently any more.
 
 **What v4 adds, and why the naming matters.**  ``Project.cells`` is the design tree:
 a :class:`Cell` owns parts, wires, labels, ports and parameters, and a cell can be
@@ -41,10 +52,16 @@ __all__ = [
     "FORMAT", "VERSION", "Pin", "Symbol", "Part", "Wire", "Net", "Port", "Cell", "Project",
     "build_connectivity", "cell_connectivity", "netlist_nodes", "migrate", "load_document",
     "dump_document", "PORT_DIRECTIONS", "materialise_block_symbols", "block_symbol_id",
+    "resolve_error", "duplicate_part_ids", "connectivity_defects", "coincident_joins",
+    "overlap_warnings", "MARKER_SYMBOLS", "canonical_ref", "normalize_endpoint_refs",
 ]
 
+#: parts that carry no component of their own -- they *annotate* a net (a reference node,
+#: a measurement point), so them sitting on top of another pin is what they are for
+MARKER_SYMBOLS = ("ground", "probe", "port_in", "port_out", "coupler")
+
 FORMAT = "kubara.project"
-VERSION = 4
+VERSION = 5
 
 #: a port's electrical intent, which ERC needs in order to say anything about drivers
 PORT_DIRECTIONS = ("in", "out", "inout", "passive")
@@ -425,9 +442,17 @@ def build_connectivity(project: Project, cell: str | None = None,
         dsu.union(wire.a, wire.b)
 
     # Coordinate snapping: pins whose (rotated, mirrored) position coincides are one net.
+    # Pins of the SAME part never join each other this way: they are one component's own
+    # terminals, and a symbol table that draws two pins at one point (the pre-stage-3 74HC00
+    # did exactly that) must degrade into a visible drawing flaw, not an invisible internal
+    # short that puts two of the part's nets onto one node.
+    by_part: dict[tuple[int, int], set[str]] = {}
     by_coord: dict[tuple[int, int], list[str]] = {}
     for part in parts:
         for ref, (px, py) in _pin_coordinates(part, project).items():
+            if (px, py) in by_part.setdefault(part.id, set()):
+                continue                            # second pin of this part at the same point
+            by_part[part.id].add((px, py))
             by_coord.setdefault((px, py), []).append(ref)
     for refs in by_coord.values():
         for other in refs[1:]:
@@ -519,6 +544,223 @@ def netlist_nodes(project: Project, cell: str | None = None) -> dict[str, str]:
 
 
 # --------------------------------------------------------------------------
+# connectivity safety (v0.15 stage 1)
+# --------------------------------------------------------------------------
+# The three faults this section exists to make impossible:
+#
+# 1. a part dropped onto existing pins joins those nets and the document says nothing;
+# 2. a wire endpoint with a mistyped pin name is kept as a phantom node, and the real pin loses its
+#    connection (and, downstream, its net -- which the emitter used to fill with "0");
+# 3. two parts sharing one id share one pin namespace, so wires answer to the wrong component.
+#
+# ``build_connectivity`` deliberately stays permissive: it reports what the drawing *means*, and
+# ``tests/test_project.py`` / ``tests/test_v12.py`` depend on that (a ghost endpoint must still form
+# a net so the report can name it).  What must never happen is a *compiled netlist* built on top of
+# such a document, so the gate lives here and the compiler is the one that calls it.
+def resolve_error(project: Project, ref: str) -> str:
+    """Empty string if ``ref`` names a real pin of a real part; otherwise the reason why not.
+
+    The message is written for the person who made the mistake: it names the reference, says what
+    is wrong with it, and lists the pins that *do* exist.  Ambiguous ids are an error too --
+    ``Project.part()`` returns the first match, which is precisely how a duplicate id hijacks a net.
+    """
+    if not isinstance(ref, str) or not ref:
+        return f"endpoint {ref!r} is empty"
+    if ":" not in ref:
+        return (f"endpoint '{ref}' does not look like 'part_id:pin_name', so it cannot name a pin")
+    pid, pin = ref.split(":", 1)
+    matches = [p for p in project.parts if p.id == pid]
+    if not matches:
+        return f"no part with id '{pid}' exists in this project"
+    if len(matches) > 1:
+        refs = ", ".join(m.ref or m.id for m in matches)
+        return (f"part id '{pid}' is used by {len(matches)} parts ({refs}); an id that names two "
+                "parts cannot name one pin")
+    part = matches[0]
+    try:
+        symbol = project.symbol_of(part)
+    except TopologyError as exc:
+        return str(exc)
+    if any(p.name == pin or p.number == pin for p in symbol.pins):
+        return ""
+    names = ", ".join(p.name for p in symbol.pins) or "(this symbol has no pins)"
+    extra = ""
+    if pin.isdigit():
+        extra = (" -- pins are addressed by name, and an index from an older two-terminal file "
+                 "is not one")
+    return (f"part '{pid}' ({part.ref or part.id}, symbol '{part.symbol}', "
+            f"pins: {names}) has no pin '{pin}'{extra}")
+
+
+def duplicate_part_ids(project: Project) -> list[tuple[str, list[str]]]:
+    """``[(id, [refs using it])]`` for every part id that is not unique."""
+    seen: dict[str, list[str]] = {}
+    for part in project.parts:
+        seen.setdefault(part.id, []).append(part.ref or part.id)
+    return [(pid, refs) for pid, refs in sorted(seen.items()) if len(refs) > 1]
+
+
+def connectivity_defects(project: Project) -> list[dict]:
+    """Every reason the nets of this document cannot be trusted, as machine-readable findings.
+
+    Returns records ``{kind, where, message, fix}``.  ``kind`` is one of ``duplicate-part-id``,
+    ``unknown-wire-endpoint``, ``unknown-label-pin``.  Nothing here judges *electrical* correctness
+    (that is ERC) or drawing quality (that is DRC's geometry); this is only "does every name in the
+    document resolve to exactly one thing?".
+    """
+    out: list[dict] = []
+    duplicates = duplicate_part_ids(project)
+    for pid, refs in duplicates:
+        out.append({
+            "kind": "duplicate-part-id", "where": f"part id '{pid}'", "id": pid, "refs": refs,
+            "message": (f"part id '{pid}' is used by {len(refs)} parts ({', '.join(refs)}) -- "
+                        f"pins are addressed as '{pid}:<name>', so both parts would share one set "
+                        "of nets and every wire to that id is ambiguous"),
+            "fix": "give each part its own id (ids are the document's primary key)"})
+    ambiguous = {pid for pid, _refs in duplicates}
+    reported: set[str] = set()
+    for wire in project.wires:
+        for end in (wire.a, wire.b):
+            why = resolve_error(project, end)
+            if not why or end in reported or _caused_by_duplicate_id(ambiguous, end):
+                continue
+            reported.add(end)
+            out.append({
+                "kind": "unknown-wire-endpoint", "where": f"wire '{wire.id}'", "ref": end,
+                "wire": wire.id, "message": (f"wire '{wire.id}' ends at '{end}': {why} -- the wire "
+                                             "would create a net that no component pin belongs to, "
+                                             "and the pin it was meant to reach stays disconnected"),
+                "fix": "re-draw the wire onto a pin that exists; a typo is never connected to "
+                       "anything, and it must not be guessed"})
+    for label in project.labels:
+        pin = str(label.get("pin", "") or "")
+        if not pin:
+            continue                              # a label at a point is a marker, not an endpoint
+        why = resolve_error(project, pin)
+        if not why or pin in reported or _caused_by_duplicate_id(ambiguous, pin):
+            continue
+        reported.add(pin)
+        out.append({
+            "kind": "unknown-label-pin", "where": f"label '{label.get('name', '')}'", "ref": pin,
+            "message": (f"net label '{label.get('name', '')}' is attached to '{pin}': {why} -- the "
+                        "name would be given to a phantom pin, not to the net you can see"),
+            "fix": "re-attach the label to a pin that exists"})
+    return out
+
+
+def _caused_by_duplicate_id(ambiguous: set[str], ref: str) -> bool:
+    """True when ``ref`` is unusable only because its part id is duplicated.
+
+    That is one fault, not one fault per wire, and a list repeating it for every connection to the
+    id buries the actual fix.
+    """
+    return bool(ambiguous) and ref.split(":", 1)[0] in ambiguous
+
+
+def coincident_joins(project: Project, cell: str | None = None) -> list[dict]:
+    """Pin groups that share one drawing coordinate -- the silent way nets merge.
+
+    Reports, per occupied coordinate, the pins that land there and whether the document *draws* a
+    reason for them to be together (a wire or a shared net label).  Coincident pins are a legitimate
+    connection method and this changes nothing about how nets are built; it is the evidence needed to
+    warn about it.
+    """
+    parts = [p for p in project.parts if cell is None or p.cell == cell]
+    groups: dict[tuple[int, int], list[str]] = {}
+    for part in parts:
+        for ref, xy in _pin_coordinates(part, project).items():
+            groups.setdefault(xy, []).append(ref)
+    wired: set[frozenset] = set()
+    named: set[str] = set()
+    for wire in project.wires:
+        if cell is not None and wire.cell != cell:
+            continue
+        wired.add(frozenset((wire.a, wire.b)))
+    for label in project.labels:
+        if cell is not None and _label_cell(label) != cell:
+            continue
+        if label.get("pin"):
+            named.add(str(label["pin"]))
+    out: list[dict] = []
+    for (x, y), refs in sorted(groups.items()):
+        if len(refs) < 2 or len(set(refs)) < 2:
+            continue
+        explicit = (any(frozenset((a, b)) in wired for i, a in enumerate(refs) for b in refs[i + 1:])
+                    or len({r for r in refs if r in named}) > 1)
+        out.append({"at": (x, y), "refs": sorted(refs), "explicit": explicit,
+                    "parts": sorted({r.split(":", 1)[0] for r in refs})})
+    return out
+
+
+def overlap_warnings(project: Project, cell: str | None = None) -> list[dict]:
+    """Warn about parts that joined existing pins purely by landing on top of them.
+
+    A component with no wire and no net label of its own is connected *only* by coincidence.  That
+    is how the v0.14 smartphone design lost a resistor into the reference node: contact is kept --
+    it is the drawing convention of this format -- but staying silent about it is not acceptable, so
+    every such part is named here together with the net the coincidence dragged it onto.
+
+    Marker symbols (ground, probe, coupler, port) are excluded: landing on an existing pin is their
+    entire purpose, and there is no wire to draw for them.
+    """
+    parts = [p for p in project.parts if cell is None or p.cell == cell]
+    touches: set[str] = set()
+    for wire in project.wires:
+        if cell is None or wire.cell == cell:
+            touches.update({wire.a, wire.b})
+    for label in project.labels:
+        if (cell is None or _label_cell(label) == cell) and label.get("pin"):
+            touches.add(str(label["pin"]))
+
+    dsu, names = build_connectivity(project, cell)
+    joins_by_pin: dict[str, list[dict]] = {}
+    for group in coincident_joins(project, cell):
+        for ref in group["refs"]:
+            joins_by_pin.setdefault(ref, []).append(group)
+    out: list[dict] = []
+    for part in parts:
+        if part.symbol in MARKER_SYMBOLS or part.is_block:
+            continue
+        try:
+            pin_names = [p.name for p in project.symbol_of(part).pins]
+        except TopologyError:
+            continue
+        refs = [f"{part.id}:{n}" for n in pin_names]
+        if any(r in touches for r in refs):
+            continue                              # at least one pin was drawn to, so it is intentional
+        joins = []
+        for group in {id(g): g for g in (j for r in refs for j in joins_by_pin.get(r, []))}.values():
+            mine = [r for r in group["refs"] if r in refs]
+            others = [r for r in group["refs"] if r not in refs]
+            if mine and others:
+                joins.append({"at": group["at"], "pins": mine, "with": others,
+                              "net": names.get(dsu.find(mine[0]), "")})
+        if not joins:
+            continue
+        on_ground = any(_is_ground(project, other) for join in joins for other in join["with"])
+        net_list = ", ".join(sorted({f"{j['net']} at {j['at']}" for j in joins}))
+        message = (f"{part.ref or part.id} was placed on top of existing pins and has no wire of "
+                   f"its own: it joins {net_list} by contact alone")
+        if on_ground:
+            message += " -- one of those pins is the reference node, so the part is tied to 0 V"
+        out.append({"part": part.id, "ref": part.ref or part.id, "joins": joins,
+                    "on_ground": on_ground, "where": cell or "design", "message": message,
+                    "fix": "move the part off the existing pins, or draw the wires you meant so the "
+                           "connection is visible in the document"})
+    return out
+
+
+def _is_ground(project: Project, ref: str) -> bool:
+    from .symbols import SYMBOL_TO_ELEMENT
+
+    pid = ref.split(":", 1)[0] if ":" in ref else ref
+    for part in project.parts:
+        if part.id == pid:
+            return SYMBOL_TO_ELEMENT.get(part.symbol) == "GND" or part.symbol in ("ground",)
+    return False
+
+
+# --------------------------------------------------------------------------
 # format history
 # --------------------------------------------------------------------------
 def migrate(document: dict) -> dict:
@@ -554,6 +796,7 @@ def migrate(document: dict) -> dict:
                 "cell": "root",
             })
         wires = []
+        clamp_notes: list[str] = []
         for i, old in enumerate(doc.get("wires", []), start=1):
             def fix(ref: str) -> str:
                 if ":" not in ref:
@@ -564,12 +807,36 @@ def migrate(document: dict) -> dict:
                         if part["id"] == str(pid):
                             idx = int(pin)
                             names = list(part["pin_map"])
-                            return f"{pid}:{names[min(idx, len(names) - 1)]}"
+                            if idx >= len(names):
+                                # an index that cannot exist is the connection that must not be
+                                # silently absorbed: the wire *was* attached to something.
+                                clamp_notes.append(
+                                    f"wire '{old.get('id', i)}' referenced pin {pin} of part "
+                                    f"'{pid}' ({part['ref'] or pid}, symbol '{part['symbol']}'), "
+                                    f"which only has {len(names)} pin(s) "
+                                    f"({', '.join(names)}); the wire was mapped to '{names[-1]}' "
+                                    "-- please re-check that connection")
+                                return f"{pid}:{names[-1]}"
+                            return f"{pid}:{names[idx]}"
                 return f"{pid}:{pin}"
             wires.append({"id": str(old.get("id", i)), "a": fix(old["a"]), "b": fix(old["b"]),
                           "sheet": "root", "cell": "root"})
         doc["parts"] = parts
         doc["wires"] = wires
+        # Every part whose real symbol has MORE pins than the old canvas had terminals gets a
+        # note saying which pins the old wires reached and which never could have: that is the
+        # "connections that cannot be mapped" disclosure, made by name, per part.
+        for part in parts:
+            symbol = registry.symbols.get(part["symbol"])
+            full = [p.name for p in symbol.pins] if symbol else []
+            if len(full) > 2:
+                mapped = list(part["pin_map"])[:2]
+                unreachable = [n for n in full if n not in mapped]
+                clamp_notes.append(
+                    f"part '{part['ref'] or part['id']}' ({part['symbol']}) now carries its full "
+                    f"pin set ({', '.join(full)}); old files could only wire {mapped}, so those "
+                    f"wires were attached there and {', '.join(unreachable)} never had a terminal "
+                    "to connect to -- please complete them")
         doc.setdefault("labels", [])
         doc["symbols"] = [s.to_json() for s in registry.symbols.values()]
         doc["sheets"] = [{"id": "root", "name": "Root"}]
@@ -579,8 +846,78 @@ def migrate(document: dict) -> dict:
         doc.setdefault("pcb", {"tracks": doc.get("pcbTracks", [])})
         doc.setdefault("meta", {"migrated_from": version})
     _upgrade_to_v4(doc, from_version=version)
+    if version < 5:
+        _upgrade_to_v5(doc, from_version=version, extra_notes=locals().get("clamp_notes") or [])
     doc["version"] = VERSION
     return doc
+
+
+def _upgrade_to_v5(doc: dict, *, from_version: int, extra_notes: list[str] | None = None) -> None:
+    """Re-attach pre-v5 pin references to the stage-3 datasheet pin tables.
+
+    The physical pin NUMBER is the identity across both worlds.  A wire written
+    ``7:VSS`` on the old quad-NAND table meant package pin 7, and package pin 7 is
+    ``GND`` on the datasheet table, so the connection *is* preserved -- by name now,
+    not by an invented label.  Only parts whose symbol the document does NOT embed
+    are rewritten: a document that ships its own table keeps its own drawing truth.
+    Anything with no defensible mapping is recorded in ``meta.migration_notes``
+    instead of being guessed.
+    """
+    from .symbols import LEGACY_PIN_NAMES, default_registry
+
+    registry = default_registry()
+    embedded = {str(b.get("id")) for b in doc.get("symbols", [])}
+    notes = list(extra_notes or [])
+    renamed: dict[str, int] = {}
+    by_old: dict[str, dict[str, str]] = {}
+    for sym_id, table in LEGACY_PIN_NAMES.items():
+        if sym_id in embedded:
+            continue                       # the document draws its own truth; leave it
+        symbol = registry.symbols.get(sym_id)
+        if symbol is None:
+            continue
+        valid = {p.name for p in symbol.pins} | {p.number for p in symbol.pins}
+        # Keep every numeric old reference -- on npn/nfet the *numbers* moved even though the
+        # names did not, so an old ``2`` must become ``SOURCE``/``BASE`` explicitly.  Non-digit
+        # old names that are still current names (``VCC``) need no rewrite.
+        by_old[sym_id] = {k: v for k, v in table.items()
+                          if v in valid and (k.isdigit() or k not in valid)}
+        # keys that ARE also current names ('VCC') or current numbers never need touching
+
+    pin_of = {str(p.get("id")): str(p.get("symbol", "")) for p in doc.get("parts", [])}
+
+    def rewrite(ref: str) -> str:
+        if ":" not in ref:
+            return ref
+        pid, pin = ref.split(":", 1)
+        table = by_old.get(pin_of.get(pid, ""))
+        if not table or pin not in table:
+            return ref
+        renamed[pin_of[pid]] = renamed.get(pin_of[pid], 0) + 1
+        return f"{pid}:{table[pin]}"
+
+    for wire in doc.get("wires", []):
+        for end in ("a", "b"):
+            if isinstance(wire.get(end), str):
+                wire[end] = rewrite(wire[end])
+    for label in doc.get("labels", []):
+        if isinstance(label.get("pin"), str):
+            label["pin"] = rewrite(label["pin"])
+    for part in doc.get("parts", []):
+        table = by_old.get(str(part.get("symbol", "")))
+        if table and isinstance(part.get("pin_map"), dict):
+            part["pin_map"] = {table.get(str(k), str(k)): v
+                               for k, v in part["pin_map"].items()}
+    for sym_id, count in sorted(renamed.items()):
+        notes.append(f"{count} pre-stage-3 pin reference(s) on symbol '{sym_id}' were re-attached "
+                     "to their datasheet names by physical pin number")
+    if notes:
+        meta = doc.setdefault("meta", {})
+        all_notes = list(meta.get("migration_notes", []))
+        all_notes.extend(notes)
+        meta["migration_notes"] = all_notes
+    meta = doc.setdefault("meta", {})
+    meta.setdefault("migrated_from", from_version)
 
 
 def _upgrade_to_v4(doc: dict, *, from_version: int) -> None:
@@ -685,7 +1022,53 @@ def load_document(data: str | dict) -> Project:
     # A part whose symbol is a block gets its pins from the cell it instantiates.  Doing this at
     # load time is what makes "drawn", "checked" and "simulated" describe one circuit.
     materialise_block_symbols(project)
+    normalize_endpoint_refs(project)
     return project
+
+
+def canonical_ref(project: Project, ref: str) -> str:
+    """``part:3`` -> ``part:BASE`` when 3 is that symbol's PIN NUMBER; everything else as-is.
+
+    ``Symbol.pin`` has always accepted a reference by name *or* number -- and stage 3 keeps
+    that kindness at the boundary -- but nets, nodes and netlist lines are keyed by the pin
+    NAME.  Without this step, a wire drawn to ``9:14`` would form a phantom net and leave the
+    real ``9:VCC`` unconnected, the exact ghost-endpoint fault class stage 1 was built to kill.
+    Ambiguous tables (a pin literally named the same as another pin's number) resolve by NAME
+    first, matching :meth:`Symbol.pin`, so the rewrite can never change a name-reference meaning.
+    """
+    if not isinstance(ref, str) or ":" not in ref:
+        return ref if isinstance(ref, str) else ref
+    pid, pin = ref.split(":", 1)
+    matches = [p for p in project.parts if p.id == pid]
+    if len(matches) != 1:
+        return ref
+    try:
+        symbol = project.symbol_of(matches[0])
+    except TopologyError:
+        return ref
+    if any(p.name == pin for p in symbol.pins):
+        return ref                                   # already the canonical name form
+    for p in symbol.pins:
+        if p.number == pin:
+            return f"{pid}:{p.name}"
+    return ref
+
+
+def normalize_endpoint_refs(project: Project) -> int:
+    """Rewire every wire/label endpoint onto canonical pin names; returns the count of changes."""
+    changed = 0
+    for wire in project.wires:
+        a, b = canonical_ref(project, wire.a), canonical_ref(project, wire.b)
+        if a != wire.a or b != wire.b:
+            changed += 1
+            wire.a, wire.b = a, b
+    for label in project.labels:
+        if label.get("pin"):
+            canon = canonical_ref(project, str(label["pin"]))
+            if canon != label["pin"]:
+                changed += 1
+                label["pin"] = canon
+    return changed
 
 
 def block_symbol_id(cell_id: str) -> str:

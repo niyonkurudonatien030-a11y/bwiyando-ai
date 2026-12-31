@@ -98,6 +98,9 @@ class MNASystem:
             raise TopologyError(f"rhs stamp {row} exceeds system size {self.size}")
         self._rhs[row] = self._rhs[row] + value
 
+    def clear_rhs(self) -> None:
+        self._rhs = [0j if self.complex_system else 0.0] * (self.size + 1)
+
     # -- products ---------------------------------------------------------
     def matrix(self) -> SparseMatrix:
         """Convert to a 0-based :class:`SparseMatrix`.

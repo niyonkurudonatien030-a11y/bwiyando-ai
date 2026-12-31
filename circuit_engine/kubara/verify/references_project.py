@@ -406,8 +406,18 @@ def r_rules() -> list[Check]:
 
     def mutate_duplicate_block_names(doc):
         doc["cells"].append({"id": "twin", "name": "Divider", "parent": "root",
-                             "ports": [{"name": "A", "direction": "in"}], "params": {}})
+                            "ports": [{"name": "A", "direction": "in"}], "params": {}})
     break_cases.append(("ERC-23", mutate_duplicate_block_names))
+
+    def mutate_placed_on_existing_pins(doc):
+        """A new resistor dropped exactly where R1 already sits: contact, no wire, no word."""
+        # RL (id 4) is at (360, 0) with pins A(360,0) and B(400,0): the same coordinates for a new
+        # resistor is the accident, and the fixture has no wire touching it
+        doc["parts"].append({"id": "62", "type": "R", "symbol": "resistor", "value": "1k",
+                             "ref": "ROVER", "x": 360, "y": 0, "cell": "root",
+                             "footprint": "R0805", "params": {}, "pin_map": {}})
+    break_cases.append(("DRC-08", mutate_placed_on_existing_pins))
+
 
     for entry in break_cases:
         code, mutator = entry[0], entry[1]
@@ -434,6 +444,15 @@ def r_compile_refuses() -> list[Check]:
                                          if p.get("ref") == "X1"]),
             ("duplicate block names", lambda d: d["cells"].append(
                 {"id": "div2", "name": "Divider", "parent": "root", "ports": [], "params": {}})),
+            # v0.15 stage 1: the two ways a document can name a connection that does not exist
+            ("wire to a pin that does not exist", lambda d: d["wires"].append(
+                {"id": "wtypo", "a": "11:AA", "b": "12:A", "cell": "div"})),
+            ("wire to a part that does not exist", lambda d: d["wires"].append(
+                {"id": "wghost", "a": "99:A", "b": "4:B", "cell": "root"})),
+            ("duplicate part id", lambda d: d["parts"].append(
+                {"id": "4", "type": "R", "symbol": "resistor", "value": "1k", "ref": "RTWIN",
+                 "x": 0, "y": 400, "cell": "root", "footprint": "R0805", "params": {},
+                 "pin_map": {}})),
     ):
         doc = _scaffold()
         mutator(doc)

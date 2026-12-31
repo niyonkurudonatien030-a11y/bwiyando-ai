@@ -1,9 +1,139 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b2b"><title>Kubara Circuits — EDA Studio</title><link rel="stylesheet" href="styles.css"></head>
-<body><header class="topbar"><div class="brand"><div class="brandmark">K</div><div><b>KUBARA CIRCUITS</b><small>ENGINEERING DESIGN STUDIO</small></div></div><div class="project"><input id="projectName" value="Untitled design" aria-label="Project name"><span id="saveState">Local project</span></div><nav class="top-actions"><button id="newProject">New</button><button id="openProject">Open</button><button id="saveProject" class="primary">Save</button><button id="exportProject">Export</button><a class="button-link" href="automation-lab.html">Automation</a><a class="button-link" href="project-lab.html">Project Lab</a><a class="button-link" href="model-library.html">Model Library</a><a class="button-link" href="hdl-lab.html">HDL Lab</a><a class="button-link" href="pcb-lab.html">PCB Lab</a><input id="fileInput" type="file" accept=".json,.kubara" hidden></nav></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1421"><title>Kubara Circuits — EDA Studio</title><link rel="stylesheet" href="kubara-ui.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .tablewrap,table{display:block;overflow-x:auto;max-width:100%}
+  .row>*{flex:1 1 100%}
+}
+
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .row>*{flex:1 1 100%}
+}
+</style>
+</head>
+<body class="kx-studio">
+<script src="kubara-ui.js"></script>
+<!-- kx:header:start -->
+<header class="kx-header">
+  <a class="kx-brand brand" href="index.html">
+    <span class="kx-mark brandmark" aria-hidden="true">K</span>
+    <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
+  </a>
+  <span class="kx-title"><b>Circuit Studio</b><span class="kx-sub">SCHEMATIC · SIMULATE · PCB</span></span>
+  <div class="kx-project project"><input id="projectName" value="Untitled design" aria-label="Project name"><span id="saveState">Local project</span></div><div class="kx-actions top-actions"><button id="newProject">New</button><button id="openProject">Open</button><button id="saveProject">Save</button><button id="exportProject">Export</button><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">Undo</button><button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">Redo</button><input id="fileInput" type="file" accept=".json,.kubara" hidden></div>
+  <span class="kx-spacer"></span>
+  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
+  <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
+  <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
+    <a href="index.html" aria-current="page">Studio</a>
+    <a href="engine-lab.html">Engine Lab</a>
+    <a href="project-lab.html">Project Lab</a>
+    <a href="hdl-lab.html">HDL Lab</a>
+    <a href="pcb-lab.html">PCB Lab</a>
+    <a href="physics-lab.html">Physics Lab</a>
+    <a href="em-lab.html">EM Lab</a>
+    <a href="automation-lab.html">Automation</a>
+    <a href="logic-lab.html">Logic Lab</a>
+    <a href="model-library.html">Model Library</a>
+  </nav>
+</header>
+<!-- kx:header:end -->
 <div class="menubar"><button data-menu="File">File</button><button data-menu="Edit">Edit</button><button data-menu="View">View</button><button data-menu="Place">Place</button><button data-menu="Design">Design</button><button data-menu="Simulate">Simulate</button><button data-menu="PCB">PCB</button><button data-menu="Tools">Tools</button><button data-menu="Help">Help</button><span class="spacer"></span><span class="mode-label" id="modeLabel">SCHEMATIC EDITOR</span></div>
 <div class="toolbar"><div class="toolgroup"><button class="tool active" data-tool="select" title="Select (V)">↖ Select</button><button class="tool" data-tool="wire" title="Wire (W)">╱ Wire</button><button class="tool" data-tool="junction">● Junction</button><button class="tool" data-tool="ground">⏚ Ground</button><button class="tool" data-tool="probe">⌁ Probe</button></div><div class="toolgroup"><button id="rotate">↻ Rotate</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="delete">⌫ Delete</button></div><div class="toolgroup"><button id="zoomOut">−</button><button id="zoomReset">100%</button><button id="zoomIn">+</button></div><div class="toolgroup right"><button id="runSim" class="run">▶ Run</button><button id="stopSim">■ Stop</button></div></div>
-<div class="workspace"><aside class="left-panel"><div class="panel-head">COMPONENTS <span id="partCount">0</span></div><input id="componentSearch" class="search" placeholder="Search components…"><div class="category-list" id="categories"></div><div class="library-list" id="library"></div><div class="panel-foot">Select a component, then click the canvas to place it.</div></aside>
-<main class="center"><div class="tabs"><button class="tab active" data-view="schematic">Schematic</button><button class="tab" data-view="pcb">PCB Layout</button><button class="tab" data-view="instruments">Instruments</button><button class="tab" data-view="netlist">SPICE Netlist</button><span class="spacer"></span><span id="canvasHint">Click to place · drag to move · W to wire</span></div><section id="schematicView" class="view active"><div class="canvas-wrap"><svg id="schematic" viewBox="0 0 1400 900" role="application" aria-label="Circuit schematic editor"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e6edf2" stroke-width="1"/></pattern><pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#d5e0e8" stroke-width="1.2"/></pattern></defs><rect width="1400" height="900" fill="url(#grid)"/><rect width="1400" height="900" fill="url(#majorGrid)"/><g id="wireLayer"></g><g id="partLayer"></g><g id="overlayLayer"></g></svg></div></section><section id="pcbView" class="view"><div class="pcb-toolbar"><button id="autoPlace">Auto-place footprints</button><button id="routeAll">Route connected nets</button><button id="runDrc">Run design-rule check</button><button id="exportGerber">Export Gerber (prototype)</button><span id="pcbStatus">Board preview · 2 copper layers planned</span></div><div class="pcb-wrap"><svg id="pcb" viewBox="0 0 1200 760" aria-label="PCB layout editor"><defs><pattern id="pcbgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3b8069"/></pattern></defs><rect width="1200" height="760" fill="#124d3b"/><rect width="1200" height="760" fill="url(#pcbgrid)"/><rect x="80" y="80" width="1040" height="600" rx="12" fill="none" stroke="#a4cbb9" stroke-width="2" stroke-dasharray="8 5"/><g id="pcbLayer"></g></svg></div></section><section id="instrumentView" class="view"><div class="instrument-grid"><article class="instrument"><h3>Waveform viewer <small id="waveMeta">No simulation data</small></h3><canvas id="scope" width="900" height="360"></canvas><div id="waveLegend" class="wave-legend"></div><div class="instrument-controls"><label>Analysis <select id="analysisType"><option value="tran">Transient</option><option value="op">Operating point</option><option value="ac">AC sweep</option></select></label><label>Stop / end <input id="stopTime" value="10m"></label><label>Step / start <input id="timeStep" value="10u"></label><label id="sweepSourceWrap" hidden>Sweep source <input id="sweepSource" value="V1"></label><label id="sweepStepWrap" hidden>Sweep increment <input id="sweepStep" value="0.1"></label><button id="exportWaveform">Export CSV</button></div></article><article class="instrument"><h3>Measurement & simulation log</h3><pre id="simLog">Ready. Build a circuit and press Run.</pre></article></div></section><section id="netlistView" class="view"><div class="netlist-head"><b>Generated SPICE netlist</b><button id="copyNetlist">Copy</button><button id="downloadNetlist">Download .cir</button></div><pre id="netlist">* Add components to generate a netlist.</pre></section></main>
-<aside class="right-panel"><div class="panel-head">INSPECTOR</div><div id="inspector" class="inspector"><div class="empty-state">Select a component to edit its properties.</div></div><div class="panel-head">DESIGN CHECKS</div><div id="checks" class="checks"><div class="check-row">● Ready to validate</div></div><div class="panel-head">PROJECT</div><div class="project-stats"><div><b id="statParts">0</b><small>Components</small></div><div><b id="statWires">0</b><small>Wires</small></div><div><b id="statNets">0</b><small>Nets</small></div></div></aside></div>
-<footer class="statusbar"><span id="statusMessage">Ready</span><span class="spacer"></span><span id="cursorPos">X: — Y: —</span><span>Grid: 20 px</span><span id="backendStatus">Simulation: checking…</span><span id="appVersion">v0.9.0</span></footer><div id="toast" role="status" aria-live="polite"></div><script type="module" src="app.js"></script></body></html>
+<div class="workspace"><aside class="left-panel" data-kx-panel="Components" data-kx-collapse="phone"><div class="panel-head">COMPONENTS <span id="partCount">0</span></div><input id="componentSearch" class="search" placeholder="Search components…"><div class="category-list" id="categories"></div><div class="library-list" id="library"></div><div class="panel-foot">Select a component, then click the canvas to place it. <span class="legend" role="note">Colour = part family + wire role, never the only signal: labels and pin names stay on. <span class="fam-dot f-Sources"></span>sources · <span class="fam-dot f-Passive"></span>passives · <span class="fam-dot f-Semiconductors"></span>semis · <span class="fam-dot f-AnalogICs"></span>analog IC · <span class="fam-dot f-DigitalICs"></span>digital IC · <span class="fam-dot f-Electromechanical"></span>electromech.</span></div></aside>
+<main class="center"><div class="tabs"><button class="tab active" data-view="schematic">Schematic</button><button class="tab" data-view="pcb">PCB Layout</button><button class="tab" data-view="instruments">Instruments</button><button class="tab" data-view="craft">Circuit Craft</button><button class="tab" data-view="netlist">SPICE Netlist</button><span class="spacer"></span><span id="canvasHint">Click to place · every pin dot takes a wire (W) · drag to move</span><button id="appearanceToggle" class="appearance-toggle" type="button" aria-pressed="false" title="Switch between standard schematic symbols and realistic part appearance">Schematic symbols</button></div><section id="schematicView" class="view active"><div class="canvas-wrap"><svg id="schematic" viewBox="0 0 1400 900" role="application" aria-label="Circuit schematic editor"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e6edf2" stroke-width="1"/></pattern><pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#d5e0e8" stroke-width="1.2"/></pattern></defs><rect width="1400" height="900" fill="url(#grid)"/><rect width="1400" height="900" fill="url(#majorGrid)"/><g id="wireLayer"></g><g id="partLayer"></g><g id="overlayLayer"></g></svg></div></section><section id="pcbView" class="view"><div class="pcb-toolbar"><button id="autoPlace">Auto-place footprints</button><button id="routeAll">Route connected nets</button><button id="runDrc">Run design-rule check</button><button id="exportGerber">Export Gerber (prototype)</button><span id="pcbStatus">Board preview · 2 copper layers planned</span></div><div class="pcb-wrap"><svg id="pcb" viewBox="0 0 1200 760" aria-label="PCB layout editor"><defs><pattern id="pcbgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3b8069"/></pattern></defs><rect width="1200" height="760" fill="#124d3b"/><rect width="1200" height="760" fill="url(#pcbgrid)"/><rect x="80" y="80" width="1040" height="600" rx="12" fill="none" stroke="#a4cbb9" stroke-width="2" stroke-dasharray="8 5"/><g id="pcbLayer"></g></svg></div></section><section id="instrumentView" class="view"><div class="instrument-grid bench">
+<article class="instrument scope-card" role="group" aria-label="Oscilloscope"><h3>Oscilloscope <small id="waveMeta">NO DATA — run an analysis</small></h3>
+<canvas id="scope" width="900" height="360" role="img" aria-label="Oscilloscope screen: graticule and solved traces"></canvas>
+<div id="waveLegend" class="wave-legend"></div>
+<div class="inst-body"><div class="inst-channels">
+<label class="ch ch1"><input type="checkbox" id="scopeChOn1" checked><span class="chtag">1</span> <select id="scopeCh1" aria-label="Channel 1 source net"></select></label>
+<label class="ch ch2"><input type="checkbox" id="scopeChOn2"><span class="chtag">2</span> <select id="scopeCh2" aria-label="Channel 2 source net"></select></label>
+<label class="ch ch3"><input type="checkbox" id="scopeChOn3"><span class="chtag">3</span> <select id="scopeCh3" aria-label="Channel 3 source net"></select></label>
+<label class="ch ch4"><input type="checkbox" id="scopeChOn4"><span class="chtag">4</span> <select id="scopeCh4" aria-label="Channel 4 source net"></select></label></div>
+<div class="inst-controls tight">
+<label>Analysis <select id="analysisType"><option value="tran" selected>Transient</option><option value="op">Operating point</option><option value="ac">AC sweep</option><option value="dc">DC sweep</option></select></label>
+<label>Stop / end <input id="stopTime" value="80u"></label>
+<label>Step / start <input id="timeStep" value="1u"></label>
+<label id="sweepSourceWrap" hidden>Sweep source <input id="sweepSource" value="V1"></label>
+<label id="sweepStepWrap" hidden>Sweep increment <input id="sweepStep" value="0.1"></label>
+<label>V/div <select id="scopeVdiv"><option>0.5</option><option selected>1</option><option>2</option><option>5</option></select></label>
+<label>t/div <select id="scopeTdiv"><option>1u</option><option>2u</option><option>5u</option><option selected>10u</option><option>20u</option><option>50u</option></select></label>
+<label>Trigger <select id="scopeTrigSel" aria-label="Trigger source channel"></select> at
+<input id="scopeTrigLvl" type="number" step="0.1" value="2.5" aria-label="Trigger level volts"></label>
+<button id="scopeSlope" class="slope up" title="Trigger edge">▲ rise</button>
+<button id="scopeCursor" aria-pressed="false" title="Toggle measurement cursors">Cursors</button>
+<button id="scopeRun" title="Redraw from the last solved result">Redraw</button></div>
+<div id="scopeMeasurements" class="measure">NO DATA — run an analysis (readings appear here only from solved vectors)</div></div></article>
+
+<article class="instrument dmm-card" role="group" aria-label="Digital multimeter"><h3>Digital multimeter</h3>
+<div class="dmm-display"><span id="dmmReadout">- - -</span><span id="dmmUnit">READY</span></div>
+<div class="inst-controls tight">
+<label>Mode <select id="dmmMode"><option value="vdc" selected>V DC</option><option value="_adc" disabled>AC RMS — engine result vectors only</option><option value="adc">A DC (through device)</option><option value="res">Ω (from solved V·I)</option></select></label>
+<label>Measure <select id="dmmNet" aria-label="Measure target"></select></label></div>
+<div class="dmm-probes" aria-hidden="true"><span class="probe red">🔴</span>test lead · <span class="probe black">⚫</span>com</div>
+<div class="note">Readings come from the last solve; with no result the meter shows NO DATA.</div></article>
+
+<article class="instrument fg-card" role="group" aria-label="Function generator"><h3>Function generator <small>(stimulus setter)</small></h3>
+<div class="fg-readout"><span id="fgAmpView">0.000</span> <small id="fgShapeView">— idle</small></div>
+<div class="inst-controls tight">
+<label>Shape <select id="fgWave"><option selected>SQUARE</option><option>SINE</option><option disabled>TRIANGLE — no engine model</option></select></label>
+<label>Amplitude <input id="fgAmp" type="number" value="5" step="0.1"></label>
+<label>Offset <input id="fgOffset" type="number" value="0" step="0.1"></label>
+<label>Frequency <input id="fgFreq" type="number" value="1000" step="1"></label>
+<label>Duty % <input id="fgDuty" type="number" value="50" min="1" max="99"></label>
+<label>Assign to <select id="fgAssign" aria-label="Target source part"></select></label>
+<button id="fgOutput" aria-pressed="false">Output OFF</button></div>
+<div id="fgStatus" class="note">No stimulus applied yet — pressing Output writes PULSE()/SIN() into the assigned source's value; it cannot invent a waveform for a part.</div></article>
+
+<article class="instrument psu-card" role="group" aria-label="Bench power supply"><h3>Bench power supply</h3>
+<div class="psu-screen"><div><b id="psuSet">0.00 V</b><small>set</small></div><div><b id="psuMeas">NO DATA</b><small>solved current</small></div></div>
+<div class="inst-controls tight">
+<label>Output <select id="psuSel" aria-label="Supply part"></select></label>
+<label>Set volts <input id="psuVolts" type="number" step="0.1" value="5"></label>
+<button id="psuEnable" aria-pressed="false">Enable</button></div>
+<div class="note">Current limit is a hardware feature the engine does not model; the meter side shows the solved operating current of the selected source from the last DC run.</div></article>
+
+<article class="instrument logic-card" role="group" aria-label="Logic analyser"><h3>Logic analyser</h3>
+<div class="inst-controls tight"><label>Threshold <input id="laThr" type="number" step="0.1" value="2.5"> V (1 above, 0 below half)</label>
+<button id="laRun">Refresh from solve</button></div>
+<div id="laChannels" class="logic-chans"></div>
+<div id="logicRows" class="logic-rows"><div class="note">NO DATA — run a transient analysis</div></div>
+<div id="laEdges" class="note"></div></article>
+
+<article class="instrument log-card" role="group" aria-label="Simulation log"><h3>Measurement &amp; simulation log <button id="exportWaveform" title="Download the last solved vectors as CSV">Export CSV</button></h3><pre id="simLog">Ready. Build a circuit and press Run.</pre></article>
+</div></section><section id="craftView" class="view">
+<div class="craft-toolbar" role="toolbar" aria-label="Circuit Craft tools">
+  <label>Board <select id="craftKind"><option value="breadboard" selected>Breadboard (830)</option><option value="stripboard">Stripboard (0.1" cuts)</option><option value="perfboard">Perfboard (islands)</option></select></label>
+  <span class="craft-tools" role="group" aria-label="Craft tools">
+    <button class="ctool active" data-ctool="place" title="Place the armed part: click a hole. ICs straddle the gap / each pin its own strip.">⌖ Place</button>
+    <button class="ctool" data-ctool="jumper" title="Click two holes to add a jumper wire">⤳ Jumper</button>
+    <button class="ctool" data-ctool="cut" title="Stripboard only: click a track to cut it">✂ Cut</button>
+    <button class="ctool" data-ctool="unplace" title="Click a placed part to lift it off the board">⌫ Lift</button>
+  </span>
+  <label>Jumper <input type="color" id="craftColor" value="#d43a3a" aria-label="Jumper wire colour"></label>
+  <button id="craftRotate" title="Rotate the selected placed part (2-lead flips; a DIP keeps its notch)">⟳ Rotate</button>
+  <button id="craftBuild" title="Auto-build this schematic on the board: parts placed, nets wired, strip cuts made, then compare">⚙ Auto-build</button>
+  <button id="craftCompare">Compare with schematic</button>
+  <span class="craft-zoom"><button id="craftOut" aria-label="Zoom out">−</button><button id="craftFit">Fit</button><button id="craftIn" aria-label="Zoom in">+</button></span>
+</div>
+<div class="craft-arms" id="craftArms" aria-label="Parts on the schematic, click to arm for placing"></div>
+<div class="canvas-wrap"><svg id="craftSvg" viewBox="0 0 1000 560" role="application" aria-label="Physical board view"></svg></div>
+<div id="craftReport" class="craft-report measure" role="status" aria-live="polite">Nothing compared yet. Place parts and jumpers (or Auto-build), then press Compare.</div>
+</section>
+<section id="netlistView" class="view"><div class="netlist-head"><b>Generated SPICE netlist</b><button id="copyNetlist">Copy</button><button id="downloadNetlist">Download .cir</button></div><pre id="netlist">* Add components to generate a netlist.</pre></section></main>
+<aside class="right-panel" data-kx-panel="Inspector" data-kx-collapse="phone"><div class="panel-head">INSPECTOR</div><div id="inspector" class="inspector"><div class="empty-state">Select a component to edit its properties.</div></div><div class="panel-head">DESIGN CHECKS</div><div id="checks" class="checks"><div class="check-row">● Ready to validate</div></div><div class="panel-head">PROJECT</div><div class="project-stats"><div><b id="statParts">0</b><small>Components</small></div><div><b id="statWires">0</b><small>Wires</small></div><div><b id="statNets">0</b><small>Nets</small></div></div></aside></div>
+<footer class="statusbar"><span id="statusMessage">Ready</span><span class="spacer"></span><span id="cursorPos">X: — Y: —</span><span>Grid: 20 px</span><span id="backendStatus">Simulation: checking…</span><span id="appVersion" data-kx-version>v0.15.0</span></footer><div id="toast" role="status" aria-live="polite"></div><script type="module" src="app.js"></script><script type="module" src="bwi-open.js"></script></body></html>

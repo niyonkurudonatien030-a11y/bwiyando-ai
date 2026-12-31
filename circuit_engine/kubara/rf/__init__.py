@@ -8,3 +8,6 @@ This package is intentionally modest and honest.  Full 3-D electromagnetic simul
 multi-year effort and is recorded as *not implemented* in ``docs/ROADMAP.md`` rather than
 claimed by a pretty picture.
 """
+
+# v0.14 additions (submodules import cheaply; names live at kubara.rf.<name>)
+from . import magnetic, antenna, touchstone, bounce, xtalk, si, emc  # noqa: E402,F401

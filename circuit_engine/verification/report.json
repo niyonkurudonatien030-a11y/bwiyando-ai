@@ -1,16 +1,16 @@
 {
-  "generated_utc": "2026-12-30T17:54:43Z",
+  "generated_utc": "2026-12-31T15:29:18Z",
   "engine": {
     "name": "kubara-native",
-    "version": "0.12.0"
+    "version": "0.15.0"
   },
   "summary": {
     "cases": 115,
-    "checks": 435,
+    "checks": 439,
     "failed_cases": 0,
     "failed_checks": 0,
     "passed": true,
-    "runtime_ms": 86035.2
+    "runtime_ms": 86274.5
   },
   "results": [
     {
@@ -176,7 +176,7 @@
         }
       ],
       "worst_error": 6.52811138479592e-14,
-      "runtime_ms": 300.7567499998913,
+      "runtime_ms": 347.4600930003362,
       "verification": {
         "note": "engine modules tested directly"
       },
@@ -224,7 +224,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.937757999963651,
+      "runtime_ms": 0.9439109999220818,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -322,7 +322,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.32585399958406924,
+      "runtime_ms": 0.33261000044149114,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -424,7 +424,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.37598600010824157,
+      "runtime_ms": 0.36803300008614315,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -512,7 +512,7 @@
         }
       ],
       "worst_error": 1.0842021724855044e-19,
-      "runtime_ms": 0.34662300004129065,
+      "runtime_ms": 0.3529010000420385,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -607,7 +607,7 @@
         }
       ],
       "worst_error": 1.8070036208091741e-16,
-      "runtime_ms": 0.24993999977596104,
+      "runtime_ms": 0.27284999941912247,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -672,7 +672,7 @@
         }
       ],
       "worst_error": 1.2335811384723962e-16,
-      "runtime_ms": 0.20940900003552088,
+      "runtime_ms": 0.20837800002482254,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -748,7 +748,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.23965999980646302,
+      "runtime_ms": 0.24106799992296146,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -831,7 +831,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.4009070003121451,
+      "runtime_ms": 0.41962399973272113,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -930,7 +930,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.418007000007492,
+      "runtime_ms": 0.408494000112114,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -1044,7 +1044,7 @@
         }
       ],
       "worst_error": 1.591319668629391e-16,
-      "runtime_ms": 0.37950499972794205,
+      "runtime_ms": 0.3888830005962518,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -1147,7 +1147,7 @@
         }
       ],
       "worst_error": 3.0076804795854014e-15,
-      "runtime_ms": 0.8982560002550599,
+      "runtime_ms": 0.9040800005095662,
       "verification": {
         "converged": true,
         "iterations": 6,
@@ -1268,7 +1268,7 @@
         }
       ],
       "worst_error": 2.000692944648108e-10,
-      "runtime_ms": 1.3958770000499499,
+      "runtime_ms": 1.3931459998275386,
       "verification": {
         "converged": true,
         "iterations": 13,
@@ -1450,7 +1450,7 @@
         }
       ],
       "worst_error": 6.645243444933162e-13,
-      "runtime_ms": 2.4421080001957307,
+      "runtime_ms": 2.416729000287887,
       "verification": {
         "converged": true,
         "iterations": 25,
@@ -1636,7 +1636,7 @@
         }
       ],
       "worst_error": 0.04079715076984769,
-      "runtime_ms": 4.20295999992959,
+      "runtime_ms": 4.199216999950295,
       "verification": {
         "converged": true,
         "iterations": 29,
@@ -1852,7 +1852,7 @@
         }
       ],
       "worst_error": 2.5869439923553726e-12,
-      "runtime_ms": 2.6408570001876797,
+      "runtime_ms": 2.683607000108168,
       "verification": {
         "converged": true,
         "iterations": 16,
@@ -2031,7 +2031,7 @@
         }
       ],
       "worst_error": 1.028066520802895e-13,
-      "runtime_ms": 2.3063829999045993,
+      "runtime_ms": 2.334974999939732,
       "verification": {
         "converged": true,
         "iterations": 11,
@@ -2205,7 +2205,7 @@
         }
       ],
       "worst_error": 2.1128705642966482e-09,
-      "runtime_ms": 1.1806980000983458,
+      "runtime_ms": 1.1895180005012662,
       "verification": {
         "converged": true,
         "iterations": 5,
@@ -2317,7 +2317,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.809342000138713,
+      "runtime_ms": 0.8151669999278965,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2391,7 +2391,7 @@
         }
       ],
       "worst_error": 2.1684043449710089e-16,
-      "runtime_ms": 0.7814720001988462,
+      "runtime_ms": 0.7845159998396412,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2476,7 +2476,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.9131070000876207,
+      "runtime_ms": 0.9178299997074646,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2598,7 +2598,7 @@
         }
       ],
       "worst_error": 2.970736768978694e-05,
-      "runtime_ms": 80.15909499999907,
+      "runtime_ms": 80.79215100042347,
       "verification": {
         "method": "trap",
         "accepted_steps": 207,
@@ -2690,7 +2690,7 @@
         }
       ],
       "worst_error": 6.541252488034832e-05,
-      "runtime_ms": 46.000767999885284,
+      "runtime_ms": 45.92969599980279,
       "verification": {
         "method": "trap",
         "accepted_steps": 205,
@@ -2782,7 +2782,7 @@
         }
       ],
       "worst_error": 0.0006328104170645887,
-      "runtime_ms": 271.43067700035317,
+      "runtime_ms": 265.31912900009047,
       "verification": {
         "method": "trap",
         "accepted_steps": 564,
@@ -2874,7 +2874,7 @@
         }
       ],
       "worst_error": 8.333354575178476e-05,
-      "runtime_ms": 8167.784874000063,
+      "runtime_ms": 8248.52614000065,
       "verification": {
         "method": "trap",
         "accepted_steps": 14046,
@@ -2944,7 +2944,7 @@
         }
       ],
       "worst_error": 4.429856232783246e-06,
-      "runtime_ms": 42.39905099984753,
+      "runtime_ms": 42.617748000338906,
       "verification": {
         "method": "trap",
         "accepted_steps": 107,
@@ -3036,7 +3036,7 @@
         }
       ],
       "worst_error": 5.054341229993042e-07,
-      "runtime_ms": 1757.618167000146,
+      "runtime_ms": 1743.745406999551,
       "verification": {
         "method": "trap",
         "accepted_steps": 3000,
@@ -3128,7 +3128,7 @@
         }
       ],
       "worst_error": 0.002252149343053844,
-      "runtime_ms": 5.19928899984734,
+      "runtime_ms": 5.030893999901309,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3176,7 +3176,7 @@
         }
       ],
       "worst_error": 2.220446049250313e-16,
-      "runtime_ms": 4.166999000062788,
+      "runtime_ms": 4.14454499968997,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3224,7 +3224,7 @@
         }
       ],
       "worst_error": 1.5988758927942825e-09,
-      "runtime_ms": 8.687580000241724,
+      "runtime_ms": 8.399333999477676,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3272,7 +3272,7 @@
         }
       ],
       "worst_error": 2.8421709430404013e-16,
-      "runtime_ms": 355.71796800013544,
+      "runtime_ms": 353.8345199995092,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3320,7 +3320,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.0212109996246,
+      "runtime_ms": 0.8613489999333979,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3357,7 +3357,7 @@
         }
       ],
       "worst_error": 2.1389938941079402e-05,
-      "runtime_ms": 1533.4676289999152,
+      "runtime_ms": 1549.5949950000067,
       "verification": {
         "method": "trap",
         "accepted_steps": 4000,
@@ -3416,7 +3416,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.1442259999748785,
+      "runtime_ms": 0.16622599923721282,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3440,7 +3440,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.13128500040693325,
+      "runtime_ms": 0.1284339996345807,
       "verification": {},
       "error": "TopologyError: [topology] 1 net(s) connect to only one component pin and therefore carry no current: SPARE (C1)"
     },
@@ -3464,7 +3464,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07940300019981805,
+      "runtime_ms": 0.09038300049724057,
       "verification": {},
       "error": "TopologyError: [topology] ideal source 'V1' is tied directly to ideal source 'V2' at net A: a loop of ideal voltage sources has no solution. Add the resistance you know is there (wire, track, or an explicit series R)."
     },
@@ -3488,7 +3488,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05146200010130997,
+      "runtime_ms": 0.05451200013339985,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3512,7 +3512,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.056521999795222655,
+      "runtime_ms": 0.05912199958402198,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [units] R1: 'banana' is not an engineering value (line 2)\n    >> R1 A OUT banana"
     },
@@ -3536,7 +3536,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.06475300006059115,
+      "runtime_ms": 0.07021200053713983,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [topology] device references model 'NEVER_DEFINED', which is not defined (no .model card) (line 3)\n    >> D1 K 0 NEVER_DEFINED"
     },
@@ -3560,7 +3560,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.027802000204246724,
+      "runtime_ms": 0.028641000426432583,
       "verification": {},
       "error": "NetlistError: [netlist] directive '.include' is not accepted: a netlist must not read files, run commands or change the solver environment (line 1)\n    >> .include /etc/passwd"
     },
@@ -3584,7 +3584,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.018740000086836517,
+      "runtime_ms": 0.019080999663856346,
       "verification": {},
       "error": "NetlistError: [netlist] line 3: .ends without a matching .subckt"
     },
@@ -3608,7 +3608,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05360199975257274,
+      "runtime_ms": 0.05580100059887627,
       "verification": {},
       "error": "NetlistError: [netlist] duplicate element name 'R1' (line 3)\n    >> R1 OUT 0 1k"
     },
@@ -3632,7 +3632,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05018299998482689,
+      "runtime_ms": 0.05206199966778513,
       "verification": {},
       "error": "NetlistError: [netlist] instance X1: subcircuit 'MYBLOCK' is not defined in this document (known: (none defined)). Kubara refuses rather than emitting an empty black box. (line 2)"
     },
@@ -3656,7 +3656,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.06888200005050749,
+      "runtime_ms": 0.07199099945864873,
       "verification": {},
       "error": "KubaraError: [engine] unknown analysis 'noise' (use dc, tran, ac, dc-sweep, param-sweep or temp-sweep)"
     },
@@ -3680,7 +3680,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.08771400007390184,
+      "runtime_ms": 0.09105299977818504,
       "verification": {},
       "error": "KubaraError: [engine] a transient analysis needs an explicit stop time: pass tstop= or add a `.tran TSTEP TSTOP` line. Refusing to invent one, because a silently-truncated simulation looks exactly like a complete one"
     },
@@ -3726,7 +3726,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.010572000064712483,
+      "runtime_ms": 0.011019999874406494,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3829,7 +3829,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011560000075405696,
+      "runtime_ms": 0.012090999916836154,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3888,7 +3888,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.012129999959142879,
+      "runtime_ms": 0.013160999515093863,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3925,7 +3925,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.012851000064983964,
+      "runtime_ms": 0.012110000170650892,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3962,7 +3962,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.009410000075149583,
+      "runtime_ms": 0.009159999535768293,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3999,7 +3999,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.006658999609499006,
+      "runtime_ms": 0.007022000318102073,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4025,7 +4025,7 @@
         }
       ],
       "worst_error": 3.4245277359695346e-14,
-      "runtime_ms": 0.008150999747158494,
+      "runtime_ms": 0.00830999942991184,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4051,7 +4051,7 @@
         }
       ],
       "worst_error": 4.931572032935194e-14,
-      "runtime_ms": 0.0039210003706102725,
+      "runtime_ms": 0.004291000550438184,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4088,7 +4088,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.01565100001243991,
+      "runtime_ms": 0.015720999726909213,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4114,7 +4114,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.0024800001483527012,
+      "runtime_ms": 0.0027010000849259086,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4184,7 +4184,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07945300012579537,
+      "runtime_ms": 0.07885200011514826,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4276,7 +4276,7 @@
         }
       ],
       "worst_error": 1.7763568394002505e-15,
-      "runtime_ms": 0.025800999992497964,
+      "runtime_ms": 0.026641000658855774,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4335,7 +4335,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.02430199992886628,
+      "runtime_ms": 0.023192000298877247,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4394,7 +4394,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.012490000244724797,
+      "runtime_ms": 0.013519999811251182,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4453,7 +4453,7 @@
         }
       ],
       "worst_error": 8.673617379884035e-15,
-      "runtime_ms": 0.01049999991664663,
+      "runtime_ms": 0.011390000508981757,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4512,7 +4512,7 @@
         }
       ],
       "worst_error": 1.734723475976807e-14,
-      "runtime_ms": 0.009898999905999517,
+      "runtime_ms": 0.010300999747414608,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4571,7 +4571,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.009530000170343556,
+      "runtime_ms": 0.010001000191550702,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4619,7 +4619,7 @@
         }
       ],
       "worst_error": 0.00033060281338995206,
-      "runtime_ms": 13.313047999872651,
+      "runtime_ms": 13.584250999883807,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -4678,7 +4678,7 @@
         }
       ],
       "worst_error": 2.000000000206338,
-      "runtime_ms": 0.009389999831910245,
+      "runtime_ms": 0.009670000508776866,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4748,7 +4748,7 @@
         }
       ],
       "worst_error": 9.656992260043106e-09,
-      "runtime_ms": 48.277269000209344,
+      "runtime_ms": 47.55043899967859,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4807,7 +4807,7 @@
         }
       ],
       "worst_error": 2.098483563393409e-09,
-      "runtime_ms": 179.72026400002505,
+      "runtime_ms": 178.26451400014776,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4855,7 +4855,7 @@
         }
       ],
       "worst_error": 6.052276015815438e-06,
-      "runtime_ms": 1.228578999871388,
+      "runtime_ms": 1.2272989997654804,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4903,7 +4903,7 @@
         }
       ],
       "worst_error": 9.344872453343687e-11,
-      "runtime_ms": 61.783383000147296,
+      "runtime_ms": 61.52479399952426,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4951,7 +4951,7 @@
         }
       ],
       "worst_error": 2.398253720169467e-13,
-      "runtime_ms": 165.94928000040454,
+      "runtime_ms": 165.1400869995996,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5032,7 +5032,7 @@
         }
       ],
       "worst_error": 1.3860720890441115e-09,
-      "runtime_ms": 116.1290380000537,
+      "runtime_ms": 115.95725600000151,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5058,7 +5058,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 9.392839000156528,
+      "runtime_ms": 9.33581499975844,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5084,7 +5084,7 @@
         }
       ],
       "worst_error": 9.417027056075828e-14,
-      "runtime_ms": 78.41820500016183,
+      "runtime_ms": 78.38023099975544,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5165,7 +5165,7 @@
         }
       ],
       "worst_error": 5.916456789157541e-16,
-      "runtime_ms": 5.750352000177372,
+      "runtime_ms": 5.785858999843185,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5224,7 +5224,7 @@
         }
       ],
       "worst_error": 3.916154859205906e-06,
-      "runtime_ms": 731.0541589999957,
+      "runtime_ms": 729.1975729995102,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5261,7 +5261,7 @@
         }
       ],
       "worst_error": 1.3284218062112816e-09,
-      "runtime_ms": 217.26529999978084,
+      "runtime_ms": 217.61037499982194,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5320,7 +5320,7 @@
         }
       ],
       "worst_error": 0.0001810318349048388,
-      "runtime_ms": 4495.334114999878,
+      "runtime_ms": 4527.740657999857,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5379,7 +5379,7 @@
         }
       ],
       "worst_error": 0.009394488841126753,
-      "runtime_ms": 4117.1487619999425,
+      "runtime_ms": 4099.149812999713,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5438,7 +5438,7 @@
         }
       ],
       "worst_error": 0.048697313033288024,
-      "runtime_ms": 8388.547084000038,
+      "runtime_ms": 8361.48996799966,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5486,7 +5486,7 @@
         }
       ],
       "worst_error": 1.3575987457209156e-06,
-      "runtime_ms": 379.99888700005613,
+      "runtime_ms": 390.6737499992232,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5556,7 +5556,7 @@
         }
       ],
       "worst_error": 0.9516964080461624,
-      "runtime_ms": 2734.6887960002277,
+      "runtime_ms": 2731.957286000579,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5626,7 +5626,7 @@
         }
       ],
       "worst_error": 1.5126621990949521e-12,
-      "runtime_ms": 1.623346000087622,
+      "runtime_ms": 1.5949710004861117,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5674,7 +5674,7 @@
         }
       ],
       "worst_error": 1.5343764442426181e-10,
-      "runtime_ms": 6.856838000203425,
+      "runtime_ms": 6.844463000561518,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5744,7 +5744,7 @@
         }
       ],
       "worst_error": 1.7530297853340928e-07,
-      "runtime_ms": 2.684218000013061,
+      "runtime_ms": 2.6636370002961485,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5792,7 +5792,7 @@
         }
       ],
       "worst_error": 9.038525645201821e-14,
-      "runtime_ms": 4.173809000349138,
+      "runtime_ms": 4.188927000541298,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5862,7 +5862,7 @@
         }
       ],
       "worst_error": 1.79206970658761e-16,
-      "runtime_ms": 6.829825999830064,
+      "runtime_ms": 6.804802000260679,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5910,7 +5910,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.9670589999805088,
+      "runtime_ms": 1.9609829996625194,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5969,7 +5969,7 @@
         }
       ],
       "worst_error": 7.096783945309884e-05,
-      "runtime_ms": 1916.5576569998848,
+      "runtime_ms": 1883.9004210003623,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6006,7 +6006,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.38738500006729737,
+      "runtime_ms": 0.35610099985206034,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6065,7 +6065,7 @@
         }
       ],
       "worst_error": 1.1599765485925673e-06,
-      "runtime_ms": 1590.087673999733,
+      "runtime_ms": 1604.408840999895,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6113,7 +6113,7 @@
         }
       ],
       "worst_error": 4.2365126965705554e-13,
-      "runtime_ms": 6.30504499986273,
+      "runtime_ms": 6.326466999780678,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6150,7 +6150,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.3719449998461641,
+      "runtime_ms": 1.3877850005883374,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6209,7 +6209,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 6.819844000347075,
+      "runtime_ms": 6.871283000691619,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6257,7 +6257,7 @@
         }
       ],
       "worst_error": 0.07122848458790543,
-      "runtime_ms": 238.15450699976282,
+      "runtime_ms": 238.3139300000039,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6338,7 +6338,7 @@
         }
       ],
       "worst_error": 1.7239513660918134e-06,
-      "runtime_ms": 20731.304893000015,
+      "runtime_ms": 20757.350479000706,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6375,7 +6375,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 38.80185800016989,
+      "runtime_ms": 39.34142099933524,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6434,7 +6434,7 @@
         }
       ],
       "worst_error": 0.02787135336834723,
-      "runtime_ms": 5765.08103399965,
+      "runtime_ms": 5773.833600999751,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6482,7 +6482,7 @@
         }
       ],
       "worst_error": 0.004535966848817874,
-      "runtime_ms": 13741.72601600003,
+      "runtime_ms": 13718.356848999974,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6541,7 +6541,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 4671.799419000308,
+      "runtime_ms": 4701.93657999971,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6600,7 +6600,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.9650489998639387,
+      "runtime_ms": 2.004386000407976,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6659,7 +6659,7 @@
         }
       ],
       "worst_error": 6.250080929670297e-07,
-      "runtime_ms": 1.3052220001554815,
+      "runtime_ms": 1.3303039995662402,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6696,7 +6696,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.522030999945855,
+      "runtime_ms": 0.5285070001264103,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6755,7 +6755,7 @@
         }
       ],
       "worst_error": 0.001273151779202751,
-      "runtime_ms": 2641.3736449999305,
+      "runtime_ms": 2657.5666329999876,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6814,7 +6814,7 @@
         }
       ],
       "worst_error": 3.014830253651e-16,
-      "runtime_ms": 3.55020400002104,
+      "runtime_ms": 3.4034009995593806,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6862,7 +6862,7 @@
         }
       ],
       "worst_error": 2.499462545599594e-05,
-      "runtime_ms": 31.715471999632427,
+      "runtime_ms": 30.706219999956375,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6954,7 +6954,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 22.22632800021529,
+      "runtime_ms": 48.862759999792615,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7046,7 +7046,7 @@
         }
       ],
       "worst_error": 3.3889557826682906e-16,
-      "runtime_ms": 2.5533630000609264,
+      "runtime_ms": 4.162745000030554,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7138,7 +7138,7 @@
         }
       ],
       "worst_error": 2.17925029450858e-05,
-      "runtime_ms": 8.500403000198276,
+      "runtime_ms": 10.094766999827698,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7263,7 +7263,7 @@
         }
       ],
       "worst_error": 2.3092638912203257e-16,
-      "runtime_ms": 31.197220000194648,
+      "runtime_ms": 35.085974000139686,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7339,7 +7339,7 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "error: No reference node (ground) in the design -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-06']",
+          "theory": "error: No reference node (ground) in the design -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-06', 'ERC-14']",
           "raised": null
         },
         {
@@ -7350,7 +7350,7 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "error: Semiconductor without a model card -- fixture built to break exactly this rule; findings were ['DRC-03', 'ERC-03']",
+          "theory": "error: Semiconductor without a model card -- fixture built to break exactly this rule; findings were ['DRC-03', 'DRC-08', 'ERC-03']",
           "raised": null
         },
         {
@@ -7361,7 +7361,7 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "error: Model card referenced but never defined -- fixture built to break exactly this rule; findings were ['DRC-03', 'ERC-04']",
+          "theory": "error: Model card referenced but never defined -- fixture built to break exactly this rule; findings were ['DRC-03', 'DRC-08', 'ERC-04']",
           "raised": null
         },
         {
@@ -7427,7 +7427,7 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "error: Wire endpoint does not resolve to a pin -- fixture built to break exactly this rule; findings were ['DRC-02']",
+          "theory": "error: Wire endpoint does not resolve to a pin -- fixture built to break exactly this rule; findings were ['DRC-02', 'ERC-14']",
           "raised": null
         },
         {
@@ -7515,7 +7515,18 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "error: Two cells collapse onto the same block name -- fixture built to break exactly this rule; findings were ['ERC-12', 'ERC-14', 'ERC-15', 'ERC-23']",
+          "theory": "error: Two cells collapse onto the same block name -- fixture built to break exactly this rule; findings were ['ERC-10', 'ERC-14', 'ERC-15', 'ERC-23']",
+          "raised": null
+        },
+        {
+          "label": "DRC-08 fires",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "warning: Part is connected only by landing on top of existing pins -- fixture built to break exactly this rule; findings were ['DRC-03', 'DRC-08']",
           "raised": null
         },
         {
@@ -7531,7 +7542,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 64.79511599991383,
+      "runtime_ms": 107.56371199931891,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7552,7 +7563,7 @@
           "mode": "qualitative",
           "error": 0.0,
           "status": "PASS",
-          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] X1 in cell 'root': block instantiates unknown cell 'ghost' -- create the subcell, or set params.cell to an existing cell (available: root, div))",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] the project cannot be compiled: wire 'w1' ends at '3:VIN': part '3' (X1, symbol 'block', pins: (this symbol has no pins)) has no pin 'VIN' -- the wire would create a net that no component pin belongs to, and the pin it was meant to reach stays disconnected; wire 'w3' ends at '3:VOUT': part '3' (X1, symbol 'block', pins: (this symbol has no pins)) has no pin 'VOUT' -- the wire would create a net that no component pin belongs to, and the pin it was meant to reach stays disconnected)",
           "raised": null
         },
         {
@@ -7565,10 +7576,43 @@
           "status": "PASS",
           "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] cells 'div' and 'div2' both map to netlist block name 'DIVIDER' -- rename one cell; the compiler will not merge two blocks by guessing)",
           "raised": null
+        },
+        {
+          "label": "compile refuses: wire to a pin that does not exist",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] the project cannot be compiled: wire 'wtypo' ends at '11:AA': part '11' (R1, symbol 'resistor', pins: A, B) has no pin 'AA' -- the wire would create a net that no component pin belongs to, and the pin it was meant to reach stays disconnected)",
+          "raised": null
+        },
+        {
+          "label": "compile refuses: wire to a part that does not exist",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] the project cannot be compiled: wire 'wghost' ends at '99:A': no part with id '99' exists in this project -- the wire would create a net that no component pin belongs to, and the pin it was meant to reach stays disconnected)",
+          "raised": null
+        },
+        {
+          "label": "compile refuses: duplicate part id",
+          "expected": 1,
+          "actual": 1,
+          "tolerance": 0,
+          "mode": "qualitative",
+          "error": 0.0,
+          "status": "PASS",
+          "theory": "a design whose tree cannot be expressed must stop the compile rather than emit a plausible netlist ([topology] the project cannot be compiled: part id '4' is used by 2 parts (RL, RTWIN) -- pins are addressed as '4:<name>', so both parts would share one set of nets and every wire to that id is ambiguous)",
+          "raised": null
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 2.3723060003248975,
+      "runtime_ms": 7.1088719996623695,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7715,7 +7759,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 10.917750999851705,
+      "runtime_ms": 13.306933999956527,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7796,7 +7840,7 @@
         }
       ],
       "worst_error": 1.1111234568951349e-05,
-      "runtime_ms": 3.741901000012149,
+      "runtime_ms": 6.35747700016509,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7899,7 +7943,7 @@
         }
       ],
       "worst_error": 0.006772884481566521,
-      "runtime_ms": 114.52804600003219,
+      "runtime_ms": 115.00191400045878,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -8046,7 +8090,7 @@
         }
       ],
       "worst_error": 6.103515624983759e-06,
-      "runtime_ms": 12.036275999889767,
+      "runtime_ms": 12.038781000228482,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -8248,7 +8292,7 @@
         }
       ],
       "worst_error": 9.172999988107713e-08,
-      "runtime_ms": 8.134946999689419,
+      "runtime_ms": 9.1069760001119,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -8648,7 +8692,7 @@
       "evidence": "tests/test_connectivity.py: union-find nets, coincident-pin joining, labels, multi-pin symbols",
       "tolerance": "exact",
       "caveats": [
-        "the browser editor still draws two-terminal symbols; the kernel supports typed pins"
+        "the browser editor and the kernel share one pin table since v0.15 stage 3 (engine.js mirrors kubara/core/symbols.py; tests/test_v15_stage3.py binds both to the same datasheet numbers); coincident pins join a net in BOTH views, with DRC-08 saying so"
       ],
       "module": "kubara.core.project"
     },
@@ -8696,10 +8740,10 @@
     {
       "feature": "ui.schematic_editor",
       "status": "integration_tested",
-      "evidence": "v0.5 editor retained; tests/test_release.py checks the wiring and the new engine selector exists",
+      "evidence": "v0.5 editor; tests/test_v15_stage3.py checks pins, rotation, hit-testing, net and netlist",
       "tolerance": "n/a",
       "caveats": [
-        "multi-pin symbol rendering still limited in the browser canvas; connectivity is typed in core"
+        "the canvas now draws real pin counts (transistor 3, MOSFET 4, op-amp 5, 74HC00 14, LM741 8) from the shared pin model; ICs without a simulation model are marked visual-only and refuse to simulate rather than being reduced to two terminals"
       ],
       "module": "app.js"
     }

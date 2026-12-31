@@ -30,7 +30,7 @@ marked.use({ gfm: true, breaks: true, renderer: { html: (t) => esc(t.text) } });
 const MATH = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?![\s\d.,]+\s)([^$\n]*[^$\s])\$(?!\d)/g;
 function md(text) {
   const maths = [];
-  text = text.replace(/[\uE000\uE001]/g, "").replace(MATH, (all, code, a, b, c, d) => {
+  text = text.replace(/\]\(\s*id:\s*([0-9a-f]{32})\s*\)/g, "](/api/files/$1)").replace(/[\uE000\uE001]/g, "").replace(MATH, (all, code, a, b, c, d) => {
     if (code) return code;
     maths.push([a ?? b ?? c ?? d, a != null || b != null]);
     return `\uE000${maths.length - 1}\uE001`;

@@ -1,4 +1,4 @@
-/* Kubara HDL Lab (v0.11). Presentation only: every result comes from /api/hdl/*, which
+/* Kubara HDL Lab (since v0.11). Presentation only: every result comes from /api/hdl/*, which
    calls kubara.hdl -- the same modules the CLI and the test-suite exercise. Escaping is
    done here so waveform names/values from untrusted sources cannot inject markup. */
 const K = (typeof KubaraCore !== "undefined") ? KubaraCore : require("./ui-core.js");

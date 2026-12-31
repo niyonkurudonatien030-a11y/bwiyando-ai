@@ -68,3 +68,11 @@ def target_width(target_ohm: float, preset: str, kind: str = "microstrip") -> di
             hi = mid
     return {"preset": preset, "kind": kind, "target_ohm": target_ohm,
             "width_mil": round((lo + hi) / 2, 2), "achieved_ohm": round(fn((lo + hi) / 2), 3)}
+
+
+def microstrip_er_eff(width_mil: float, h_mil: float, er: float) -> float:
+    """Hammerstad effective permittivity, companion of microstrip() (published form)."""
+    if min(width_mil, h_mil) <= 0 or er <= 1:
+        raise ValueError("positive geometry and er>1 required")
+    wh = width_mil / h_mil
+    return (er + 1.0) / 2.0 + (er - 1.0) / 2.0 / math.sqrt(1.0 + 12.0 / wh)

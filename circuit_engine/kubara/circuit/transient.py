@@ -149,6 +149,11 @@ def transient(prepared: PreparedCircuit, *, tstop: float, tstep: float | None = 
     prepared.begin_transient(x)
     t = tstart
     x_prev = list(x)
+    # v0.13 NOTE (measured, then reverted): a linear-extrapolation predictor from accepted
+    # history was tried here; A/B on three transient benchmarks showed ZERO reduction in
+    # Newton count or step count, so the knob was removed instead of shipped dead.  Detail
+    # in CHANGELOG 0.12.x/v0.13 research log. The stiff-edge truncation limitation stays
+    # pinned and honest.
 
     names = _probe_names(prepared, reports)
     times: list[float] = []
@@ -236,6 +241,8 @@ def transient(prepared: PreparedCircuit, *, tstop: float, tstep: float | None = 
                     iterations=newton_total, time=t + h_try)
             continue
         # ---- two half steps as the error reference, with history committed between them
+        # (constant-predicted: the error estimate must not inherit extrapolation from the
+        # step it is judging -- independence over speed here, stated)
         prepared.restore_history(snapshot)
         x_a, it_a, ok_a = _step(prepared, x, t, h_try / 2.0, method, max_newton)
         newton_total += it_a

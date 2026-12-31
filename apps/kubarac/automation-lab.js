@@ -1,4 +1,4 @@
-/* Kubara Automation Lab (v0.10).  Presentation only: every number is computed by kubara.automation
+/* Kubara Automation Lab (since v0.10).  Presentation only: every number is computed by kubara.automation
    through /api/automation/*, and the display helpers come from ui-core.js (which the test-suite
    executes in Node, so the same code path is verified outside the browser). */
 const K = (typeof KubaraCore !== "undefined") ? KubaraCore : require("./ui-core.js");

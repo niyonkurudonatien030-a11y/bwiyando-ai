@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1421"><title>Kubara Physics Lab — noise, heat, mechanics</title>
+<link rel="stylesheet" href="kubara-ui.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+
+header .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(140deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:800}
+header .sub{color:var(--accent);font-size:11px;letter-spacing:1.3px}
+
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;padding:18px;max-width:1660px;margin:0 auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font-size:19px;margin:0}h2{font-size:13px;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+textarea{width:100%;min-height:140px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+label{display:grid;gap:6px;color:var(--muted);font-size:12px}select,input{background:var(--sunken);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:8px 10px;font:inherit}
+button{background:var(--sunken);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);font-weight:700}
+.verdict{margin:8px 0;border-radius:9px;padding:10px 12px;background:var(--sunken);border:1px solid var(--line);font-size:13px}
+.ok{color:var(--accent)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
+.heat svg{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--panel2);padding:6px 0;font-size:13px}
+.kv span:last-child{color:var(--accent);font-weight:600}
+
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .row>*{flex:1 1 100%}
+}
+</style></head><body>
+<script src="kubara-ui.js"></script>
+<!-- kx:header:start -->
+<header class="kx-header">
+  <a class="kx-brand brand" href="index.html">
+    <span class="kx-mark brandmark" aria-hidden="true">K</span>
+    <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
+  </a>
+  <span class="kx-title"><b>Physics Lab</b><span class="kx-sub">NOISE · HEAT MAPS · MECHANICS · PARASITICS</span></span>
+  <span class="kx-spacer"></span>
+  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
+  <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
+  <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
+    <a href="index.html">Studio</a>
+    <a href="engine-lab.html">Engine Lab</a>
+    <a href="project-lab.html">Project Lab</a>
+    <a href="hdl-lab.html">HDL Lab</a>
+    <a href="pcb-lab.html">PCB Lab</a>
+    <a href="physics-lab.html" aria-current="page">Physics Lab</a>
+    <a href="em-lab.html">EM Lab</a>
+    <a href="automation-lab.html">Automation</a>
+    <a href="logic-lab.html">Logic Lab</a>
+    <a href="model-library.html">Model Library</a>
+  </nav>
+</header>
+<!-- kx:header:end -->
+<main>
+<section data-kx-panel="panel"><h2>Noise analysis (Johnson + diode shot)</h2>
+<textarea id="noiseNet">V1 A 0 DC 0
+R1 A C 1k
+C1 C 0 1u
+R2 C 0 10k
+.end</textarea>
+<div class="row"><label>Probe<input id="noiseProbe" value="V(C)" size="10"></label>
+<label>Start Hz<input id="nStart" value="1" size="8"></label>
+<label>Stop Hz<input id="nStop" value="2000000" size="10"></label>
+<button id="noiseBtn" class="go">Integrate noise</button></div>
+<div class="verdict" id="noiseVerdict"><span>hand anchor: full-band RC noise = sqrt(kT/C) = 64.3 nV for 1 uF</span></div>
+<pre id="noiseOut">no run yet</pre></section>
+<section data-kx-panel="panel"><h2>2-D heat grid (steady)</h2>
+<div class="row"><label>Cells (sq)<input id="heatN" value="10" size="5"></label>
+<label>Heater W<input id="heatP" value="1" size="6"></label>
+<label>Conductivity k<input id="heatK" value="401" size="7"></label>
+<button id="heatBtn" class="go">Solve + heat map</button></div>
+<div class="verdict" id="heatVerdict"><span>Dirichlet border at 300 K, centred source</span></div>
+<div class="heat" id="heatOut"></div><div id="heatStats"></div></section>
+<section data-kx-panel="panel"><h2> Mechanics (closed forms)</h2>
+<div class="row"><label>Case<select id="mechCase"><option>cantilever</option><option>simply-supported</option>
+<option>buckling</option><option>thermal</option><option>freq</option><option>bow</option></select></label>
+<label>Load N<input id="mechLoad" value="10" size="6"></label>
+<label>L m<input id="mechL" value="0.1" size="6"></label>
+<label>Material<input id="mechMat" value="steel" size="8"></label>
+<button id="mechBtn" class="go">Compute</button></div>
+<pre id="mechOut">hand anchor: 10 N steel 100x20x2 mm cantilever = 1.25 mm, 75 MPa</pre></section>
+</main>
+<script src="ui-core.js"></script><script src="physics-lab.js"></script></body></html>

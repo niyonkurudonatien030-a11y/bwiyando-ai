@@ -174,8 +174,21 @@ def _cell_geometry(project, cell_id: str) -> dict:
         except TopologyError:
             continue
         x0, y0, x1, y1 = symbol.bbox
-        left, right = min(x0, 0) + part.x, max(x1, 0) + part.x
-        top, bottom = min(y0, 0) + part.y, max(y1, 0) + part.y
+        x0, x1 = min(x0, 0), max(x1, 0)
+        y0, y1 = min(y0, 0), max(y1, 0)
+        # stage 3: the box rotates with the pins.  Before this, a rotated part drew a
+        # pin field sticking out of an unrotated rectangle -- the SVG disagreed with the
+        # netlist about what was where, which is exactly what an exporter must not do.
+        turns = (int(part.rotation) // 90) % 4
+        corners = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+        for _ in range(turns):
+            corners = [(-cy, cx) for cx, cy in corners]
+        if part.mirror:
+            corners = [(-cx, cy) for cx, cy in corners]
+        left = min(cx for cx, _ in corners) + part.x
+        right = max(cx for cx, _ in corners) + part.x
+        top = min(cy for cy, _c in corners) + part.y
+        bottom = max(cy for cy, _c in corners) + part.y
         coords = _pin_coordinates(part, project)
         shapes.append({"kind": "block" if part.is_block else "body",
                        "rect": (left, top, right, bottom),

@@ -14,13 +14,15 @@ from __future__ import annotations
 import re
 
 from ..core.errors import TopologyError
-from ..core.project import _pin_coordinates, load_document, materialise_block_symbols
+from ..core.project import (_pin_coordinates, connectivity_defects, load_document,
+                            materialise_block_symbols, overlap_warnings)
 from ..core.symbols import SYMBOL_TO_ELEMENT
 from .erc import Finding, RULES, _add
 
 __all__ = ["run_drc", "cell_extents"]
 
 _LABEL_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_DOTTED_CELL = re.compile(r"^[A-Za-z0-9_]+(/|\.)")
 #: parts that are drawing annotations or connectivity markers, and therefore need no footprint
 STRUCTURAL = ("coupler", "block", "ground", "probe", "port_in", "port_out")
 
@@ -73,18 +75,21 @@ def run_drc(document: dict, *, grid: int = 10) -> dict:
                                      where=project.name,
                                      fix="part ids are the document's primary key and must be unique"))
 
+    # One implementation of "does every name resolve?" -- the kernel gate that refuses the compile
+    # and this report cannot drift apart, because they read the same list.
+    kind_to_rule = {"duplicate-part-id": "DRC-01", "unknown-wire-endpoint": "DRC-02",
+                    "unknown-label-pin": "DRC-05"}
+    for defect in connectivity_defects(project):
+        where = defect["where"]
+        if _DOTTED_CELL.search(where):
+            where = project.name
+        _add(find, seen, Finding(kind_to_rule[defect["kind"]], defect["message"],
+                                 where=where, fix=defect["fix"]))
+
     for wire in project.wires:
         if not project.has_cell(wire.cell):
             _add(find, seen, Finding("DRC-02", f"wire {wire.id} is in unknown cell '{wire.cell}'",
                                      where=wire.cell, fix="move the wire into an existing cell"))
-            continue
-        for end in (wire.a, wire.b):
-            if _resolves(project, end):
-                continue
-            _add(find, seen, Finding("DRC-02", f"wire {wire.id} ends at '{end}', which is not a pin "
-                                     "of a part in this cell", where=project.path_of(wire.cell),
-                                     fix="drag the wire onto a pin, or delete it -- a dangling wire "
-                                         "is the classic invisible open"))
 
     for label in project.labels:
         name = str(label.get("name", ""))
@@ -93,16 +98,15 @@ def run_drc(document: dict, *, grid: int = 10) -> dict:
                                      where=project.path_of(str(label.get("cell", "root"))),
                                      fix="use letters, digits and underscore, starting with a letter"
                                          "; bus labels like D[3:0] belong on a bus port, not a net"))
-        pin = str(label.get("pin", ""))
-        if pin and not _resolves(project, pin):
-            _add(find, seen, Finding("DRC-05", f"net label '{name}' is attached to '{pin}', which "
-                                     "is not a pin", where=project.path_of(str(label.get("cell", "root"))),
-                                     fix="re-attach the label to a real pin"))
 
     for cell in project.cells:
         _check_geometry(project, cell, find, seen, grid)
         _check_label_collisions(project, cell, find, seen)
         _check_footprints(project, cell, find, seen)
+        for warn in overlap_warnings(project, cell.id):
+            _add(find, seen, Finding("DRC-08", warn["message"],
+                                     where=project.path_of(cell.id), ref=warn["ref"],
+                                     fix=warn["fix"]))
 
     errors = sum(1 for f in find if f["severity"] == "error")
     warnings = sum(1 for f in find if f["severity"] == "warning")
@@ -111,21 +115,30 @@ def run_drc(document: dict, *, grid: int = 10) -> dict:
             "grid": grid, "checks": len([c for c in RULES if c.startswith("DRC")])}
 
 
-def _resolves(project, ref: str) -> bool:
-    if ":" not in ref:
-        return False
-    pid, pin = ref.split(":", 1)
-    try:
-        part = project.part(pid)
-        project.symbol_of(part).pin(pin)
-    except TopologyError:
-        return False
-    return True
-
-
 def _box_overlap(a, b) -> bool:
     (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a, b
     return ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1
+
+
+def rotated_box(part, symbol) -> tuple[int, int, int, int]:
+    """The symbol's bbox as *drawn* -- rotated by the part's quarter turns, then mirrored.
+
+    Before stage 3, DRC-03 and the SVG export compared unrotated boxes against rotated pins:
+    a part turned 90 degrees announced an overlap with whatever stood by its old body, and
+    stayed quiet about the one its new extent actually caused.  One function now answers the
+    geometry question for both.
+    """
+    x0, y0, x1, y1 = symbol.bbox
+    x0, x1 = min(x0, 0), max(x1, 0)
+    y0, y1 = min(y0, 0), max(y1, 0)
+    corners = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+    for _ in range((int(part.rotation) // 90) % 4):
+        corners = [(-cy, cx) for cx, cy in corners]
+    if part.mirror:
+        corners = [(-cx, cy) for cx, cy in corners]
+    xs = [cx for cx, _ in corners]
+    ys = [cy for _, cy in corners]
+    return (part.x + min(xs), part.y + min(ys), part.x + max(xs), part.y + max(ys))
 
 
 def _check_geometry(project, cell, find, seen, grid: int) -> None:
@@ -134,11 +147,10 @@ def _check_geometry(project, cell, find, seen, grid: int) -> None:
         if part.symbol in STRUCTURAL:
             continue
         try:
-            x0, y0, x1, y1 = project.symbol_of(part).bbox
+            symbol = project.symbol_of(part)
         except TopologyError:
             continue
-        boxes.append((part, (part.x + min(x0, 0), part.y + min(y0, 0),
-                             part.x + max(x1, 0), part.y + max(y1, 0))))
+        boxes.append((part, rotated_box(part, symbol)))
     for i, (pa, ba) in enumerate(boxes):
         for pb, bb in boxes[i + 1:]:
             if _box_overlap(ba, bb):
@@ -191,10 +203,21 @@ def _check_footprints(project, cell, find, seen) -> None:
         if part.symbol in STRUCTURAL or part.is_block:
             continue                      # a cell is not a purchasable object; neither is a note
         kind = SYMBOL_TO_ELEMENT.get(part.symbol)
-        if kind is None or kind in ("E", "G", "F", "H"):
+        if kind in ("E", "G", "F", "H"):
             continue       # behavioural elements have no body to place on a board
+        # stage 3: a *visual-only* part (op-amp, quad NAND, 555...) is the most physical
+        # thing on the sheet -- it used to be skipped here because it has no element kind.
+        # Its pin numbers bind to real pads (DIP08/DIP14) the moment the schematic is drawn.
         if not part.footprint:
+            hint = ""
+            try:
+                from ..core.symbols import SYMBOL_DEFAULT_FOOTPRINT
+                fp = SYMBOL_DEFAULT_FOOTPRINT.get(part.symbol)
+                if fp:
+                    hint = f" (this package binds to {fp}: pads follow the datasheet pin numbers)"
+            except (ImportError, KeyError):
+                pass
             _add(find, seen, Finding("DRC-07", f"{part.ref or part.id} has no footprint",
                                      where=project.path_of(cell.id),
-                                     fix="assign a footprint now; a missing one turns the PCB stage "
-                                         "into a redesign"))
+                                     fix=f"assign a footprint now; a missing one turns the PCB "
+                                         f"stage into a redesign{hint}"))

@@ -124,6 +124,7 @@ assert designer.value("4.7k") == 4700 and designer.value("2meg") == 2e6 and abs(
 print("schematic: ok")
 
 import agent  # noqa: E402
+import circuits  # noqa: E402
 told = json.loads(agent.design({"netlist": NETLIST, "analysis": "tran", "stop": "200 ms", "pcb": False}, {"owner": "t", "chat_id": "x", "files": [], "apps": [], "admin": True}))
 assert told["simulated_time"].startswith("0 to 200 ms"), told["simulated_time"]
 print("end time under another name: ok")
@@ -134,9 +135,26 @@ for path in ("pcb/health", "hdl/examples", "automation/models", "project/example
 r = c.post("/apps/kubarac/api/pcb/fabfiles", json={"netlist": "* b\nVCC v 0 DC 10\nRB v b 470k\nRC v c 1k\nQ1 c b 0 M\n.model M NPN(BF=200)\n.end"})
 assert r.status_code == 200 and r.json["audit"]["ok"] and not r.json["drc_errors"], r.json
 assert c.post("/apps/kubarac/api/pcb/layout", json={"netlist": "x" * 20, "width_mil": 1}).status_code == 422
-for page in ("pcb-lab", "hdl-lab", "automation-lab", "project-lab"):
+for page in ("pcb-lab", "hdl-lab", "automation-lab", "project-lab", "physics-lab", "em-lab"):
     assert c.get(f"/apps/kubarac/{page}.html").status_code == 200
-print("Kubara 0.12 labs: ok")
+print("Kubara 0.15 labs: ok")
+
+# the assistant reaches every lab, AC is physical, and a failed design is flagged under the answer
+assert c.get("/apps/kubarac/api/physics/health").status_code == 200 and c.get("/apps/kubarac/api/em/health").status_code == 200
+ctx = {"owner": "t", "chat_id": "x", "files": [], "apps": [], "admin": True}
+listing = agent.use("kubara_lab", {"path": ""}, ctx)
+assert "physics/noise" in listing and "em/antenna" in listing and "automation/study" in listing, listing[:500]
+assert "311" in agent.use("kubara_lab", {"path": "physics/heat", "body": {}}, ctx)
+CE = ("VCC vcc 0 DC 12\nVIN in 0 DC 0 AC 1m\nCIN in b 10u\nR1 vcc b 47k\nR2 b 0 10k\nQ1 c b e QN\nRC vcc c 2.2k\nRE e 0 1.3k\n"
+      ".model QN NPN(IS=1e-14 BF=150 VAF=100)")
+status, body = circuits.lab_call("engine/analyze", {"netlist": CE, "analysis": "ac", "settings": {"start": 1000, "stop": 10000, "points": 2}})
+assert status == 200 and body["data"]["magnitudes"]["V(e)"][0] < 0.0011 and body["data"]["magnitudes"]["V(c)"][0] < 0.002, body
+agent.design({"netlist": CE.replace("R1 vcc b 47k", "R1 vcc b 470meg"), "analysis": "ac", "pcb": False, "title": "Dead"}, ctx)
+assert "Engine check: FAILED" in agent.failures(ctx) and "Q1 is off" in agent.failures(ctx), agent.failures(ctx)
+good = json.loads(agent.design({"netlist": CE, "analysis": "ac", "pcb": False, "title": "Dead",
+                                "expect": [{"node": "c", "measure": "max", "target": "1.65m", "tolerance_pct": 10}]}, ctx))
+assert good["verdict"] == "PASS" and not agent.failures(ctx), good
+print("labs for the assistant, AC fix, honest verdicts: ok")
 
 # songs and learners survive an erased disk
 songs = tmp + "/songs"

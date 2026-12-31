@@ -17,6 +17,7 @@ Nothing in this package imports an external simulator, and nothing imports a thi
 from __future__ import annotations
 
 from ..core.errors import TopologyError
+from ..core.project import connectivity_defects, overlap_warnings
 from .compiler import NETLIST_HEADER, compile_project
 from .drc import run_drc
 from .erc import RULES, report, run_erc
@@ -27,6 +28,7 @@ from .partition import partition_document, partition_equivalence
 from .schematic import compile_hierarchy, materialise_block_symbols
 
 __all__ = ["compile_project", "compile_hierarchy", "open_project", "check_project",
+           "connectivity_defects", "overlap_warnings",
            "partition_project", "library_of", "export_project", "simulate_project",
            "run_erc", "run_drc", "report", "RULES", "EXPORT_FORMATS", "BUNDLED_FILES",
            "LibraryPolicyError", "materialise_block_symbols"]
@@ -34,13 +36,17 @@ __all__ = ["compile_project", "compile_hierarchy", "open_project", "check_projec
 
 def open_project(document: dict) -> dict:
     """Normalise a document to v4 and describe the design tree without simulating anything."""
-    from ..core.project import dump_document, load_document
+    from ..core.project import VERSION, dump_document, load_document
 
     project = load_document(document)
     changed = materialise_block_symbols(project)
     origin = project.meta.get("migrated_from", "")
-    return {"document": _as_document(project),
-            "name": project.name, "version": 4, "migrated_from": origin,
+    # Opening a document must say out loud what is wrong with its identities and its endpoint
+    # names: the compiler refuses such a document, and the operator needs the list before that.
+    defects = connectivity_defects(project)
+    return {"defects": defects, "defect_count": len(defects),
+            "document": _as_document(project),
+            "name": project.name, "version": VERSION, "migrated_from": origin,
             "migration_notes": project.meta.get("migration_notes", []),
             "cells": [{"id": c.id, "name": c.name, "path": project.path_of(c.id),
                        "parent": c.parent, "ports": [p.to_json() for p in c.ports],

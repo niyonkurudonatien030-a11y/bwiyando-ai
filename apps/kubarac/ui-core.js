@@ -1,4 +1,4 @@
-/* Kubara UI core (v0.10): the pure logic the browser screens use.
+/* Kubara UI core (since v0.10): the pure logic the browser screens use.
    It is a CommonJS module *and* a browser global, so `tests/test_v10.py` executes this exact file in
    Node instead of trusting a text search of the screen. */
 (function (root, factory) {

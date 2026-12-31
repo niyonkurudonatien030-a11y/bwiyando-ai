@@ -190,31 +190,96 @@ def scope(xs, series, ac=False, title="Oscilloscope"):
     return "".join(out) + "</svg>"
 
 
+EDITOR_PINS = {"R": ("A", "B"), "C": ("A", "B"), "L": ("A", "B"), "V": ("PLUS", "MINUS"), "I": ("PLUS", "MINUS"),
+               "D": ("ANODE", "CATHODE"), "Q": ("COLLECTOR", "BASE", "EMITTER"), "M": ("DRAIN", "GATE", "SOURCE")}
+
+
+def models_of(netlist):
+    """{model name: kind} from the .model lines."""
+    return {m[1].upper(): m[2].upper() for m in re.finditer(r"(?im)^\s*\.model\s+(\S+)\s+([A-Za-z]+)", netlist)}
+
+
 def studio_project(netlist, title):
-    """A .kubara drawing that opens in Kubara Circuits, or None when a part needs more than two pins."""
-    parts = parts_of(netlist)
-    types = {"R": "R", "C": "C", "L": "L", "V": "V", "I": "I", "D": "D"}
+    """A .kubara drawing that opens in Kubara Circuits, or None when the editor cannot hold the circuit.
+    The editor has its own transistor and diode models, so its copy uses 2N2222, 2N7000 and 1N4148."""
+    if re.search(r"(?im)^\s*(k\w*\s|\.subckt)", netlist):
+        return None             # no coupling and no sub-circuits in the drawing editor
+    parts, kinds = parts_of(netlist), models_of(netlist)
     drawn, wires, pins = [], [], {}
     for name, ns, rest in parts:
-        kind = name[0].upper()
-        if kind not in types:
+        kind, words = name[0].upper(), rest.split()
+        if kind not in EDITOR_PINS:
             return None
-        if kind in "VI" and not re.fullmatch(r"(?i)(dc\s+)?[\d.]+[a-zµ]*", rest.strip()):
-            return None         # the studio draws DC sources only
         i = len(drawn) + 1
-        text = re.sub(r"(?i)^dc\s+", "", rest.strip()) if kind in "VI" else (rest.split() or ["1"])[0]
-        drawn.append({"id": i, "type": kind, "x": 160 + 160 * ((i - 1) % 5), "y": 140 + 160 * ((i - 1) // 5),
-                      "rotation": 0, "value": text, "ref": name})
-        for end, node in enumerate(ns):
-            pins.setdefault(node, []).append(f"{i}:{end}")
+        part = {"id": i, "type": kind, "x": 200 + 200 * ((i - 1) % 5), "y": 160 + 160 * ((i - 1) // 5), "rotation": 0, "ref": name}
+        if kind in "VI":
+            part["value"] = rest.strip()
+        elif kind == "Q":
+            sort = kinds.get((words or [""])[0].upper())
+            if sort != "NPN":
+                return None
+            part.update(value="2N2222", symbol="npn")
+        elif kind == "M":
+            sort = kinds.get((words or [""])[-1].upper())
+            if sort != "NMOS" or (len(ns) > 3 and ns[3] != ns[2]):
+                return None
+            part.update(value="2N7000", symbol="nfet")
+        elif kind == "D":
+            part["value"] = "1N4148"
+        else:
+            part["value"] = (words or ["1"])[0]
+        drawn.append(part)
+        for pin, node in zip(EDITOR_PINS[kind], ns):
+            pins.setdefault(node, []).append(f"{i}:{pin}")
+        if kind == "M":
+            pins.setdefault(ns[2], []).append(f"{i}:BODY")
     if "0" in pins:
         g = len(drawn) + 1
-        drawn.append({"id": g, "type": "GND", "x": 100, "y": 460, "rotation": 0, "value": "", "ref": ""})
-        pins["0"].insert(0, f"{g}:0")
+        drawn.append({"id": g, "type": "GND", "x": 80, "y": 80, "rotation": 0, "value": "", "ref": ""})
+        pins["0"].insert(0, f"{g}:REF")
     for chain in pins.values():
         for a, b in zip(chain, chain[1:]):
             wires.append({"id": len(wires) + 1, "a": a, "b": b})
-    return json.dumps({"format": "kubara-circuits", "version": 2, "projectName": title, "parts": drawn, "wires": wires, "pcbTracks": []}, indent=1)
+    return json.dumps({"format": "kubara-circuits", "version": 4, "projectName": title, "parts": drawn, "wires": wires, "pcbTracks": []}, indent=1)
+
+
+def lint(netlist):
+    """Mistakes that a solver accepts but that make the numbers meaningless."""
+    out, seen = [], {}
+    for name, ns, rest in parts_of(netlist):
+        kind = name[0].upper()
+        ac = re.search(r"(?i)\bAC\s+([^\s)]+)", rest) if kind in "VI" else None
+        if ac and kind == "I":
+            try:
+                if value(ac[1]) >= 0.1:
+                    out.append(f"{name}: 'AC {ac[1]}' is a {ac[1]} A test signal. The order is DC value, then 'AC' and the AC size, e.g. 'DC 0 AC 2u'.")
+            except ValueError:
+                pass
+        if kind in "RCL":
+            key = (kind, tuple(sorted(ns)), rest.lower())
+            if key in seen:
+                out.append(f"{seen[key]} and {name} are the same part twice between the same nodes.")
+            seen[key] = name
+    return out
+
+
+def bias(netlist):
+    """[problem] for transistors that are not biased to amplify, from a DC solution."""
+    kinds = models_of(netlist)
+    parts = [(n, ns, r) for n, ns, r in parts_of(netlist) if n[0].upper() == "Q"]
+    if not parts:
+        return []
+    volts = {k.lower(): v for k, v in _simulate(netlist, "dc", {})["data"]["node_voltages"].items()}
+    out = []
+    for name, ns, rest in parts:
+        sign = -1 if kinds.get((rest.split() or [""])[0].upper()) == "PNP" else 1
+        c, b, e = (volts.get(n.lower(), 0.0) for n in ns[:3])
+        vbe, vce = sign * (b - e), sign * (c - e)
+        if vbe < 0.5:
+            out.append(f"{name} is off: Vbe = {vbe:.3f} V. It needs its own DC base bias.")
+        elif vce < 0.3:
+            out.append(f"{name} is saturated: Vce = {vce:.3f} V.")
+    return out
 
 
 def _simulate(netlist, kind, settings):
@@ -288,9 +353,19 @@ def design(netlist, analysis="dc", settings=None, title="Circuit", expect=None, 
                 if cut:
                     report["corner_minus_3dB"][k] = cut
     report["checks"] = check(series, expect)
+    problems, notes = [], lint(netlist)
+    try:
+        notes += bias(netlist_run)
+    except ValueError as e:
+        notes.append(f"The DC operating point could not be solved: {e}")
+    if analysis == "ac":        # small-signal numbers mean nothing with a dead transistor or a wrong test signal
+        problems += notes
+    report["design_warnings"] = notes
     drawing = studio_project(netlist, title)
     if drawing:
         files[f"{stem}.kubara"] = drawing
+        if any(n[0].upper() in "QMD" for n, _, _ in parts_of(netlist)):
+            report["editor_copy"] = "The .kubara drawing uses the editor's own 2N2222, 2N7000 and 1N4148 models, so its numbers can differ."
     if pcb:
         count = len(parts_of(netlist))
         ask = {"netlist": netlist_run, "width_mil": min(20000, max(800, 260 * count)), "height_mil": 700}
@@ -309,8 +384,17 @@ def design(netlist, analysis="dc", settings=None, title="Circuit", expect=None, 
                 report["pcb"] = {"clean": view["clean"], "drc_errors": board["drc_errors"], "gerber_audit_ok": board["audit"]["ok"],
                                  "routing_failed": view["routing"]["failed"],
                                  "note": "Board uses default footprints. Check every footprint and pin order against the datasheet before ordering."}
-    lines = [f"# {title}", "", f"Analysis: {analysis}. Engine: Kubara Circuits.", "", "## Netlist", "```", netlist_run.strip(), "```", ""]
-    for key in ("node_voltages", "signals", "corner_minus_3dB", "checks", "pcb", "warnings"):
+    problems += [f"{c['check']}: wanted {c.get('target')}, got {c.get('measured', 'nothing')}" for c in report["checks"] if not c["pass"]]
+    if isinstance(report.get("pcb"), str):
+        problems.append(report["pcb"])
+    elif report.get("pcb") and (report["pcb"]["drc_errors"] or report["pcb"]["routing_failed"] or not report["pcb"]["gerber_audit_ok"]):
+        problems.append("The PCB has errors. Do not order it.")
+    report["problems"] = problems
+    report["verdict"] = "FAIL" if problems else "PASS" if report["checks"] else "NOT CHECKED (no target given)"
+    table = ["| Target | Wanted | Simulated | Status |", "|---|---|---|---|"] + [
+        f"| {c['check']} | {c.get('target', '')} | {c.get('measured', 'not found')} | {'PASS' if c['pass'] else 'FAIL'} |" for c in report["checks"]]
+    lines = [f"# {title}", "", f"Verdict: {report['verdict']}", ""] + (table + [""] if report["checks"] else []) + [f"Analysis: {analysis}. Engine: Kubara Circuits.", "", "## Netlist", "```", netlist_run.strip(), "```", ""]
+    for key in ("problems", "design_warnings", "node_voltages", "signals", "corner_minus_3dB", "pcb", "warnings"):
         if report.get(key):
             lines += [f"## {key.replace('_', ' ').capitalize()}", "```", json.dumps(report[key], indent=1), "```", ""]
     files[f"{stem}-report.md"] = "\n".join(lines)

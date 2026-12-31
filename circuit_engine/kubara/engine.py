@@ -33,7 +33,7 @@ from .netlist.parser import parse_netlist, set_analysis_temperature
 __all__ = ["EngineResult", "run", "native_version", "ENGINE_NAME"]
 
 ENGINE_NAME = "kubara-native"
-ENGINE_VERSION = "0.12.0"
+ENGINE_VERSION = "0.15.0"
 
 
 @dataclass
@@ -433,7 +433,8 @@ _NUMERIC_SETTINGS = {
 _KNOWN_SETTINGS = set(_NUMERIC_SETTINGS) | {
     "method", "sweep", "source", "parameter", "target", "values", "frequencies", "probes",
     "probes", "dc_start", "initial", "reports", "models", "charges", "self_heating",
-    "temperatures", "analysis", "inner_analysis", "relative_tolerance", "absolute_tolerance",
+    "temperatures", "analysis", "inner_analysis", "relative_tolerance",
+    "absolute_tolerance",
 }
 
 

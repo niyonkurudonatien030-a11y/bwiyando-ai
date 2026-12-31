@@ -134,6 +134,7 @@ def open_document(request: ProjectRequest) -> dict:
 def compile_document(request: ProjectRequest) -> dict:
     compiled = _compile(request)
     return {"netlist": compiled["netlist"], "violations": compiled["violations"],
+            "warnings": compiled["warnings"], "overlaps": compiled["overlaps"],
             "unmapped": compiled["unmapped"], "instances": compiled["instances"],
             "globals": compiled["globals"], "stats": compiled["stats"],
             "cells": [{"id": c["id"], "path": c["path"], "block": c["block"],
@@ -145,7 +146,27 @@ def compile_document(request: ProjectRequest) -> dict:
 
 @router.post("/check")
 def check_document(request: ProjectRequest) -> dict:
-    compiled = _compile(request)
+    """Rules over the document as drawn.
+
+    A document the compiler refuses is exactly the document the checker is for, so the compile
+    result is an optimisation here, not a precondition: when it fails, the findings are recomputed
+    from the drawing (which is what ``run_erc``/``run_drc`` can do) and the refusal reason is added
+    as its own finding.  Returning only an HTTP-style ``detail`` would leave the screen showing
+    "no findings".
+    """
+    try:
+        compiled = _compile(request)
+    except HTTPException as exc:
+        report = check_project(request.document, treat_warnings_as_errors=False)
+        report["findings"] = report["findings"] + [{
+            "code": "ERC-14", "severity": "error", "title": RULES["ERC-14"][1],
+            "message": f"the compiler refused this document: {exc.detail}",
+            "where": "compile", "fix": "resolve the listed reference, then re-run the check",
+            "cell": "", "ref": ""}]
+        report["errors"] = report["errors"] + 1
+        report["ok"] = False
+        report["refused"] = str(exc.detail)
+        return report
     return check_project(request.document, compiled=compiled,
                          treat_warnings_as_errors=False)
 

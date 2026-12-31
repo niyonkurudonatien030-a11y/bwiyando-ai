@@ -33,6 +33,8 @@ from backend.automation_api import router as automation_router
 from backend.project_api import router as project_router
 from backend.hdl_api import router as hdl_router
 from backend.pcb_api import router as pcb_router
+from backend.physics_api import router as physics_router
+from backend.em_api import router as em_router
 
 app = FastAPI(title="Kubara Circuits API", version=_component_version())
 
@@ -42,6 +44,8 @@ app.include_router(project_router)
 app.include_router(automation_router)
 app.include_router(hdl_router)
 app.include_router(pcb_router)
+app.include_router(physics_router)
+app.include_router(em_router)
 
 VALUE_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:Meg|[pnumkMG])?$")
 FORBIDDEN_DIRECTIVES = (".control", ".endc", ".include", ".inc", ".lib", ".shell", ".exec", ".source")

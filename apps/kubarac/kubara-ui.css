@@ -1,0 +1,345 @@
+/* kubara-ui.css -- the one design system for every Kubara screen (v0.15 stage 2).
+ *
+ * Why this file exists
+ * --------------------
+ * v0.14 had ten pages, ten hand-written headers, seven different nav sets (each page linked to
+ * whatever its author remembered), five copies of the same colour palette and four different version
+ * strings.  Anything shown twice drifts, so the palette, the header, the navigation and the version
+ * now live here, once, and every page reads them.
+ *
+ * THREE RULES THIS FILE ENFORCES
+ *
+ * 1. One set of colour variables.  Pages must not declare their own `:root` palette; they use the
+ *    tokens below.  Both themes are the same tokens with different values -- a page that hard-codes
+ *    `#0d1725` is a page that breaks in light mode, and the layout test screenshots both themes.
+ * 2. Nothing may overflow the viewport.  Layouts are single-column at phone width, `min-width:0` on
+ *    every grid child (a grid item that cannot shrink is the classic sideways-scroll bug), wide
+ *    tables inside `.kx-scroll`, and no fixed pixel heights on bars that hold wrapped content.
+ * 3. A control you can hit with a thumb is 44x44 CSS px.  That is the interactive minimum here, at
+ *    every width, on purpose: a lab you cannot use one-handed on a train is a lab you do not use.
+ *
+ * `scripts/build_ui_shell.py` writes the matching header/nav markup, and
+ * `tests/test_v15_ui.py` fails if a page's palette, nav block or version stops matching this file.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  color-scheme: dark;
+
+  /* surfaces -- the names v0.14 used, so existing page rules keep working */
+  --bg: #0b1421;
+  --panel: #142235;
+  --panel2: #1a2b41;
+  --sunken: #0a1522;
+  --header: #101d2e;
+  --line: #2a4059;
+  --grid: #22364c;
+  --paper: #eaf0f5;          /* the schematic canvas stays paper-coloured in both themes */
+  --paper-ink: #20364a;
+
+  /* ink */
+  --text: #e7eff8;
+  --muted: #91a6bc;
+  --strong: #ffffff;
+  --link: #9fd8ff;
+
+  /* meaning -- never the only signal (stage 4 keeps colour out of semantic roles alone) */
+  --accent: #22c7a5;
+  --accent-ink: #04231d;
+  --blue: #5a9df5;
+  --warn: #f4b860;
+  --bad: #ef6b6b;
+  --ok: #56d9b7;
+  --focus: #7fd6ff;
+
+  /* chips: a background/ink pair, because a badge painted with --ok and text in --text is
+     unreadable -- and v0.14 did exactly that in three places. */
+  --tint-ok: #d8f5e8;   --ink-ok: #126342;
+  --tint-warn: #fff0d5; --ink-warn: #805400;
+  --tint-bad: #ffe4e2;  --ink-bad: #a02622;
+  --tint-line: #bfd8cf;
+  --canvas-bg: #f2f6fa;
+
+  /* ------------------------------------------------------------ stage 4: the bench
+   * Family inks: every component family gets one readable colour on BOTH themes, and the
+   * family is ALSO written in the label every time -- colour never carries meaning alone.
+   * Values are darkened/lightened per theme to keep >=4.5:1 against the panels behind them. */
+  --fam-passive:    #8a5e00;   /* passives        amber/dark-gold  */
+  --fam-source:     #cf2b2b;   /* sources         red              */
+  --fam-semi:       #6d28c9;   /* semiconductors  violet           */
+  --fam-analog:     #1a5fb4;   /* analogue ICs    blue             */
+  --fam-digital:    #2b8a3e;   /* digital ICs     green            */
+  --fam-electro:    #b0571b;   /* electromech.    orange           */
+  --fam-instrument: #0c7c86;   /* instruments     teal-cyan        */
+  --fam-line: var(--line);     /* fallback stroke, always defined  */
+
+  /* Role-coloured wires (Task 2). Ground is dark-on-light / light-outlined on dark so a
+     black wire never vanishes; power is the supply red; signals cycle a distinct palette. */
+  --wire-power: #e04f41;
+  --wire-power-halo: #ffd8d2;
+  --wire-ground: #14202e;
+  --wire-ground-halo: #9fb6ce;          /* in dark, the outline IS what makes black wire visible */
+  --sig-1: #d8cf4f;   --sig-2: #2ec9e8;   --sig-3: #f27ac0;
+  --sig-4: #6fd05a;   --sig-5: #b18af5;   --sig-6: #5fb3ef;
+  --wire-signal: var(--sig-2);
+  --wire-halo: #0b1421aa;               /* unselected outline under strokes on the paper canvas */
+
+  /* Physical paints: not themes -- these are the colours of real objects, and they stay
+     put in both themes because a gold band is gold on any bench light. The canvas itself
+     stays paper in both themes, so the objects remain legible on it either way. */
+  --band-black:#191a1c;  --band-brown:#7a4a1e;  --band-red:#c9302c;   --band-orange:#e07b1f;
+  --band-yellow:#e3c91f; --band-green:#2f9e44;  --band-blue:#2e6fd8;  --band-violet:#7d54c9;
+  --band-grey:#98a0a8;   --band-white:#eef1f4;  --band-gold:#cfa62a;  --band-silver:#bfc6cd;
+  --paint-resistor-body:#e6d3a8;  --paint-resistor-body-2:#d8c191;
+  --paint-cap-ceramic:#c9762e;    --paint-cap-electro:#1d3fa8;  --paint-cap-strip:#e8eef5;
+  --paint-inductor:#2e7d5b;       --paint-copper:#c9873f;
+  --paint-diode:#232629;          --paint-diode-band:#cfd6dd;
+  --paint-led-red:#f04b4b;        --paint-led-green:#3fd06a;  --paint-led-yellow:#f0d13b;
+  --paint-led-blue:#4f8df0;      --paint-led-white:#e8f0f5;
+  --paint-battery:#2c3e50;        --paint-battery-label:#e7c86b;
+  --paint-switch-base:#6e4432;    --paint-switch-metal:#d7dde3;
+  --paint-motor-case:#98a4af;     --paint-motor-cap:#3c4650;
+  --paint-knob:#c9ced4;           --paint-knob-face:#e6e9ec;
+  --paint-chip-body:#191c22;      --paint-chip-ink:#e8ecf2;   --paint-chip-lead:#c3cad2;
+  --paint-tab:#aab3bd;            /* TO-220 metal tab */
+  --led-glow: #ffe9a800;          /* replaced per-colour when forward current is proven */
+  --pcb-board: #253c36;           /* the PCB preview body (dark green solder-mask) */
+  --pcb-board-edge: #e2c77e;      /* gold silk/pad outline on the preview */
+  --art-shadow: #00000022;        /* soft edge on metal artwork -- pure transparency, theme-safe */
+  --art-edge: #00000018;          /* hairline around colour bands */
+  --screen-bg: #0a1420;           /* instrument dark screens (scope graticule surround) */
+  --screen-grid: #29425b;         /* graticule lines */
+  --screen-ink: #c5d6e6;          /* readout text on screens */
+  --scope-ch1: #e0d84f;           /* bench defaults: yellow/cyan/magenta/green like every lab 'scope */
+  --scope-ch2: #35c4e8; --scope-ch3: #ef6cc0; --scope-ch4: #56d069;
+  --scope-trig: #ff9d5c;           /* trigger level line + T marker (bench orange) */
+  /* stage 6 board materials: physical objects, same paints in both themes */
+  --board-bread:#efe7d6;      --board-bread-edge:#b9ad92;
+  --board-strip:#7d5a2c;      --board-strip-edge:#5f441f;
+  --board-perf:#1d6b45;       --board-perf-edge:#0e4529;
+  --board-hole:#2a2a2a;       --board-copper:#c98a3a;
+  --board-rail-red:#e04f41;   --board-rail-blue:#1a3f7d;
+  --board-glass:#ffffff14;    --board-cut:#7d5a2c;
+
+  /* shape and size */
+  --kx-tap: 44px;             /* minimum touch target, every width */
+  --kx-radius: 8px;
+  --kx-gap: 10px;
+  --kx-header-h: 60px;
+  --kx-maxw: 1500px;
+  --kx-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --kx-sans: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --kx-shadow: 0 4px 18px rgba(0, 0, 0, .28);
+}
+
+/* Light theme: the same tokens, different values.  Chosen contrast pairs are >=7:1 for body text. */
+:root[data-kx-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f5f8;
+  --panel: #ffffff;
+  --panel2: #e8eef5;
+  --sunken: #f7fafc;
+  --header: #ffffff;
+  --line: #c3d0dd;
+  --grid: #d8e2ec;
+  --paper: #ffffff;
+  --paper-ink: #1d3245;
+  --text: #16273a;
+  --muted: #4d6479;
+  --strong: #0b1421;
+  --link: #0a5fa8;
+  --accent: #0d8f76;
+  --accent-ink: #ffffff;
+  --blue: #1a5fb4;
+  --warn: #9a6400;
+  --bad: #b3261e;
+  --ok: #0f7b53;
+  --focus: #1a5fb4;
+  --tint-ok: #d8f5e8;   --ink-ok: #126342;
+  --tint-warn: #fff0d5; --ink-warn: #805400;
+  --tint-bad: #ffe4e2;  --ink-bad: #a02622;
+  --tint-line: #9fc4b8;
+  --canvas-bg: #ffffff;
+  --kx-shadow: 0 4px 18px rgba(20, 40, 60, .12);
+}
+:root[data-kx-theme="light"] body { background: var(--bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
+
+/* ------------------------------------------------------------------ base */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--kx-sans);
+  min-height: 100vh;
+  /* the studio (index.html) sizes its own workspace and needs no page scroll */
+  overflow-x: hidden;
+}
+h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+h2 { font-size: 13px; letter-spacing: .8px; color: var(--muted); text-transform: uppercase; margin: 0 0 10px; }
+h3 { font-size: 14px; margin: 0 0 8px; }
+a { color: var(--link); }
+code, pre, textarea, .kx-mono { font-family: var(--kx-mono); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 60;
+  background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 0 0 8px 0;
+}
+.skip-link:focus { left: 0; }
+
+/* ------------------------------------------------------------ shared shell */
+.kx-header {
+  min-height: var(--kx-header-h);
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 8px 14px;
+  background: var(--header);
+  border-bottom: 1px solid var(--line);
+  position: relative; z-index: 20;
+}
+.kx-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.kx-mark {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: #fff; font-weight: 900; font-size: 18px;
+}
+.kx-brand b { display: block; font-size: 13px; letter-spacing: 1.3px; }
+.kx-brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 1.4px; margin-top: 2px; }
+.kx-title { min-width: 0; }
+.kx-title .kx-sub { color: var(--accent); font-size: 11px; letter-spacing: 1.2px; }
+.kx-spacer { flex: 1 1 auto; }
+.kx-version {
+  font: 11px/1 var(--kx-mono); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; white-space: nowrap;
+}
+.kx-theme-toggle {
+  min-width: var(--kx-tap); min-height: var(--kx-tap);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.kx-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.kx-nav a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 10px;
+  border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 13px;
+  border: 1px solid transparent;
+}
+.kx-nav a:hover { color: var(--text); background: var(--panel2); border-color: var(--line); }
+.kx-nav a[aria-current="page"] { color: var(--strong); background: var(--panel2); border-color: var(--accent); }
+/* the nav toggle only exists once the links have been folded away (see kubara-ui.js) */
+.kx-nav-toggle { display: none; }
+:root.kx-nav-collapsed .kx-nav { display: none; }
+:root.kx-nav-collapsed .kx-nav.kx-open {
+  display: flex; flex-direction: column; align-items: stretch;
+  position: absolute; left: 0; right: 0; top: 100%;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 8px 12px 14px; gap: 6px; box-shadow: var(--kx-shadow);
+}
+:root.kx-nav-collapsed .kx-nav.kx-open a { min-height: var(--kx-tap); font-size: 15px; }
+.kx-nav-toggle {
+  align-items: center; justify-content: center; gap: 8px;
+  min-width: var(--kx-tap); min-height: var(--kx-tap);
+}
+:root.kx-nav-collapsed .kx-nav-toggle { display: inline-flex; }
+
+.kx-main { max-width: var(--kx-maxw); margin: 0 auto; padding: 16px; min-width: 0; }
+.kx-footer {
+  border-top: 1px solid var(--line); background: var(--header); color: var(--muted);
+  font-size: 11px; padding: 10px 14px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+}
+
+/* --------------------------------------------------- collapsible panels  */
+/* Any section can opt in with data-kx-panel.  The shell adds a real button; nothing here is hidden
+   from a keyboard or a screen reader. */
+.kx-collapse {
+  margin: 0; padding: 0; border: 0; background: none; color: inherit;
+  min-width: var(--kx-tap); min-height: var(--kx-tap);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer;
+}
+.kx-collapse::before { content: "\25BE"; display: inline-block; transition: transform .15s; }
+.kx-collapse[aria-expanded="false"]::before { transform: rotate(-90deg); }
+[data-kx-panel][data-kx-collapsed="true"] > :not(.kx-panel-head):not(h1):not(h2):not(h3) { display: none; }
+.kx-panel-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kx-panel-head > :first-child { flex: 1 1 auto; min-width: 0; }
+
+/* ------------------------------------------------- controls: 44 px floor */
+button, input, select, textarea, summary, .button-link, a.kx-btn {
+  font: inherit; color: inherit;
+}
+button, .button-link, a.kx-btn, input[type="button"], input[type="submit"], summary {
+  min-height: var(--kx-tap);
+  min-width: var(--kx-tap);      /* "+"/"−" zoom buttons were 23 px wide: untestable on a thumb */
+}
+button, input:not([type="hidden"]), select, textarea {
+  border: 1px solid var(--line); border-radius: var(--kx-radius);
+  background: var(--panel2); color: var(--text);
+  padding: 9px 11px; min-height: var(--kx-tap); max-width: 100%;
+}
+input[type="checkbox"], input[type="radio"] { min-height: 0; width: 20px; height: 20px; }
+input[type="file"] { padding: 8px; font-size: 13px; }
+textarea { border-radius: var(--kx-radius); background: var(--sunken); color: var(--text); padding: 12px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:hover:not(:disabled), .button-link:hover { border-color: var(--accent); }
+select { -webkit-appearance: none; appearance: none; padding-right: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 20px, calc(100% - 10px) 20px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+/* A flex item with `min-width:auto` refuses to shrink below its content, which is how a <select>
+   with long option text made a page 44 px wider than a phone.  Controls and their labels may always
+   shrink; the text inside them wraps. */
+label, .row > *, .kx-row > *, .model-tools > *, .toolbar > *, .netlist-head > * { min-width: 0; }
+select, input, textarea { min-width: 0; }
+.field, .kx-field { display: flex; flex-direction: column; gap: 5px; margin: 10px 0; min-width: 0; }
+.field > input, .field > select, .field > textarea { width: 100%; }
+
+/* ----------------------------------------------------- overflow guards   */
+/* Every one of these is a real sideways-scroll source found in the v0.14 audit, at some width. */
+.kx-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+figure, table, pre { max-width: 100%; min-width: 0; }
+pre { overflow: auto; margin: 0; padding: 12px; background: var(--sunken); color: var(--text);
+      border: 1px solid var(--line); border-radius: var(--kx-radius); font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left;
+         overflow-wrap: anywhere; vertical-align: top; }
+th { color: var(--muted); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+img, svg, canvas, video, iframe { max-width: 100%; }
+.kx-grid, .kx-cols { display: grid; gap: var(--kx-gap); min-width: 0; }
+.kx-row { display: flex; gap: var(--kx-gap); flex-wrap: wrap; align-items: end; min-width: 0; }
+section, .panel, .instrument, .card { min-width: 0; }
+fieldset { border: 1px solid var(--line); border-radius: var(--kx-radius); min-width: 0; }
+legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
+.badge, .pill, .tag, .status {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
+  padding: 6px 9px; border-radius: 999px; background: var(--panel2); color: var(--muted);
+  border: 1px solid var(--line); overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ phone (<900) */
+@media (max-width: 900px) {
+  body { font-size: 16px; overflow-x: hidden; }     /* 16px stops iOS zooming an input on focus */
+  h1 { font-size: 18px; }
+  .kx-main { padding: 12px; }
+  .kx-header { gap: 10px; padding: 8px 10px; }
+  .kx-brand small { display: none; }
+  .kx-grid, .kx-cols, main.kx-cols { grid-template-columns: minmax(0, 1fr) !important; }
+  .kx-row > * { flex: 1 1 100%; }
+  .kx-field > input, .kx-field > select { width: 100%; }
+  .model-tools > *, .controls > *, .field-grid > * { flex: 1 1 100%; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+  table.kx-fixed { table-layout: fixed; }
+  th, td { font-size: 13px; padding: 7px 6px; }
+}
+
+@media (max-width: 600px) {
+  .kx-brand b { font-size: 12px; }
+  .kx-version { display: none; }                     /* the footer carries it on small screens */
+  .kx-footer { font-size: 12px; gap: 10px; }
+}
+
+@media print {
+  .kx-header, .kx-footer, .kx-nav, .kx-collapse { display: none; }
+  body { background: #fff; color: #000; }
+}

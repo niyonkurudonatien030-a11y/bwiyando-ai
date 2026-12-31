@@ -1,14 +1,59 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1421"><title>Kubara Automation Lab — studies, faults, product models</title>
+<link rel="stylesheet" href="kubara-ui.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="project-lab.css">
+<style>
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .tablewrap,table{display:block;overflow-x:auto;max-width:100%}
+  .row>*{flex:1 1 100%}
+}
+
+/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
+   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
+@media(max-width:900px){
+  body{overflow-x:hidden}
+  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
+  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
+  section,.panel,.card,.instrument{padding:12px}
+  .row>*{flex:1 1 100%}
+}
+</style>
 </head><body>
-<header><div class="mark">K</div><div><h1>Kubara Automation Lab</h1>
-<div class="sub">SENSITIVITY · TOLERANCE · OPTIMISATION · FAULTS · PRODUCT MODELS</div></div>
-<div class="spacer"></div><nav><a href="project-lab.html">Project Lab</a><a href="engine-lab.html">Engine Lab</a>
-<a href="logic-lab.html">Logic Lab</a><a href="hdl-lab.html">HDL Lab</a><a href="pcb-lab.html">PCB Lab</a><a href="index.html">Editor</a></nav></header>
+<script src="kubara-ui.js"></script>
+<!-- kx:header:start -->
+<header class="kx-header">
+  <a class="kx-brand brand" href="index.html">
+    <span class="kx-mark brandmark" aria-hidden="true">K</span>
+    <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
+  </a>
+  <span class="kx-title"><b>Automation Lab</b><span class="kx-sub">SENSITIVITY · TOLERANCE · OPTIMISATION · FAULTS · PRODUCT MODELS</span></span>
+  <span class="kx-spacer"></span>
+  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
+  <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
+  <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
+    <a href="index.html">Studio</a>
+    <a href="engine-lab.html">Engine Lab</a>
+    <a href="project-lab.html">Project Lab</a>
+    <a href="hdl-lab.html">HDL Lab</a>
+    <a href="pcb-lab.html">PCB Lab</a>
+    <a href="physics-lab.html">Physics Lab</a>
+    <a href="em-lab.html">EM Lab</a>
+    <a href="automation-lab.html" aria-current="page">Automation</a>
+    <a href="logic-lab.html">Logic Lab</a>
+    <a href="model-library.html">Model Library</a>
+  </nav>
+</header>
+<!-- kx:header:end -->
 <main>
-<section class="col"><h2>Circuit under study</h2>
+<section data-kx-panel="panel" class="col"><h2>Circuit under study</h2>
 <textarea id="netlist" spellcheck="false">V1 in 0 DC 10
 Ra in out 2k
 Rb out 0 1k
@@ -29,10 +74,10 @@ Rb out 0 1k
 <div class="row"><button data-cmd="optimise">Optimise</button><button data-cmd="stress">Stress</button>
 <button data-cmd="reliability">Reliability</button><button id="selectbtn">Nearest E24</button></div>
 <div id="verdict" class="verdict"></div></section>
-<section class="col"><h2>Study result</h2><div id="summary" class="kv-list"></div>
+<section data-kx-panel="panel" class="col"><h2>Study result</h2><div id="summary" class="kv-list"></div>
 <h2>Report (markdown, generated from the same payload)</h2><pre id="report">no run yet</pre>
 <div class="row"><button id="copyreport">Copy report</button><button id="downloadreport">Download .md</button></div></section>
-<section class="col wide"><h2>Plots (SVG from the measured values, no charting library)</h2><div id="plots" class="svgview"></div>
+<section data-kx-panel="panel" class="col wide"><h2>Plots (SVG from the measured values, no charting library)</h2><div id="plots" class="svgview"></div>
 <h2>Product behavioural models</h2>
 <table id="models"><thead><tr><th>Model</th><th>Subsystem</th><th>Kind</th><th>Status</th><th>Primary approximation</th></tr></thead><tbody></tbody></table>
 <pre id="model detail">pick a model above for equations and inputs</pre>

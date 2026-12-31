@@ -168,12 +168,19 @@ class PreparedCircuit:
         system = self.system
         self.assemblies += 1
         system.clear()
+        sources = []
         for element in self.circuit.elements:
-            if getattr(element, "nonlinear", False) or getattr(element, "dynamic", False) \
-                    or element.kind in ("V", "I"):
+            if element.kind in ("V", "I"):
+                sources.append(element)
+            elif getattr(element, "nonlinear", False) or getattr(element, "dynamic", False):
                 element.stamp_small_signal(system, bias, omega)
             else:
                 element.stamp(system)
+        # A transistor's Newton linearisation also writes its DC offset currents to the
+        # right-hand side.  Only the AC value of an independent source may drive AC analysis.
+        system.clear_rhs()
+        for element in sources:
+            element.stamp_small_signal(system, bias, omega)
         if gmin:
             for node in range(1, system.node_count + 1):
                 system.add(node, node, gmin)

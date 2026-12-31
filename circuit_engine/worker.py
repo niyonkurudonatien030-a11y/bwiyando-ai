@@ -83,7 +83,11 @@ def schematic(data):
     log = "\n".join(out.get("warnings") or []) or "Solved."
     if kind == "op":
         log += "\n" + "\n".join(f"{s['name']} = {s['values'][0]:.6g} V" for s in shown)
-    return {"engine": "kubara-native", "analysis": kind, "time": x, "series": shown, "samples": len(x), "log": log}
+    reply = {"engine": "kubara-native", "analysis": kind, "time": x, "series": shown, "samples": len(x), "log": log}
+    for key in ("node_voltages", "elements"):     # the bench multimeter reads these after a DC run
+        if key in out["data"]:
+            reply[key] = out["data"][key]
+    return reply
 
 
 def answer(op, data):
@@ -91,6 +95,9 @@ def answer(op, data):
         import webshim
         status, body = webshim.handle(data["method"], data["path"], data.get("body"))
         return {"status": status, "body": body}
+    if op == "catalogue":
+        import webshim
+        return {"labs": webshim.catalogue()}
     if op == "schematic":
         return schematic(data)
     if op == "analyze":

@@ -1,4 +1,4 @@
-/* Kubara PCB Lab (v0.12). Shows only what /api/pcb/* computed: the board SVG from the
+/* Kubara PCB Lab (since v0.12). Shows only what /api/pcb/* computed: the board SVG from the
    model, the DRC finding list from the geometry checker, and the fab-file audit that the
    exporter produced by re-parsing its own output. Nothing is simulated in the browser. */
 const $ = (id) => document.getElementById(id);
