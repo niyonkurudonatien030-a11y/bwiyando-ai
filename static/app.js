@@ -208,6 +208,14 @@ function ai() {
     const t = el("div", { className: "tools" });
     if (m.content) t.append(iconBtn("copy", "Copy", () => copy(m.content)));
     if (m.content && "speechSynthesis" in window) t.append(iconBtn("sound", "Read aloud", () => speak(n.body.innerText)));
+    if (m.content && m.id && !SHARED) for (const [sign, good, label] of [["👍", true, "Good answer"], ["👎", false, "Wrong answer"]]) {
+      const b = el("button", { type: "button", className: "ic", textContent: sign, title: label + ": sends this question and answer to the owner", onclick: async () => {
+        if (!confirm("Send your question and this answer to the owner of Bwiyando AI, to help it learn?")) return;
+        try { const r = await api("/learn/rate", { json: { message: m.id, good } }); toast({ sent: "Sent to the owner to help Bwiyando learn", already: "You already rated this", private: "Not sent: it may hold private details", full: "The owner's list is full" }[r.done]); } catch (e) { toast(e.message); }
+      } });
+      b.setAttribute("aria-label", b.title);
+      t.append(b);
+    }
     if (!SHARED) t.append(iconBtn("redo", "Answer again", () => { const q = askedBefore(n.box); if (q && !S.busy) ask({ redo: q }); }));
     if (S.me.admin && m.content && !SHARED) t.append(iconBtn("teach", "Teach a better answer", () => {
       $("tq").value = S.msgs.find((y) => y.id === askedBefore(n.box))?.content || ""; $("ta").value = m.content; $("terr").textContent = ""; $("teach").showModal();
@@ -540,7 +548,7 @@ async function start() {
   try { S.me = await api("/me"); } catch (e) { return toast(e.message); }
   document.title = S.me.name; document.querySelector("[data-name]").textContent = S.me.name;
   BwiLab.account(S.me.user); $("account").hidden = !!SHARED || !!S.me.locked;
-  $("train").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
+  $("train").hidden = $("learn").hidden = !S.me.admin; $("sign").lastElementChild.textContent = S.me.admin ? "Sign out" : "Owner sign-in";
   $("forgets").hidden = !S.me.temporary || !!SHARED;
   if (S.me.locked) { if (!SHARED) fresh(); return askLogin(true); }
   if (SHARED) return openShared();

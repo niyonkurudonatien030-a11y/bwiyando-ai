@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning · Bwiyando AI</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body{display:block;overflow:auto;height:auto}
+main{max-width:720px;margin:0 auto;padding:14px}
+main h2{margin:22px 0 8px;font-size:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.card textarea,main>section textarea,main input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.card small{color:var(--soft)}
+label.task{display:flex;gap:10px;padding:6px 0;align-items:flex-start}
+label.task input{width:20px;height:20px;flex:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+</style>
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<main>
+<p><a href="/">← Chat</a></p>
+<h1>Learning</h1>
+<p id="msg" role="status">Loading…</p>
+<div id="page" hidden>
+<p id="counts"></p>
+<section><h2>Today</h2><div id="day"></div><h2>This week</h2><div id="week"></div><h2>This month</h2><div id="month"></div></section>
+<section><h2>Reminders</h2>
+<div class="bar"><label>Time <input type="time" id="at" value="19:00"></label>
+<a class="btn main" id="ics" href="/api/learn/reminders.ics?at=19:00" download>Add to phone calendar</a>
+<button type="button" class="btn" id="notify">Notify me here</button></div>
+<p><small>The calendar file reminds you even when the app is closed. “Notify me here” works only while this page is open.</small></p></section>
+<section><h2>Waiting for you</h2><p><small>Questions and answers that people rated. Nothing here is used until you approve it.</small></p><div id="waiting"></div></section>
+<section><h2>Teach</h2>
+<p><input type="text" id="q" placeholder="Question" aria-label="Question"></p>
+<p><textarea id="a" rows="3" placeholder="Answer" aria-label="Answer"></textarea></p>
+<button type="button" class="btn main" id="teach">Save</button>
+<p><textarea id="many" rows="4" placeholder="Many at once, one per line:  question = answer" aria-label="Many at once"></textarea></p>
+<button type="button" class="btn" id="teachmany">Save all</button></section>
+<section><h2>Learned</h2><div id="approved"></div></section>
+<section><h2>Your own model</h2><p><small>Only answers you wrote yourself. Other models’ drafts are left out, because their terms can forbid training on them.</small></p>
+<a class="btn" href="/api/learn/export" download>Download my examples</a></section>
+</div>
+</main>
+<script src="/static/learn.js"></script>
+</body>
+</html>

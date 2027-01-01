@@ -14,6 +14,17 @@ PDFs, reads files you attach, and makes files you can download.
 
 It cannot make video from nothing. It can edit an attached video (cut, speed, look, caption, resize, mute), up to 90 seconds.
 
+## Learning
+The owner opens **Learning** in the menu (`/static/learn.html`).
+- **From you:** teach one pair or many. Used at once, also without a model key.
+- **From visitors:** 👍 and 👎 send a question and answer to you, after they confirm. Nothing is used until you approve it. Alike questions are grouped, the most asked first, and an answer is suggested from similar approved ones.
+- **From Gemini:** "Draft with Gemini" proposes an answer for you to check. Approved answers are also shown to the model as examples.
+- **From ratings:** an approved answer that is mostly rated bad stops being used.
+- **Your own model:** "Download my examples" holds only what you wrote yourself (see the model provider's terms before training on its words).
+- **Reminders:** the daily, weekly and monthly checklist, a calendar file for your phone, and notifications while the page is open.
+
+This is learning by looking up approved examples. It does not retrain Gemini. Training the weights of your own model still needs `training/finetune_colab.py` and a computer with a GPU.
+
 ## Bookshelf
 `knowledge/books/` holds the books the assistant can search (`bookshelf.py`), with or without a model key. Add a `.md` file with `## ` headings to add one. The verified programs are in `pie_engine/data/library/` (`artofc.json`, `engineering.json`). Only put a book here if you may share it: this repository and the website are public.
 

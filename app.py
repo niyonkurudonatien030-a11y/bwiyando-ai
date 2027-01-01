@@ -28,7 +28,9 @@ from flask import Flask, Response, jsonify, request, send_from_directory, sessio
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 
 import accounts  # noqa: E402
-import bookshelf  # noqa: E402
+import bookshelf
+import everyday  # noqa: E402
+import learning  # noqa: E402
 import brain  # noqa: E402
 import circuits  # noqa: E402
 import agent  # noqa: E402
@@ -598,6 +600,8 @@ def talk():
                 meta["plan"] = plan
             if work:
                 meta["work"] = work
+            if ctx.get("learned"):
+                meta["learned"] = ctx["learned"]
             said = "".join(answer).strip()
             if not again:
                 return add_message(cid, "assistant", said, meta), meta
@@ -627,6 +631,25 @@ def talk():
             except Exception:  # help for the answer, never a reason to stop
                 app.logger.exception("local")
             found = brain.search(text, 6) if text else []
+            if text and not files and not llm.ready() and not everyday.CRISIS.search(text):     # what the owner has approved
+                got = learning.answer(text)
+                if got:
+                    ctx["learned"] = got[0]
+                    answer.append(got[1])
+                    yield send(t="text", v=got[1])
+                    return
+            if text and not files and not llm.ready():     # everyday questions
+                try:
+                    said = everyday.answer(text, ctx)
+                except Exception:
+                    app.logger.exception("everyday")
+                    said = None
+                if said:
+                    answer.append(said)
+                    yield send(t="text", v=said)
+                    for f in ctx["files"]:
+                        yield send(t="file", v=f)
+                    return
             if text and not files and not llm.ready():     # programming help that needs no model
                 try:
                     built = pie_app.offline(text)
@@ -662,7 +685,7 @@ def talk():
                 yield from offline(found, answer, ctx, send)
                 return
             msgs = [{"role": "system", "content": system_prompt(found, web, admin, words, local.passages(own) if own else "",
-                                                         accounts.for_prompt(uid) if member else None, sandbox)}] + history(
+                                                         accounts.for_prompt(uid) if member else None, sandbox) + learning.few_shot(text)}] + history(
                 cid, uid, (old["created"], {"role": "user", "content": text, "meta": json.dumps({"files": files})}) if again else None)
             kit = tools.available(web, admin) + ([LEARN] if admin else []) + [circuits.TOOL, pie_app.TOOL] + agent.kit(admin) + (lab.TOOLS if sandbox else []) + ([REMEMBER] if member else [])
             for step in range(MAX_STEPS):
@@ -972,7 +995,7 @@ def train_search():
 @app.get("/api/train/backup")
 def train_backup():
     owner_only()
-    return Response(json.dumps(brain.export(), ensure_ascii=False), mimetype="application/json",
+    return Response(json.dumps({**brain.export(), "learning": learning.backup()}, ensure_ascii=False), mimetype="application/json",
                     headers={"Content-Disposition": f"attachment; filename=bwiyando-training-{today()}.json"})
 
 
@@ -981,7 +1004,8 @@ def train_restore():
     owner_only()
     _, data = sent_file()
     try:
-        return jsonify(added=brain.restore(json.loads(data)))
+        saved = json.loads(data)
+        return jsonify(added=brain.restore(saved) + learning.restore(saved.get("learning")))
     except (ValueError, KeyError, TypeError):
         raise Problem("This is not a Bwiyando AI backup file.")
 
@@ -1016,6 +1040,8 @@ pie_app.G.update(me=me, body=body)
 app.register_blueprint(pie_app.bp)
 app.register_blueprint(circuits.bp)
 lab.G.update(Problem=Problem, body=body, me=me, static=app.send_static_file)
+learning.G.update(Problem=Problem, body=body, me=me, owner=owner_only)
+app.register_blueprint(learning.bp)
 app.register_blueprint(accounts.bp)
 app.register_blueprint(lab.bp)
 

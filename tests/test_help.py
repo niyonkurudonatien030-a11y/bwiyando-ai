@@ -41,7 +41,7 @@ assert "Create an account" in text and "https://inggazi.onrender.com/join" in te
 assert "inyimirizi" in talk("How do you say voltage in Kinyarwanda?")[0]
 assert "**84**" in talk("12*(3+4)")[0]
 assert "Step 1" in talk("Integrate x^2*sin(x) and show every step")[0]
-assert "without guessing" in talk("what is the capital of France")[0]
+assert "without guessing" in talk("what is the capital of Mongolia")[0]
 
 # The owner writes the address of an app that has none yet.
 assert "do not have the website address" in talk("open akera")[0]

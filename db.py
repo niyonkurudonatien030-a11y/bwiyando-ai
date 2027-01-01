@@ -29,6 +29,9 @@ SCHEMA = [
     "CREATE INDEX IF NOT EXISTS memory_owner ON memory(owner, created)",
     "CREATE TABLE IF NOT EXISTS problems (id TEXT PRIMARY KEY, tool TEXT, message TEXT, created DOUBLE PRECISION)",
     "CREATE TABLE IF NOT EXISTS kept (path TEXT PRIMARY KEY, data BLOB, created DOUBLE PRECISION)",
+    "CREATE TABLE IF NOT EXISTS examples (id TEXT PRIMARY KEY, question TEXT, answer TEXT, bad TEXT, origin TEXT, status TEXT, up INTEGER, down INTEGER, source TEXT, created DOUBLE PRECISION)",
+    "CREATE INDEX IF NOT EXISTS examples_status ON examples(status, created)",
+    "CREATE TABLE IF NOT EXISTS plan_done (k TEXT PRIMARY KEY)",
     "CREATE TABLE IF NOT EXISTS usage_log (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))",
 ]
 
