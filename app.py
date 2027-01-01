@@ -28,6 +28,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory, sessio
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 
 import accounts  # noqa: E402
+import bookshelf  # noqa: E402
 import brain  # noqa: E402
 import circuits  # noqa: E402
 import agent  # noqa: E402
@@ -637,6 +638,12 @@ def talk():
                     yield send(t="text", v=built)
                     ctx["apps"].append("pie")
                     yield send(t="app", v="pie")
+                    return
+            if text and not files and not llm.ready():     # a question the books answer
+                page = bookshelf.offline(text)
+                if page and not (own and own["kind"] in ("maths", "language")):
+                    answer.append(page)
+                    yield send(t="text", v=page)
                     return
             if text and not files and not llm.ready():     # a pasted netlist is designed without a model
                 said = agent.offline(text, ctx)

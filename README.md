@@ -14,6 +14,9 @@ PDFs, reads files you attach, and makes files you can download.
 
 It cannot make video from nothing. It can edit an attached video (cut, speed, look, caption, resize, mute), up to 90 seconds.
 
+## Bookshelf
+`knowledge/books/` holds the books the assistant can search (`bookshelf.py`), with or without a model key. Add a `.md` file with `## ` headings to add one. The verified programs are in `pie_engine/data/library/` (`artofc.json`, `engineering.json`). Only put a book here if you may share it: this repository and the website are public.
+
 ## Working on its own
 
 - **Shows its plan** and ticks off the steps; **Show the work** opens every tool call with what went in and out.

@@ -7,6 +7,7 @@ import circuits
 import designer
 import llm
 import pie_app
+import bookshelf
 import toolbox
 import tools
 
@@ -32,7 +33,8 @@ DESIGN = _fn("design_circuit", "Draw and simulate a circuit by yourself from a S
               "expect": {"type": "array", "items": {"type": "object", "properties": {
                   "node": S, "measure": {"type": "string", "enum": ["last", "max", "min", "mean", "pp"]},
                   "target": S, "tolerance_pct": {"type": "number"}}, "required": ["node", "target"]}}}, ["title", "netlist", "analysis"])
-STUDY = _fn("study", "Read the circuit theory and tool manuals that fit a question. Use it before designing a circuit.", {"query": S}, ["query"])
+STUDY = _fn("study", "Search the bookshelf and manuals: C, embedded C, Python, object-oriented design, data structures, digital electronics, circuit theory, Kubara Circuits. "
+          "Use it before designing a circuit and when teaching or writing a program.", {"query": S}, ["query"])
 MANUAL = _fn("tool_manual", "How one of the tools is used and built, and its known limits. Use it when someone asks about a tool or has a problem with it.",
              {"tool": {**S, "description": "Tool id, or empty for the list"}}, ["tool"])
 CODE = _fn("read_code", "Owner only: the source code of this whole website. Give search to find a word, or path to read a file, "
@@ -160,7 +162,8 @@ def use(name, args, ctx):
     if name == "kubara_lab":
         return lab_tool(args, ctx)
     if name == "study":
-        return toolbox.study(str(args["query"])) or "Nothing on this in the manuals."
+        found = [toolbox.study(str(args["query"])), bookshelf.study(str(args["query"]))]
+        return "\n\n".join(x for x in found if x)[:14000] or "Nothing on this in the manuals or books."
     if name == "tool_manual":
         return toolbox.manual(args.get("tool", ""))
     if name == "read_code":

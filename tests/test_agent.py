@@ -204,3 +204,17 @@ shutil.rmtree(tmp, ignore_errors=True)
 keep._tables.clear()
 keep._folders.clear()
 srv.shutdown()
+
+# the bookshelf and the new programs answer without a model
+import bookshelf  # noqa: E402
+import pie_app  # noqa: E402
+assert "Karnaugh" in bookshelf.offline("explain karnaugh maps") and bookshelf.offline("how are you") is None
+assert "Observer" in pie_app.offline("write python code for the observer pattern")
+assert "Josephus" in pie_app.offline("write a C program that solves the Josephus problem")
+assert "Observer" in agent.use("study", {"query": "observer pattern"}, {"owner": "t", "files": [], "apps": []})
+from pie.builtin import library  # noqa: E402
+assert len([e for e in library.examples() if e["id"].startswith("artofc-")]) == 180
+assert "debounce" in bookshelf.offline("how do I debounce a button in embedded C")
+assert "bounce" in pie_app.offline("write a C program to debounce a button").lower()
+assert "Adapter" in pie_app.offline("write python code for the adapter pattern")
+print("bookshelf and program library: ok")
