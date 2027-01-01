@@ -771,5 +771,78 @@
   "expected_output": "message: OK\nbad checksum\n",
   "source": "Written for Bwiyando PIE",
   "licence": "Same as the project"
+ },
+ {
+  "id": "own-ce-design",
+  "language": "python",
+  "topic": "analog electronics",
+  "difficulty": "intermediate",
+  "title": "Design a common emitter amplifier",
+  "keywords": [
+   "common",
+   "emitter",
+   "amplifier",
+   "design",
+   "bias",
+   "transistor",
+   "resistor",
+   "gain",
+   "calculate"
+  ],
+  "description": "Bias resistors and gain from supply and current.",
+  "file": "python/own/ce-design.py",
+  "stdin": "",
+  "expected_output": "Rc 5500  Re 1000  R1 103500  R2 16500 ohm\ngain with Re bypassed: -220\n",
+  "source": "Written for Bwiyando PIE",
+  "licence": "Same as the project"
+ },
+ {
+  "id": "own-rc-filter",
+  "language": "python",
+  "topic": "analog electronics",
+  "difficulty": "intermediate",
+  "title": "RC filter cutoff and response",
+  "keywords": [
+   "rc",
+   "filter",
+   "low",
+   "pass",
+   "cutoff",
+   "frequency",
+   "response",
+   "decibel",
+   "time",
+   "constant"
+  ],
+  "description": "Cutoff and gain of a first order low pass.",
+  "file": "python/own/rc-filter.py",
+  "stdin": "",
+  "expected_output": "tau 160 us, cutoff 995 Hz\n   100 Hz    -0.0 dB\n   995 Hz    -3.0 dB\n 10000 Hz   -20.1 dB\n",
+  "source": "Written for Bwiyando PIE",
+  "licence": "Same as the project"
+ },
+ {
+  "id": "own-ripple-heat",
+  "language": "python",
+  "topic": "analog electronics",
+  "difficulty": "intermediate",
+  "title": "Power supply ripple and regulator heat",
+  "keywords": [
+   "ripple",
+   "rectifier",
+   "capacitor",
+   "regulator",
+   "heat",
+   "sink",
+   "power",
+   "supply",
+   "temperature"
+  ],
+  "description": "Check ripple and temperature before building.",
+  "file": "python/own/ripple-heat.py",
+  "stdin": "",
+  "expected_output": "peak 11.33 V, ripple 1.06 V, lowest 10.26 V\n7805 dissipates 2.90 W\njunction without heat sink: 213 C\nadd a heat sink\n",
+  "source": "Written for Bwiyando PIE",
+  "licence": "Same as the project"
  }
 ]

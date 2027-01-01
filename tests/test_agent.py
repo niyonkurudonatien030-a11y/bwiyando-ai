@@ -217,4 +217,6 @@ assert len([e for e in library.examples() if e["id"].startswith("artofc-")]) == 
 assert "debounce" in bookshelf.offline("how do I debounce a button in embedded C")
 assert "bounce" in pie_app.offline("write a C program to debounce a button").lower()
 assert "Adapter" in pie_app.offline("write python code for the adapter pattern")
+assert "Rc" in bookshelf.offline("how do I design a common emitter amplifier")
+assert "common emitter" in pie_app.offline("write python code to design a common emitter amplifier").lower()
 print("bookshelf and program library: ok")
