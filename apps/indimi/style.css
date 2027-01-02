@@ -97,6 +97,10 @@ summary { padding: 10px 14px; font-weight: 600; cursor: pointer; }
 #status.good { color: var(--green); } #status.bad { color: var(--red); }
 #result { flex: 1 1 200px; overflow: auto; max-height: min(62vh, 640px); }
 #result:empty { display: none; }
+#result b { color: var(--green); }
+.answer { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+.answer[hidden] { display: none; }
+.answer input { flex: 1 1 140px; min-width: 0; padding: 8px 10px; font: 16px var(--mono); }
 #result h2 { margin: 0; padding: 4px 14px 0; font-size: 14px; color: var(--soft); }
 #result pre { margin: 0 0 12px; padding: 4px 14px; font: 15px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 #result .error { color: #a02c20; }

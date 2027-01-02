@@ -439,7 +439,7 @@ def indimi_run():
     code, stdin, version = (j.get(k) or "" for k in ("code", "stdin", "version"))
     if not all(isinstance(x, str) for x in (code, stdin, version)) or not code.strip():
         return jsonify(error="Write some code first."), 400
-    if too_many(request.remote_addr):
+    if too_many(request.remote_addr, 40):   # one run for each answer a program asks for
         return jsonify(error="Too many runs. Wait a minute, then run again."), 429
     try:
         return jsonify(compilers.run(compilers.language(j.get("language")), code, stdin, version))

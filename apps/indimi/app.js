@@ -278,6 +278,7 @@ async function start() {
     if (choice === "browser" || (choice === "" && WINDOW_IMPORT.test(source.value))) return runPython(false);
   }
   if ($("#version").value === "browser") return runHere();
+  if (!$("#stdin").value && READS[current.id]?.test(source.value)) return converse(session(), []);
   return runOnServer();
 }
 
@@ -482,7 +483,105 @@ async function runOnServer() {
   }
 }
 
-function showResult(result) {
+// A program that reads input is answered one question at a time. It is run again with all the answers
+// given so far, and stopped at the next question, so the person sees it like a conversation.
+const READS = {
+  c: /\b(scanf|fgets)\s*\(/, cpp: /\b(cin|scanf|fgets)\b/, python: /\binput\s*\(|\bsys\.stdin\b/,
+  java: /\bScanner\b|\bBufferedReader\b/,
+};
+const WAITS = 86; // the exit code that means "waiting for an answer"
+
+/** The code with a few lines in front that stop it, instead of failing, when there is no answer yet. */
+function waiting(language, code) {
+  const leave = "fflush(stdout); exit(86);";
+  if (language === "c" || (language === "cpp" && !/std::(scanf|fgets)/.test(code))) {
+    const c = [
+      "#include <stdio.h>", "#include <stdlib.h>",
+      `static int indimi_read(int r) { if (r == EOF && feof(stdin)) { ${leave} } return r; }`,
+      `static char *indimi_line(char *s, int n, FILE *f) { char *r = fgets(s, n, f); if (!r && f == stdin && feof(f)) { ${leave} } return r; }`,
+      "#define scanf(...) indimi_read(scanf(__VA_ARGS__))",
+      "#define fgets(s, n, f) indimi_line(s, n, f)",
+    ];
+    const cin = language === "cpp" ? [
+      "#include <iostream>",
+      "namespace { struct IndimiIn : std::streambuf { char c; int underflow() override { int k = getchar();",
+      "  if (k == EOF) { std::cout.flush(); " + leave + " } c = k; setg(&c, &c, &c + 1); return (unsigned char)c; } } indimi_in;",
+      "struct IndimiHook { IndimiHook() { static std::ios_base::Init init; std::cin.rdbuf(&indimi_in); } } indimi_hook; }",
+    ] : [];
+    return [...c, ...cin, "#line 1", code].join("\n");
+  }
+  return code;
+}
+
+/** What to show when a run stopped only because it has no answer yet, or null when it really ended. */
+function asking(language, result) {
+  if ((language === "c" || language === "cpp") && result.exit === WAITS) return { stdout: result.stdout || "", stderr: "" };
+  const gone = { python: /EOFError/, java: /NoSuchElementException/ }[language];
+  if (gone && !result.ok && gone.test(result.stderr || "")) return { stdout: result.stdout || "", stderr: "" };
+  return null;
+}
+
+function session() {
+  const screen = make("pre"), answer = make("input", { type: "text", autocomplete: "off", ariaLabel: "Your answer" });
+  answer.placeholder = "Type your answer";
+  const send = make("button", { className: "primary", type: "submit" }, "Send");
+  const end = make("button", { type: "button" }, "No more answers");
+  const form = make("form", { className: "answer", hidden: true }, answer, send, end);
+  $("#result").append(make("h2", {}, "Program"), screen, form);
+  return { screen, form, answer, end, shown: "", code: source.value, language: current.id, version: $("#version").value };
+}
+
+async function converse(talk, answers, last = false) {
+  const controller = new AbortController();
+  const stopper = () => { controller.abort(); talk.form.hidden = true; };
+  setBusy(stopper);
+  talk.form.hidden = true;
+  say(answers.length ? "Working…" : "Compiling and running…");
+  try {
+    const response = await fetch("api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({ language: talk.language, code: last ? talk.code : waiting(talk.language, talk.code),
+        stdin: answers.map((line) => `${line}\n`).join(""), version: talk.version }),
+    });
+    const result = await response.json();
+    if (stopRun !== stopper) return;
+    setBusy(null);
+    if (result.error) { talk.form.hidden = !answers.length; return say(result.error, "bad"); }
+    const more = !last && asking(talk.language, result);
+    const out = (more || result).stdout || "";
+    // Only what is new is added, so the answers stay where they were typed.
+    if (out.startsWith(talk.shown)) talk.screen.append(out.slice(talk.shown.length));
+    else talk.screen.replaceChildren(out);
+    talk.shown = out;
+    if (!more) {
+      talk.form.remove();
+      if (!talk.screen.textContent) talk.screen.remove();
+      return showResult({ ...result, stdout: "" }, true);
+    }
+    say("The program is waiting for your answer.", "good");
+    talk.form.hidden = false;
+    talk.form.onsubmit = (event) => {
+      event.preventDefault();
+      const line = talk.answer.value;
+      talk.answer.value = "";
+      talk.screen.append(make("b", {}, `${line}\n`));
+      converse(talk, [...answers, line]);
+    };
+    talk.end.onclick = () => converse(talk, answers, true);
+    talk.answer.focus();
+    talk.form.scrollIntoView({ block: "nearest" });
+  } catch (error) {
+    if (error.name !== "AbortError" && stopRun === stopper) {
+      setBusy(null);
+      talk.form.hidden = false;
+      say("The server could not be reached. Check your internet connection, then try again.", "bad");
+    }
+  }
+}
+
+function showResult(result, talked = false) {
   const where = `${(result.ms / 1000).toFixed(1)} s, ${result.version}${result.service ? ` on ${result.service}` : ""}`;
   if (result.ok) say(`Finished. ${where}`, "good");
   else if (result.stage === "compile") say(`The code did not compile. ${where}`, "bad");
@@ -490,7 +589,7 @@ function showResult(result) {
   addOutput("Output", result.stdout);
   addOutput("Error output", result.stderr, result.ok ? "" : "error");
   addOutput("Compiler messages", result.compiler, result.stage === "compile" ? "error" : "");
-  if (!$("#result").children.length) addOutput("Output", "The program printed nothing.");
+  if (!talked && !$("#result").children.length) addOutput("Output", "The program printed nothing.");
   if (innerWidth <= 820) $("#status").scrollIntoView({ block: "start" });
 }
 
