@@ -1,0 +1,754 @@
+[
+ {
+  "q_en": "What does APEC do for a marks analysis request?",
+  "a_en": "APEC handles 'marks_analysis' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_input, calculate_average, identify_passed_students, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku marks analysis?",
+  "source": "recipe:marks_analysis",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a average request?",
+  "a_en": "APEC handles 'average' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_input, calculate_average, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku average?",
+  "source": "recipe:average",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a statistics request?",
+  "a_en": "APEC handles 'statistics' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_input, calculate_statistics, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku statistics?",
+  "source": "recipe:statistics",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a factorial request?",
+  "a_en": "APEC handles 'factorial' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_number, compute_factorial, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku factorial?",
+  "source": "recipe:factorial",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "7/7",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a fibonacci request?",
+  "a_en": "APEC handles 'fibonacci' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_number, compute_series, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku fibonacci?",
+  "source": "recipe:fibonacci",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a primes request?",
+  "a_en": "APEC handles 'primes' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_number, sieve, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku primes?",
+  "source": "recipe:primes",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a number checks request?",
+  "a_en": "APEC handles 'number_checks' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, javascript, python. Planned steps: collect_input, validate_number, check_property, report_results. Checked now: python: verified; c: verified; cpp: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku number checks?",
+  "source": "recipe:number_checks",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a search sort request?",
+  "a_en": "APEC handles 'search_sort' with the recipe in pie/apec/generation/emitters.py. It writes: javascript, python. Planned steps: collect_input, sort_values, search_value, report_results. Checked now: python: verified; javascript: verified.",
+  "q_rw": "APEC ikora iki ku search sort?",
+  "source": "recipe:search_sort",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   },
+   "javascript": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "5/5",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "javascript",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a string tools request?",
+  "a_en": "APEC handles 'string_tools' with the recipe in pie/apec/generation/emitters.py. It writes: python. Planned steps: collect_input, process_text, count_items, report_results. Checked now: python: verified.",
+  "q_rw": "APEC ikora iki ku string tools?",
+  "source": "recipe:string_tools",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a matrix request?",
+  "a_en": "APEC handles 'matrix' with the recipe in pie/apec/generation/emitters.py. It writes: no recipe writes this family yet. Planned steps: read_matrix, compute_matrix, report_results. Nothing was compiled on this machine, so this is the design, not a proof.",
+  "q_rw": "APEC ikora iki ku matrix?",
+  "source": "recipe:matrix",
+  "proofs": {},
+  "verification": "unverified",
+  "built": []
+ },
+ {
+  "q_en": "What does APEC do for a number base request?",
+  "a_en": "APEC handles 'number_base' with the recipe in pie/apec/generation/emitters.py. It writes: c, cpp, python. Planned steps: collect_input, convert_base, report_results. Checked now: python: verified; c: verified; cpp: verified.",
+  "q_rw": "APEC ikora iki ku number base?",
+  "source": "recipe:number_base",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   },
+   "c": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   },
+   "cpp": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "passed",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "c",
+   "cpp",
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a file records request?",
+  "a_en": "APEC handles 'file_records' with the recipe in pie/apec/generation/emitters.py. It writes: python. Planned steps: open_file, write_file, read_file, report_results. Checked now: python: verified.",
+  "q_rw": "APEC ikora iki ku file records?",
+  "source": "recipe:file_records",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a oop class request?",
+  "a_en": "APEC handles 'oop_class' with the recipe in pie/apec/generation/emitters.py. It writes: python. Planned steps: define_class, use_objects, report_results. Checked now: python: verified.",
+  "q_rw": "APEC ikora iki ku oop class?",
+  "source": "recipe:oop_class",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a database crud request?",
+  "a_en": "APEC handles 'database_crud' with the recipe in pie/apec/generation/emitters.py. It writes: sql. Planned steps: create_table, insert_rows, select_rows, report_results. Checked now: sql: verified.",
+  "q_rw": "APEC ikora iki ku database crud?",
+  "source": "recipe:database_crud",
+  "proofs": {
+   "sql": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "not-applicable",
+     "security": "passed"
+    },
+    "tests": "1/1",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "sql"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a calculator request?",
+  "a_en": "APEC handles 'calculator' with the recipe in pie/apec/generation/emitters.py. It writes: no recipe writes this family yet. Planned steps: collect_input, validate_input, report_results. Nothing was compiled on this machine, so this is the design, not a proof.",
+  "q_rw": "APEC ikora iki ku calculator?",
+  "source": "recipe:calculator",
+  "proofs": {},
+  "verification": "unverified",
+  "built": []
+ },
+ {
+  "q_en": "What does APEC do for a unit converter request?",
+  "a_en": "APEC handles 'unit_converter' with the recipe in pie/apec/generation/emitters.py. It writes: python. Planned steps: collect_input, convert_base, report_results. Checked now: python: verified.",
+  "q_rw": "APEC ikora iki ku unit converter?",
+  "source": "recipe:unit_converter",
+  "proofs": {
+   "python": {
+    "status": "verified",
+    "levels": {
+     "syntax": "passed",
+     "compiled": "not-applicable",
+     "executed": "passed",
+     "functional": "passed",
+     "edge_cases": "passed",
+     "security": "passed"
+    },
+    "tests": "4/4",
+    "backend": "local-limited"
+   }
+  },
+  "verification": "measured",
+  "built": [
+   "python"
+  ]
+ },
+ {
+  "q_en": "What does APEC do for a web page request?",
+  "a_en": "APEC handles 'web_page' with the recipe in pie/apec/generation/emitters.py. It writes: no recipe writes this family yet. Planned steps: build_page. Nothing was compiled on this machine, so this is the design, not a proof.",
+  "q_rw": "APEC ikora iki ku web page?",
+  "source": "recipe:web_page",
+  "proofs": {},
+  "verification": "unverified",
+  "built": []
+ },
+ {
+  "q_en": "What does APEC do for a general request?",
+  "a_en": "APEC handles 'general' with the recipe in pie/apec/generation/emitters.py. It writes: no recipe writes this family yet. Planned steps: collect_input, report_results. Nothing was compiled on this machine, so this is the design, not a proof.",
+  "q_rw": "APEC ikora iki ku general?",
+  "source": "recipe:general",
+  "proofs": {},
+  "verification": "unverified",
+  "built": []
+ },
+ {
+  "q_en": "Which routes does APEC add to PIE?",
+  "a_en": "Mounted by pie/apec/routes.py: POST /api/v1/apec/plan, POST /api/v1/apec/recall, POST /api/v1/apec/review, POST /api/v1/apec/solve, GET /api/v1/apec/stats. They need no model key. Running programs needs a jail (see INTEGRATION.md).",
+  "q_rw": "APEC yongeraho inzira zihe muri PIE?",
+  "source": "routes",
+  "proofs": {},
+  "verification": "derived",
+  "built": [
+   "POST /api/v1/apec/plan",
+   "POST /api/v1/apec/recall",
+   "POST /api/v1/apec/review",
+   "POST /api/v1/apec/solve",
+   "GET /api/v1/apec/stats"
+  ]
+ },
+ {
+  "q_en": "What do APEC's verdict words mean?",
+  "a_en": "verified: This python program was compiled and run, and it printed the answer your request asks for (the cases in the plan passed, 1 attempt). | ran: The program ran without crashing. The output was not compared with a reference answer, so read it and check it yourself. | compiled: The compiler accepted the program. It was not run, so its behaviour is not proved. | syntax-ok: The code passed a syntax check. It was not compiled, not run and not tested here — that is a review, not a verified solution. | failed: This did not pass the checks. The error is shown exactly as the tool reported it.",
+  "q_rw": "Amagambo APEC ikoresha mu gusobanura ibyo yagenzura asobanura iki?",
+  "source": "verdicts",
+  "proofs": {},
+  "verification": "derived",
+  "built": [
+   "compiled",
+   "failed",
+   "ran",
+   "syntax-ok",
+   "verified"
+  ]
+ }
+]

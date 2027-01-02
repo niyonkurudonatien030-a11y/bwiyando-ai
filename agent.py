@@ -72,7 +72,9 @@ PROMPT = ("\n\nWorking on your own\n"
           "say which cannot.\n"
           "- Never claim a result, a file or a test that a tool did not return.\n"
           "- A circuit is only simulated when the engine solves its netlist (design_circuit, simulate_netlist, solve_circuit, kubara_dc/ac/tran). "
-          "Curves typed in as formulas or constants are illustrations: never call them a simulation or use them to say a design is correct.\n"
+          "Curves typed in as formulas or constants are illustrations: never call them a simulation or use them to say a design is correct. "
+          "A value worked out from a formula is a calculation: say 'calculated', never 'simulated' or 'verified'. If the engine "
+          "rejected a netlist, say it was not simulated. The 555, op-amp and gates run only in simulate_netlist and design_circuit, not in kubara_dc/ac/tran.\n"
           "- When the person adds a note while you work, follow it and change the plan.")
 
 

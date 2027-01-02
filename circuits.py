@@ -23,11 +23,15 @@ def _with_models(netlist):
     rows = [line.split() for line in lines if line.split()]
     have = {r[1].upper() for r in rows if r[0].lower() == ".model" and len(r) > 1}
     used = {r[-1] for r in rows if r[0][0].upper() in "DQM"}
+    # the 555, op-amp, NAND and motor: Kubara's own teaching models, added when the netlist names one without a .model line
+    parts = {"NE555": "TIMER555()", "LM741": "OPAMP()", "HC00": "LOGIC(FUNC=0)", "MOTOR": "MOTOR()"}
+    behaviour = [".model %s %s" % (name, parts[name]) for name in sorted(parts)
+                 if name not in have and any(r[0][0].upper() in "OYUN" and r[-1].upper() == name for r in rows)]
     extra = [".model %s %s" % (name, re.sub(r"\s+Xtb=\S+?(?=[\s)])", "", library[mine])) for name, mine in
              (("1N4148", "KUBARA_1N4148"), ("DLED", "KUBARA_LED"), ("2N2222", "KUBARA_2N2222"), ("2N7000", "KUBARA_2N7000"))
              if name in used and name.upper() not in have and mine in library]
     end = next((i for i, line in enumerate(lines) if line.strip().lower() == ".end"), len(lines))
-    return "\n".join(lines[:end] + extra + lines[end:])
+    return "\n".join(lines[:end] + extra + behaviour + lines[end:])
 
 
 def run(op, data, seconds=25):
@@ -37,6 +41,8 @@ def run(op, data, seconds=25):
     try:
         p = subprocess.run([sys.executable, os.path.join(HERE, "worker.py")], input=json.dumps({"op": op, "data": data}),
                            capture_output=True, text=True, timeout=seconds, env={"PATH": os.environ.get("PATH", "")})
+        if p.returncode < 0:                # the worker's own CPU limit ended it
+            return 422, {"detail": "This circuit took too long to solve. Use a shorter stop time: a few periods are enough."}
         out = json.loads(p.stdout)
         return out["status"], out["body"]
     except subprocess.TimeoutExpired:
@@ -112,7 +118,11 @@ def lab(area, rest):
 TOOL = {"type": "function", "function": {"name": "simulate_netlist", "description":
         "Solve a SPICE-style netlist with Kubara Circuits, the founder's own engine, and get node voltages or waveform values. "
         "Lines like 'V1 IN 0 DC 10 AC 1', 'R1 IN OUT 10k', 'C1 OUT 0 10n', 'D1 a b DM' with '.model DM D(IS=1e-15)', "
-        "PULSE(low high delay rise fall width period), .subckt and K coupling. For tran give tstop and tstep; for ac give start and stop in Hz.",
+        "PULSE(low high delay rise fall width period), .subckt and K coupling. For tran give tstop and tstep; for ac give start and stop in Hz. "
+        "A 555 is a Y line with 8 nodes in pin order, 'Y1 gnd trig out reset ctrl thres disch vcc NE555' (U is NOT a 555). "
+        "Op-amp: 'O1 in+ in- out v+ v- LM741'. NAND gate: 'U1 a b y vcc gnd HC00'. DC motor: 'N1 + - MOTOR'. "
+        "555 astable: 'R1 vcc dis 15k', 'R2 dis th 20k', 'C1 th 0 100n', 'C2 ctl 0 10n', 'Y1 0 th out vcc ctl th dis vcc NE555'; "
+        "use tran over 4 to 6 periods.",
         "parameters": {"type": "object", "properties": {"netlist": {"type": "string"}, "analysis": {"type": "string", "enum": ["dc", "tran", "ac"]},
                        "tstop": {"type": "string"}, "tstep": {"type": "string"}, "start": {"type": "string"}, "stop": {"type": "string"}},
                        "required": ["netlist", "analysis"]}}}
@@ -126,7 +136,7 @@ def tool(args):
         settings = {"tstop": args.get("tstop", "1m"), "tstep": args.get("tstep", "2u")}
     elif kind == "ac":
         settings = {"start": args.get("start", "10"), "stop": args.get("stop", "1Meg"), "points": 20, "sweep": "dec"}
-    status, body = run("analyze", {"netlist": args["netlist"], "analysis": kind, "settings": settings})
+    status, body = run("analyze", {"netlist": _with_models(args["netlist"]), "analysis": kind, "settings": settings})
     if status != 200:
         raise ValueError(str(body.get("detail"))[:800])
     data = body["data"]

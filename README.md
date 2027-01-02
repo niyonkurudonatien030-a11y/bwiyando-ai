@@ -207,3 +207,7 @@ Included libraries: marked (MIT), DOMPurify (Apache-2.0/MPL-2.0), KaTeX (MIT), D
 - **Kubara Circuits** (`apps/kubarac/` pages, `circuit_engine/`) solves netlists on the server, each in a short-lived process with time and memory limits. ngspice is not needed.
 
 **Bwiyando PIE** (`pie_app.py`, `pie_engine/`, `apps/pie/`): programming help without a model key. It never runs programs on the server.
+
+## APEC (programming core)
+`pie_engine/pie/apec` writes a program to the request's own numbers without a model key. On the website it is never run, and the answer says so.
+Routes are under `/apps/pie/api/v1/apec/`. Tests: `python3 tests/test_apec.py`. Training data builders: `training/apec_*.py`.

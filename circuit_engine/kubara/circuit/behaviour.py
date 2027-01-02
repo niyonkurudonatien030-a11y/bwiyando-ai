@@ -289,7 +289,7 @@ class Timer555(BehaviouralElement):
         target = gnd + p["VOL"] + (high - gnd - p["VOL"]) * q
         i_out = _limit(target - out, p["ROUT"], p["IMAX"]) * powered
         mag = math.sqrt(i_out * i_out + 1e-12)
-        g_dis = 1e-9 + powered * _sig((0.5 - q) / 0.03) / p["RDIS"]
+        g_dis = 1e-9 + powered * _sig((0.3 - q) / 0.03) / p["RDIS"]
         i_dis = _limit(dis - gnd, 1.0 / g_dis, p["IMAX"]) if g_dis > 1e-6 else g_dis * (dis - gnd)
         i_rst = (reset - (vcc - 0.4)) / 100e3
         g_leak = 1e-9

@@ -220,3 +220,17 @@ assert "Adapter" in pie_app.offline("write python code for the adapter pattern")
 assert "Rc" in bookshelf.offline("how do I design a common emitter amplifier")
 assert "common emitter" in pie_app.offline("write python code to design a common emitter amplifier").lower()
 print("bookshelf and program library: ok")
+
+# the 555 really oscillates, with no .model line, and its frequency matches the formula
+import circuits as _c555
+for r1, r2, want, stop, step in (("15k", "20k", 262, "14m", "10u"), ("4.3k", "5k", 1002, "5m", "2u")):
+    nl = f"V1 vcc 0 DC 9\nR1 vcc dis {r1}\nR2 dis th {r2}\nC1 th 0 100n\nC2 ctl 0 10n\nY1 0 th out vcc ctl th dis vcc NE555\nR3 out 0 10k"
+    status, body = _c555.run("analyze", {"netlist": _c555._with_models(nl),
+                                         "analysis": "tran", "settings": {"tstop": stop, "tstep": step}})
+    assert status == 200, body
+    t, v = body["data"]["time"], body["data"]["series"]["V(out)"]
+    up = [t[i] for i in range(1, len(t)) if v[i - 1] < 4 <= v[i]]
+    assert abs(1 / (up[-1] - up[-2]) - want) < want * 0.02, up
+assert ".model NE555 TIMER555()" in _c555._with_models("Y1 0 a b c d a e c NE555")
+assert "262" in _c555.tool({"netlist": "V1 a 0 DC 262\nR1 a 0 1k", "analysis": "dc"})
+print("555 astable: ok")

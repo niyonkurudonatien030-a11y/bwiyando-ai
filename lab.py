@@ -40,6 +40,7 @@ TOOLS = [
         "as a .m file that opens in Kubara Lab to edit, and the figures as pictures. It is not MATLAB: no Simulink, symbolic maths, classes or input(). "
         'Circuits: nl = {"VCC vc 0 dc 12", "R1 vc b 110e3", ".model q npn bf=150", "Q1 c b e q"}; op = kubara_dc(nl); op.node.b; '
         'ac = kubara_ac(nl, struct("freqs", logspace(0,6,60))); tr = kubara_tran(nl, struct("tEnd", 0.02, "steps", 4000)). '
+        'These three have no 555, op-amp or logic gates: use simulate_netlist for those. '
         "If it fails, read the error, fix the script and run it again.",
         {"purpose": {**S, "description": "One short line saying what this run does"}, "code": S}, ["purpose", "code"]),
     _fn("edit_video", "Edit an attached video in the person's browser: cut, change speed, apply a look, add a caption, resize or mute. "

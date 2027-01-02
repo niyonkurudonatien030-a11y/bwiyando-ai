@@ -87,6 +87,11 @@ class Service:
         return status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode()
 
     def _route(self, method, path, q, body):
+        if path.startswith("/api/v1/apec/"):
+            from pie.apec import routes
+            if isinstance(body, dict):              # APEC runs programs unless told not to: PIE's rule is the opposite
+                body = dict(body, run=body.get("run") is True)
+            return routes.handle(method, path, body, q)
         if method == "GET":
             return self._get(path, q)
         if method != "POST":

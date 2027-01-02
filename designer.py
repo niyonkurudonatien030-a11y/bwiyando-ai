@@ -369,7 +369,11 @@ def design(netlist, analysis="dc", settings=None, title="Circuit", expect=None, 
     if pcb:
         count = len(parts_of(netlist))
         ask = {"netlist": netlist_run, "width_mil": min(20000, max(800, 260 * count)), "height_mil": 700}
-        status, board = circuits.run("api", {"method": "POST", "path": "/api/pcb/fabfiles", "body": ask})
+        for height in (700, 1200, 2000):    # tall parts such as the 555 need a bigger board
+            ask["height_mil"] = height
+            status, board = circuits.run("api", {"method": "POST", "path": "/api/pcb/fabfiles", "body": ask})
+            if status == 200 or "board too small" not in str(board.get("detail")):
+                break
         if status != 200:
             report["pcb"] = f"No PCB: {board.get('detail')}"
         else:

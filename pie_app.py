@@ -72,6 +72,10 @@ def offline(text):
     fenced = "```" in text
     if not fenced and not (ASKS.search(english) and (natural.language_of(text) or natural.language_of(english))):
         return None
+    if not fenced:
+        written = apec(english)
+        if written:
+            return written
     a = service().engine.chat(text)
     if not a["solved"]:
         return None
@@ -88,6 +92,22 @@ def offline(text):
     checked = a["status"]["syntax_validated"]
     out.append("_Built-in answer, without an AI model. " +
                ("The code passed a syntax check but was not run._" if checked else "The code was not run._"))
+    return "\n\n".join(out)
+
+
+def apec(text):
+    """A program written to the request's own numbers by APEC. Never run here. None for anything it has no recipe for."""
+    from pie.apec import api
+    try:
+        a = api.solve({"message": text, "run": False})
+    except Exception:                       # the older engine still answers
+        return None
+    if a.get("status") != "syntax-ok" or not a.get("code") or (a.get("ir") or {}).get("family") in (None, "general", "web_page"):
+        return None
+    out = [f"```{a['language']}\n{a['code'].rstrip()}\n```"]
+    if a.get("assumptions"):
+        out.append("I assumed: " + ", ".join(f"{x['field'].replace('_', ' ')} = {x['value']}" for x in a["assumptions"]) + ". Tell me if that is wrong.")
+    out.append("_Written by APEC, without an AI model. It passed a syntax check but was not run._")
     return "\n\n".join(out)
 
 

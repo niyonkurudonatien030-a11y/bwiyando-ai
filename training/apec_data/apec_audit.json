@@ -1,0 +1,344 @@
+{
+ "generated": "training/apec_audit.py",
+ "records": 402,
+ "library": {
+  "accuracy": 0.614,
+  "per_family": {
+   "average": {
+    "gold": 0,
+    "predicted": 7,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "calculator": {
+    "gold": 0,
+    "predicted": 3,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "database_crud": {
+    "gold": 6,
+    "predicted": 7,
+    "correct": 4,
+    "precision": 0.571,
+    "recall": 0.667,
+    "f1": 0.615
+   },
+   "factorial": {
+    "gold": 2,
+    "predicted": 2,
+    "correct": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "fibonacci": {
+    "gold": 1,
+    "predicted": 0,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "file_records": {
+    "gold": 19,
+    "predicted": 4,
+    "correct": 3,
+    "precision": 0.75,
+    "recall": 0.158,
+    "f1": 0.261
+   },
+   "general": {
+    "gold": 151,
+    "predicted": 176,
+    "correct": 120,
+    "precision": 0.682,
+    "recall": 0.795,
+    "f1": 0.734
+   },
+   "marks_analysis": {
+    "gold": 1,
+    "predicted": 0,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "matrix": {
+    "gold": 19,
+    "predicted": 8,
+    "correct": 8,
+    "precision": 1.0,
+    "recall": 0.421,
+    "f1": 0.593
+   },
+   "number_base": {
+    "gold": 8,
+    "predicted": 1,
+    "correct": 1,
+    "precision": 1.0,
+    "recall": 0.125,
+    "f1": 0.222
+   },
+   "number_checks": {
+    "gold": 9,
+    "predicted": 7,
+    "correct": 2,
+    "precision": 0.286,
+    "recall": 0.222,
+    "f1": 0.25
+   },
+   "oop_class": {
+    "gold": 17,
+    "predicted": 18,
+    "correct": 9,
+    "precision": 0.5,
+    "recall": 0.529,
+    "f1": 0.514
+   },
+   "primes": {
+    "gold": 0,
+    "predicted": 1,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "search_sort": {
+    "gold": 5,
+    "predicted": 15,
+    "correct": 3,
+    "precision": 0.2,
+    "recall": 0.6,
+    "f1": 0.3
+   },
+   "statistics": {
+    "gold": 4,
+    "predicted": 0,
+    "correct": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "string_tools": {
+    "gold": 12,
+    "predicted": 8,
+    "correct": 3,
+    "precision": 0.375,
+    "recall": 0.25,
+    "f1": 0.3
+   },
+   "web_page": {
+    "gold": 10,
+    "predicted": 7,
+    "correct": 7,
+    "precision": 1.0,
+    "recall": 0.7,
+    "f1": 0.824
+   }
+  },
+  "misses": {
+   "general->average": 7,
+   "fibonacci->general": 1,
+   "database_crud->general": 2,
+   "number_checks->general": 7,
+   "general->number_checks": 3,
+   "general->calculator": 3,
+   "statistics->number_checks": 1,
+   "statistics->general": 3,
+   "matrix->search_sort": 1,
+   "matrix->general": 10,
+   "string_tools->general": 6,
+   "string_tools->number_checks": 1,
+   "string_tools->search_sort": 2,
+   "search_sort->general": 1,
+   "search_sort->database_crud": 1,
+   "general->string_tools": 4,
+   "web_page->string_tools": 1,
+   "number_base->general": 2,
+   "file_records->general": 14,
+   "web_page->general": 2,
+   "file_records->search_sort": 2,
+   "oop_class->general": 7,
+   "number_base->file_records": 1,
+   "oop_class->search_sort": 1,
+   "general->search_sort": 4,
+   "marks_analysis->general": 1,
+   "number_base->search_sort": 2,
+   "number_base->database_crud": 1,
+   "general->oop_class": 8,
+   "number_base->oop_class": 1,
+   "general->primes": 1,
+   "general->database_crud": 1
+  }
+ },
+ "authored": {
+  "accuracy": 0.79,
+  "per_family": {
+   "average": {
+    "gold": 9,
+    "predicted": 13,
+    "correct": 7,
+    "precision": 0.538,
+    "recall": 0.778,
+    "f1": 0.636
+   },
+   "calculator": {
+    "gold": 7,
+    "predicted": 6,
+    "correct": 6,
+    "precision": 1.0,
+    "recall": 0.857,
+    "f1": 0.923
+   },
+   "database_crud": {
+    "gold": 7,
+    "predicted": 5,
+    "correct": 5,
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833
+   },
+   "factorial": {
+    "gold": 9,
+    "predicted": 9,
+    "correct": 9,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "fibonacci": {
+    "gold": 7,
+    "predicted": 7,
+    "correct": 7,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "file_records": {
+    "gold": 8,
+    "predicted": 4,
+    "correct": 4,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667
+   },
+   "general": {
+    "gold": 7,
+    "predicted": 29,
+    "correct": 7,
+    "precision": 0.241,
+    "recall": 1.0,
+    "f1": 0.389
+   },
+   "marks_analysis": {
+    "gold": 10,
+    "predicted": 8,
+    "correct": 7,
+    "precision": 0.875,
+    "recall": 0.7,
+    "f1": 0.778
+   },
+   "matrix": {
+    "gold": 8,
+    "predicted": 7,
+    "correct": 7,
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.933
+   },
+   "number_base": {
+    "gold": 7,
+    "predicted": 5,
+    "correct": 5,
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833
+   },
+   "number_checks": {
+    "gold": 8,
+    "predicted": 7,
+    "correct": 7,
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.933
+   },
+   "oop_class": {
+    "gold": 7,
+    "predicted": 5,
+    "correct": 5,
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833
+   },
+   "primes": {
+    "gold": 8,
+    "predicted": 8,
+    "correct": 8,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "search_sort": {
+    "gold": 7,
+    "predicted": 7,
+    "correct": 7,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "statistics": {
+    "gold": 7,
+    "predicted": 5,
+    "correct": 5,
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833
+   },
+   "string_tools": {
+    "gold": 7,
+    "predicted": 3,
+    "correct": 3,
+    "precision": 1.0,
+    "recall": 0.429,
+    "f1": 0.6
+   },
+   "unit_converter": {
+    "gold": 7,
+    "predicted": 2,
+    "correct": 2,
+    "precision": 1.0,
+    "recall": 0.286,
+    "f1": 0.444
+   },
+   "web_page": {
+    "gold": 8,
+    "predicted": 8,
+    "correct": 8,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "misses": {
+   "marks_analysis->average": 3,
+   "average->marks_analysis": 1,
+   "average->general": 1,
+   "statistics->average": 1,
+   "statistics->general": 1,
+   "number_checks->general": 1,
+   "string_tools->general": 4,
+   "matrix->general": 1,
+   "number_base->general": 2,
+   "file_records->general": 4,
+   "oop_class->average": 2,
+   "database_crud->general": 2,
+   "calculator->general": 1,
+   "unit_converter->general": 5
+  }
+ }
+}

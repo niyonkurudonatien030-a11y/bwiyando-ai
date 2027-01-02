@@ -160,7 +160,7 @@ const KNL = (function () {
       const t = j.t, name = t[0];
       const letter = t[0].charAt(0).toLowerCase();
       const kind = KINDS[letter];
-      if (!kind) { errors.push([j.ln, 'Component name "' + name + '" must start with R, C, L, V, I, D, Q, M, E, G, S, O, T or K.']); continue; }
+      if (!kind) { errors.push([j.ln, 'Component name "' + name + '" must start with R, C, L, V, I, D, Q, M, E, G, S, O, T or K. A 555, op-amp or logic gate cannot be simulated here: use Kubara Circuits.']); continue; }
       if (kind === 'K') {
         if (t.length < 5) { errors.push([j.ln, 'K (coupling) needs two inductor names and a coefficient.']); continue; }
         devices.push({ ln: j.ln, name, kind: 'K', terms: [], model: null, p: { l1: t[1], l2: t[2], k: numval(t[3]) === null ? 1 : numval(t[3]), kname: t[3] }, params: {} });
