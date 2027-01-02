@@ -6,8 +6,8 @@ a hand-computed location (tests do exactly that), so "clear" is evidence, not de
 """
 from __future__ import annotations
 
-from .geometry import (point_in_rect, rect_center_distance_to_segment, rects_overlap,
-                       segment_distance, snap_to)
+from .geometry import (point_segment_distance, rect_center_distance_to_segment,
+                       segment_distance)
 
 
 def _pads(board):
@@ -16,9 +16,20 @@ def _pads(board):
             yield part.ref, index, px, py, pad
 
 
-def _rect(px, py, pad):
-    half = max(pad.w, pad.h) // 2
-    return (px - half, py - half, px + half, py + half)
+def _rect(px, py, pad, rot=0):
+    w, h = pad.w, pad.h or pad.w
+    if pad.shape == "round":
+        h = w
+    if rot % 2:
+        w, h = h, w
+    return (px - w // 2, py - h // 2, px + w // 2, py + h // 2)
+
+
+def pad_layers(part, pad) -> tuple:
+    """A drilled pad is plated through; a surface-mount pad exists on its own side only."""
+    if pad.drill:
+        return ("top", "bottom")
+    return ("bottom",) if part.bottom else ("top",)
 
 
 def _edge_gap(a, b):
@@ -40,8 +51,8 @@ def run(board) -> dict:
     # 1. copper-to-copper (pad rects; same-part neighbours included, as fabs do)
     for i in range(len(pads)):
         for j in range(i + 1, len(pads)):
-            r1 = _rect(pads[i][2], pads[i][3], pads[i][4])
-            r2 = _rect(pads[j][2], pads[j][3], pads[j][4])
+            r1 = _rect(pads[i][2], pads[i][3], pads[i][4], board.parts[pads[i][0]].rot)
+            r2 = _rect(pads[j][2], pads[j][3], pads[j][4], board.parts[pads[j][0]].rot)
             gap = _edge_gap(r1, r2)
             if gap < rules.pad_to_pad:
                 add("pad-to-pad-clearance", rules.pad_to_pad, gap,
@@ -72,63 +83,52 @@ def run(board) -> dict:
             if ring < 4:
                 add("annular-ring", 4, ring, [x, y],
                     f"{ref} ring {ring:.1f} mil (drill {pad.drill})")
-    # 4. trace vs pads / traces (only if routed)
-    if board.traces:
-        for (net, layer, x0, y0, x1, y1) in board.traces:
-            for ref, _i, px, py, pad in pads:
-                d = rect_center_distance_to_segment(*_rect(px, py, pad), x0, y0, x1, y1)
-                gap = d - max(pad.w, pad.h) / 2 - rules.trace_width / 2
-                if gap < rules.pad_clearance and gap >= 0:
-                    add("trace-to-pad", rules.pad_clearance, gap, [px, py],
-                        f"net {net} trace vs pad {ref}: {gap:.1f} mil")
-        same = [s for s in board.traces]
-        for i in range(len(same)):
-            for j in range(i + 1, len(same)):
-                na, la, ax0, ay0, ax1, ay1 = same[i]
-                nb, lb, bx0, by0, bx1, by1 = same[j]
-                if la != lb or na == nb:
-                    continue        # same copper on a net connects; layers never meet
-                d = segment_distance(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1)
-                if d == 0:
-                    continue                     # shared waypoint: one wire path, not two
-                gap = d - rules.trace_width
-                if gap < rules.clearance:
-                    add("trace-to-trace", rules.clearance, gap, [ax0, ay0],
-                        f"net {na}/{nb} copper {gap:.1f} mil apart")
-    # 5. connectivity by endpoint union-find (router success alone is not trusted)
-    for name, net in board.nets.items():
-        if len(net.pins) < 2:
-            continue
-        parent = {}
+    # 4. routed copper: clearance against FOREIGN copper only (same net may touch)
+    half = rules.trace_width / 2
+    via_r = rules.via_copper / 2
+    net_of = {(ref, index): name for name, net in board.nets.items() for ref, index in net.pins}
+    copper = [(ref, index, net_of.get((ref, index)), _rect(x, y, pad, board.parts[ref].rot),
+               pad_layers(board.parts[ref], pad), x, y) for ref, index, x, y, pad in pads]
+    traces, vias = list(board.traces), list(board.vias)
 
-        def find(a):
-            parent.setdefault(a, a)
-            while parent[a] != a:
-                parent[a] = parent[parent[a]]
-                a = parent[a]
-            return a
+    def close(rule, want, gap, where, what):
+        if gap < want:
+            kind = "SHORT" if gap <= 0 else f"{gap:.1f} mil apart"
+            add(rule, want, gap, where, f"{what}: {kind}")
 
-        def union(a, b):
-            ra, rb = find(a), find(b)
-            if ra != rb:
-                parent[rb] = ra
-        for (n, _layer, x0, y0, x1, y1) in board.traces:
-            if n == name:
-                union((x0, y0), (x1, y1))
-        for (n, x, y) in board.vias:      # a via links the layers at its cell
-            if n == name:
-                pass
-        from .geometry import snap_to
-        roots = set()
-        for (ref, index) in net.pins:
-            px = py = None
-            for (cx, cy, _pad, i) in board.parts[ref].pads():
-                if i == index:
-                    px, py = cx, cy
-            roots.add(find((snap_to(px, board.rules.grid), snap_to(py, board.rules.grid))))
-        if len(roots) > 1:
-            add("connectivity", 1, len(roots), [0, 0],
-                f"net {name}: {len(roots)} disconnected copper islands")
+    for i, (net, layer, x0, y0, x1, y1) in enumerate(traces):
+        for ref, index, other, rect, layers, px, py in copper:
+            if other != net and layer in layers:
+                gap = rect_center_distance_to_segment(*rect, x0, y0, x1, y1) - half
+                close("trace-to-pad", rules.pad_clearance, gap, [px, py],
+                      f"net {net} track vs {ref} pin {index + 1}")
+        for nb, lb, bx0, by0, bx1, by1 in traces[i + 1:]:
+            if lb == layer and nb != net:
+                gap = segment_distance(x0, y0, x1, y1, bx0, by0, bx1, by1) - rules.trace_width
+                close("trace-to-trace", rules.clearance, gap, [x0, y0], f"nets {net}/{nb}")
+        edge = min(x0, x1, board.width - x0, board.width - x1,
+                   y0, y1, board.height - y0, board.height - y1) - half
+        close("copper-to-edge", rules.edge_clearance, edge, [x0, y0], f"net {net} track vs edge")
+    for i, (net, x, y) in enumerate(vias):
+        for ref, index, other, rect, _layers, px, py in copper:
+            if other != net:
+                gap = rect_center_distance_to_segment(*rect, x, y, x, y) - via_r
+                close("via-to-pad", rules.clearance, gap, [x, y],
+                      f"net {net} via vs {ref} pin {index + 1}")
+        for nb, _layer, bx0, by0, bx1, by1 in traces:
+            if nb != net:
+                gap = point_segment_distance(x, y, bx0, by0, bx1, by1) - via_r - half
+                close("via-to-trace", rules.clearance, gap, [x, y], f"nets {net}/{nb}")
+        for nb, bx, by in vias[i + 1:]:
+            if nb != net:
+                gap = ((x - bx) ** 2 + (y - by) ** 2) ** 0.5 - rules.via_copper
+                close("via-to-via", rules.clearance, gap, [x, y], f"nets {net}/{nb}")
+        edge = min(x, y, board.width - x, board.height - y) - via_r
+        close("copper-to-edge", rules.edge_clearance, edge, [x, y], f"net {net} via vs edge")
+    # 5. connectivity from the copper itself (router success is not trusted)
+    if traces:
+        for name in open_nets(board):
+            add("connectivity", 1, 0, [0, 0], f"net {name} is not fully connected")
     errors = [f for f in findings if f["severity"] == "error"]
     return {"pad_count": len(pads), "findings": findings,
             "errors": len(errors), "clear": not errors,
@@ -136,3 +136,53 @@ def run(board) -> dict:
                       "pad_clearance": rules.pad_clearance,
                       "drill_to_drill": rules.drill_to_drill,
                       "edge_clearance": rules.edge_clearance}}
+
+
+def open_nets(board) -> list:
+    """Nets whose pins are not all joined by copper.  Layers meet only at a via or a drilled
+    pad, so a track that changes side without one is (correctly) reported as open."""
+    rules = board.rules
+    result = []
+    for name, net in board.nets.items():
+        if len(net.pins) < 2:
+            continue
+        segs = [(layer, x0, y0, x1, y1) for n, layer, x0, y0, x1, y1 in board.traces if n == name]
+        vias = [(x, y) for n, x, y in board.vias if n == name]
+        pins = []
+        for ref, index in net.pins:
+            part = board.parts[ref]
+            x, y, pad = board.pad_at(ref, index)
+            pins.append((_rect(x, y, pad, part.rot), pad_layers(part, pad)))
+        parent = list(range(len(segs) + len(vias) + len(pins)))
+
+        def find(a):
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        def union(a, b):
+            parent[find(a)] = find(b)
+
+        for i, (la, *a) in enumerate(segs):
+            for j in range(i + 1, len(segs)):
+                lb, *b = segs[j]
+                if la == lb and segment_distance(*a, *b) < rules.trace_width:
+                    union(i, j)
+        for v, (x, y) in enumerate(vias):
+            node = len(segs) + v
+            for i, (_layer, *a) in enumerate(segs):
+                if point_segment_distance(x, y, *a) < (rules.via_copper + rules.trace_width) / 2:
+                    union(node, i)
+            for p, (rect, _layers) in enumerate(pins):
+                if rect_center_distance_to_segment(*rect, x, y, x, y) < rules.via_copper / 2:
+                    union(node, len(segs) + len(vias) + p)
+        for p, (rect, layers) in enumerate(pins):
+            node = len(segs) + len(vias) + p
+            for i, (layer, *a) in enumerate(segs):
+                if layer in layers and \
+                        rect_center_distance_to_segment(*rect, *a) < rules.trace_width / 2:
+                    union(node, i)
+        if len({find(len(segs) + len(vias) + p) for p in range(len(pins))}) > 1:
+            result.append(name)
+    return result

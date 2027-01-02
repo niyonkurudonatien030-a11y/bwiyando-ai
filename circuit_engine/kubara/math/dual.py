@@ -166,7 +166,7 @@ class Dual:
                                           g[3] * factor))
         return Dual(self.x * factor, tuple(v * factor for v in g))
 
-    def exp(self, limit: float = 40.0) -> "Dual":
+    def exp(self, limit: float = 80.0) -> "Dual":
         """``exp`` continued along its tangent above ``limit`` (same rule as ``stamps.exp_clamped``).
 
         The clamp keeps a runaway Newton iterate finite.  Above the breakpoint the value is
@@ -217,7 +217,7 @@ class Dual:
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
-def exp_pair(x: float, limit: float = 40.0) -> tuple[float, float]:
+def exp_pair(x: float, limit: float = 80.0) -> tuple[float, float]:
     """``(exp(x), d exp/dx)`` with the tangent continuation above ``limit``.
 
     Identical in behaviour (and deliberately re-derived here rather than imported) to

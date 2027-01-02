@@ -26,6 +26,19 @@
 :root {
   color-scheme: dark;
 
+  /* the board as manufactured: the same in both themes */
+  --pcb-board: #124d3b;
+  --pcb-top: #4dd08a;
+  --pcb-bottom: #4d9dd0;
+  --pcb-hole: #0d1520;
+  --pcb-via: #f0b429;
+  --pcb-pad: #d8c48a;
+  --pcb-target: #fff3b0;
+  --pcb-ink: #e7eff8;
+  --pcb-error: #ef6b6b;
+  --pcb-cursor: #fff;
+  --scrim: #0008;
+
   /* surfaces -- the names v0.14 used, so existing page rules keep working */
   --bg: #0b1421;
   --panel: #142235;
@@ -73,16 +86,34 @@
   --fam-instrument: #0c7c86;   /* instruments     teal-cyan        */
   --fam-line: var(--line);     /* fallback stroke, always defined  */
 
-  /* Role-coloured wires (Task 2). Ground is dark-on-light / light-outlined on dark so a
-     black wire never vanishes; power is the supply red; signals cycle a distinct palette. */
-  --wire-power: #e04f41;
+  /* Role-coloured wires (Task 2, re-tuned in v0.16). Ground is dark with a light outline so a
+     black wire never vanishes; power is the supply red. THE SIGNAL PALETTE IS MEASURED: the
+     canvas is paper in both themes (#eaf0f5 dark, #ffffff light), and the v0.15 set measured
+     1.41:1 to 1.99:1 against it -- a "coloured" signal wire was effectively invisible. These
+     clear 4.5:1 against the darker paper (sig-1 5.44, sig-2 5.26, sig-3 5.88, sig-4 5.72,
+     sig-5 5.99, sig-6 4.54, power 5.69, ground 14.0). The bright set is kept for the dark
+     instrument screens, where light-on-dark inverts the requirement. */
+  --wire-power: #b3261e;
   --wire-power-halo: #ffd8d2;
   --wire-ground: #14202e;
   --wire-ground-halo: #9fb6ce;          /* in dark, the outline IS what makes black wire visible */
-  --sig-1: #d8cf4f;   --sig-2: #2ec9e8;   --sig-3: #f27ac0;
-  --sig-4: #6fd05a;   --sig-5: #b18af5;   --sig-6: #5fb3ef;
+  --sig-1: #7a5c00;   --sig-2: #0d6a8f;   --sig-3: #a5286a;
+  --sig-4: #256b1c;   --sig-5: #5f43c0;   --sig-6: #1f6fb8;
+  --sig-1-bright: #d8cf4f; --sig-2-bright: #2ec9e8; --sig-3-bright: #f27ac0;
+  --sig-4-bright: #6fd05a; --sig-5-bright: #b18af5; --sig-6-bright: #5fb3ef;
   --wire-signal: var(--sig-2);
-  --wire-halo: #0b1421aa;               /* unselected outline under strokes on the paper canvas */
+  --wire-halo: #f4f8fbc8;               /* pale separation outline on the paper canvas */
+  --wire-halo-dark: #0b1421aa;          /* the outline used on dark screens instead */
+
+  /* Canvas and board furniture, tokenised in v0.16: pages must not name a colour themselves.
+     The old inline #e6edf2 / #d5e0e8 grid measured about 1.1:1 on paper, i.e. no visible grid. */
+  --grid-minor: #c3d2df;
+  --grid-major: #94aabd;
+  --pin-number: #2c4258;                /* datasheet pin numbers on paper: 9.0:1 */
+  --pcb-board-fill: #124d3b;
+  --pcb-board-line: #a4cbb9;
+  --pcb-hole: #3b8069;
+  --board-ink: #241c10;                 /* labels on the ivory breadboard: 12:1 */
 
   /* Physical paints: not themes -- these are the colours of real objects, and they stay
      put in both themes because a gold band is gold on any bench light. The canvas itself
@@ -148,7 +179,7 @@
   --muted: #4d6479;
   --strong: #0b1421;
   --link: #0a5fa8;
-  --accent: #0d8f76;
+  --accent: #0b7763;
   --accent-ink: #ffffff;
   --blue: #1a5fb4;
   --warn: #9a6400;
@@ -220,6 +251,7 @@ code, pre, textarea, .kx-mono { font-family: var(--kx-mono); }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .kx-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.kx-nav a, .kx-brand, .kx-actions a {min-height: var(--kx-tap); display: inline-flex; align-items: center;}
 .kx-nav a {
   display: inline-flex; align-items: center; min-height: 36px; padding: 6px 10px;
   border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 13px;
@@ -343,3 +375,165 @@ legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
   .kx-header, .kx-footer, .kx-nav, .kx-collapse { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* ==========================================================================
+ * -------------------------  v0.16 lab tokens  -----------------------------
+ * APPENDED BLOCK.  Nothing above this line was edited; everything here is new,
+ * and it exists because the nine lab screens each carried their own copy of the
+ * same colours, the same card, the same `.kv` row and the same phone layout.
+ *
+ * WHAT IS ADDRESSED HERE
+ *   1. Two colour concepts the lab pages needed and the sheet did not have:
+ *      a plot series palette, and a translucent area fill under a measured trace.
+ *      --screen-bg / --screen-grid / --screen-ink already covered the rest, so
+ *      Engine Lab's canvas and EM Lab's SVG now read the same instrument tokens
+ *      the Studio's scope uses (app.js renderScope()).
+ *   2. One shared component dialect for the labs: `.kx-card`, `.kv`, `.kv-list`,
+ *      `.grid2`, `.row`, `.chips/.chip`, `.verdict`, `.empty`, and the ok/bad/warn
+ *      text utilities.  Every page declared its own; the nine copies differed in
+ *      padding, in border colour and in whether a long value could wrap.
+ *   3. `body.kx-lab` -- the lab pages are documents that scroll.  styles.css line 3
+ *      sets `body{overflow:hidden}` for the Studio's fixed-viewport editor, and lab
+ *      pages link that sheet; nothing above this line restores vertical scrolling on
+ *      them.  The rule is scoped to the lab body class so the Studio keeps its own.
+ *
+ * Every selector below is scoped to `body.kx-lab`, so this block cannot change the
+ * Studio (index.html has body.kx-studio) and cannot override a page-level refinement
+ * that is intentional at equal specificity -- the block is last in cascade order,
+ * which is exactly why the page styles it replaces were deleted from those pages.
+ * ========================================================================== */
+
+:root {
+  /* Plot series.  These paint instrument surfaces (--screen-bg), which stay dark in
+     both themes, so the set is the measured light-on-dark one.  Aliased to the signal
+     colours the canvas already uses so one change retunes every plot at once. */
+  --plot-1: var(--sig-2-bright);   /* cyan    */
+  --plot-2: var(--sig-6-bright);   /* blue    */
+  --plot-3: var(--sig-1-bright);   /* yellow  */
+  --plot-4: var(--sig-4-bright);   /* green   */
+  --plot-5: var(--sig-5-bright);   /* violet  */
+  --plot-6: var(--sig-3-bright);   /* magenta */
+  --plot-fill: #6fd05a4d;          /* ~0.30 alpha of --plot-4: area under one trace */
+
+  /* The labs' card radius was 12px on nine pages while the token said 8px.  One name,
+     one value, so the labs and the shell agree instead of negotiating. */
+  --kx-card-radius: 12px;
+}
+:root[data-kx-theme="light"] {
+  /* Light theme keeps the instrument surface dark (see --screen-bg above), so the
+     series colours are unchanged; only values that paint on panels change here. */
+  --plot-fill: #1f6fb84d;
+}
+
+/* ---------------------------------------------------- the lab page body */
+body.kx-lab {
+  overflow-x: hidden;            /* nothing may scroll sideways ... */
+  overflow-y: auto;              /* ... but a lab is a document: it must scroll vertically */
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 var(--kx-sans);
+}
+body.kx-lab main { max-width: var(--kx-maxw); margin: 0 auto; min-width: 0; }
+
+/* --------------------------------------------------------- the lab card */
+/* `section` on every lab page was this rule; `article.model-card` / `.panel` on two
+   pages were the same rule with different radii.  One definition now (`.kx-card`),
+   applied by the element selector so no page needs to restate it. */
+body.kx-lab .kx-card,
+body.kx-lab section,
+body.kx-lab .panel,
+body.kx-lab .model-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--kx-card-radius);
+  padding: 16px;
+  min-width: 0;
+}
+body.kx-lab .kx-card > h2:first-child,
+body.kx-lab section > h2:first-child { margin-top: 0; }
+
+/* ------------------------------------------------- result rows (.kv) */
+body.kx-lab .kv,
+body.kx-lab .kv-list .kv {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; padding: 7px 0; font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums; min-width: 0;
+}
+body.kx-lab .kv > * { min-width: 0; overflow-wrap: anywhere; }
+body.kx-lab .kv span:last-child { color: var(--accent); font-weight: 600; text-align: right; }
+body.kx-lab .kv-list { display: grid; gap: 2px; margin: 8px 0; min-width: 0; }
+
+/* ------------------------------------------------- layout helpers */
+body.kx-lab .grid2 { display: grid; gap: var(--kx-gap);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); min-width: 0; }
+body.kx-lab .row { display: flex; gap: var(--kx-gap); flex-wrap: wrap;
+  align-items: end; margin: 12px 0; min-width: 0; }
+body.kx-lab .chips { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+body.kx-lab .chip {
+  background: var(--sunken); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 12px; font-size: 12px; cursor: pointer; color: var(--text);
+}
+body.kx-lab .chip[aria-pressed="true"], body.kx-lab .chip.on {
+  border-color: var(--accent); color: var(--strong);
+}
+body.kx-lab .badge { background: var(--tint-ok); color: var(--ink-ok);
+  border: 1px solid var(--tint-line); border-radius: 999px; padding: 6px 9px; font-size: 11px; }
+
+/* the verdict strip: one status line per lab page, same shape everywhere */
+body.kx-lab .verdict {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  margin: 10px 0; padding: 11px 13px; font-size: 13px;
+  background: var(--sunken); border: 1px solid var(--line); border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+body.kx-lab .ok { color: var(--ok); }
+body.kx-lab .bad { color: var(--bad); }
+body.kx-lab .warn { color: var(--warn); }
+
+/* The lab forms are all `<label>caption <input></label>`.  The shell covers the control itself;
+   the caption's size/colour was restated on six pages with the same three declarations. */
+body.kx-lab label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+
+/* the empty state: a panel that has nothing to show says so, in the panel */
+body.kx-lab .empty { color: var(--muted); font-size: 12.5px; padding: 8px 0; }
+
+/* Status text for assistive tech that must not be painted.  Built from the tokens so it cannot
+   become the "white text on white" trick that a hard-coded background would be in the other theme. */
+body.kx-lab .visual-only {
+  color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none;
+  text-align: left; padding: 6px 0; margin: 0; background: transparent; border: 0;
+}
+
+/* The primary action.  The shell calls it `.primary` (styles.css and index.html); the lab buttons
+   used to call it `.go`, and neither name set the ink, so the label was inherited --text: white
+   letters on teal in dark, dark letters on teal in light.  One rule, the shell's name, and `.go`
+   kept as an alias so a page that still spells it old gets the identical button. */
+body.kx-lab .primary,
+body.kx-lab button.go, body.kx-lab .kx-actions .primary {
+  background: var(--accent); border-color: var(--accent);
+  color: var(--accent-ink); font-weight: 700;
+}
+
+/* a picture any lab generated must fit the card that holds it.  The board / waveform /
+   plot SVGs arrive with their own width attribute (760 px, 900 px), which is 370 px wider
+   than a phone; `img,svg{max-width:100%}` above does not stop the parent div from being
+   pushed, because the SVG is a block with a fixed intrinsic width. */
+body.kx-lab svg[width], body.kx-lab [id] > svg { display: block; width: 100%; height: auto; }
+body.kx-lab .board svg, body.kx-lab .plot svg, body.kx-lab .svgview svg,
+body.kx-lab .heat svg { border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); }
+
+@media (max-width: 900px) {
+  /* one column, whatever the page asked for -- and it has to beat a page's own `main{grid-template-
+     columns:...}`, which is why the lab main is named here instead of relying on .kx-cols */
+  body.kx-lab main { grid-template-columns: minmax(0, 1fr) !important; padding: 12px; }
+  body.kx-lab .kx-card, body.kx-lab section, body.kx-lab .panel, body.kx-lab .model-card { padding: 12px; }
+  body.kx-lab .grid2 { grid-template-columns: minmax(0, 1fr); }
+  body.kx-lab .row > * { flex: 1 1 100%; }
+  body.kx-lab .kv span:last-child { white-space: normal; }
+}
+/* ==========================================================================
+ * -----------------------  end v0.16 lab tokens  ---------------------------
+ * ========================================================================== */
+.kx-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-theme="light"] #plots .empty,#plots .empty{color:#4d6479}

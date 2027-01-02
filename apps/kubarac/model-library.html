@@ -3,45 +3,45 @@
 <title>Kubara Circuits — Model Library</title><link rel="stylesheet" href="kubara-ui.css">
 <link rel="stylesheet" href="styles.css">
 <style>
-.model-page{max-width:1180px;margin:28px auto;padding:0 20px}.model-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.model-head h1{margin:0}.model-note{padding:14px;border:1px solid color-mix(in srgb, var(--warn) 33%, transparent);background:color-mix(in srgb, var(--warn) 33%, transparent);border-radius:10px;margin:18px 0}
-.model-tools{display:flex;gap:10px;margin:18px 0}.model-tools input,.model-tools select{padding:10px;border:1px solid color-mix(in srgb, var(--line) 33%, transparent);border-radius:8px;background:var(--panel,#fff);color:inherit}
-.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.model-card{border:1px solid color-mix(in srgb, var(--line) 33%, transparent);border-radius:12px;padding:15px;background:var(--panel,#fff)}.model-card h3{margin:0 0 5px}.model-card p{font-size:13px;line-height:1.5;opacity:.8}.pins{font-size:12px;opacity:.8}.status{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px;background:var(--panel2);color:var(--paper-ink);margin:5px 0}.status.included-model{background:var(--tint-ok);color:var(--ink-ok)}.status.placeholder,.status.model-card-available-pin-symbol-needed{background:var(--tint-warn);color:var(--ink-warn)}
-.model-card button,.model-head a{padding:8px 11px;border-radius:7px;border:1px solid color-mix(in srgb, var(--line) 33%, transparent);background:transparent;color:inherit;text-decoration:none;cursor:pointer}
-
-/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
-   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
-@media(max-width:900px){
-  body{overflow-x:hidden}
-  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
-  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
-  section,.panel,.card,.instrument{padding:12px}
-  .tablewrap,table{display:block;overflow-x:auto;max-width:100%}
-  .row>*{flex:1 1 100%}
-}
-
-/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
-   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
-@media(max-width:900px){
-  body{overflow-x:hidden}
-  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
-  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
-  section,.panel,.card,.instrument{padding:12px}
-  .row>*{flex:1 1 100%}
-}
+/* Model Library keeps its own measure (a catalogue reads better in a narrower column than the shell's
+   1500px) and the card text sizes.  Everything else -- body, type, controls, the status chip, the
+   44 px floor, and the TWO identical copies of the shared @media(max-width:900px) phone layout that
+   used to sit in this <style> -- is kubara-ui.css (v0.16 lab block) now.  Measured in Chromium at
+   1920x1080 and 390x844 in both themes with the catalogue rendered (56 cards) and after filtering to
+   0 matches: 0 px sideways, 0 controls under 44 px, and the same with this block deleted.
+   This page is also the only lab that does not link styles.css, and it used to paint
+   `var(--panel,#fff)`: the literal fallback is gone, because a page that guesses a token's value is a
+   page that has two themes again. */
+/* narrower than the shell's --kx-maxw on purpose; the class alone loses to
+   `body.kx-lab main`, so the page names the body class to keep its measure */
+body.kx-lab .model-page{max-width:1180px;margin:28px auto;padding:0 20px}
+.model-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.model-head h1{margin:0}
+.model-note{padding:14px;border:1px solid color-mix(in srgb, var(--warn) 33%, transparent);
+  background:color-mix(in srgb, var(--warn) 12%, transparent);border-radius:10px;margin:18px 0;
+  color:var(--text)}
+.model-tools{display:flex;gap:10px;margin:18px 0}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.model-card h3{margin:0 0 5px}
+.model-card code{color:var(--muted);font-size:12px}
+.model-card p{font-size:13px;line-height:1.5;color:var(--muted)}
+.pins{font-size:12px;color:var(--muted)}
+.status.included-model{background:var(--tint-ok);color:var(--ink-ok)}
+.status.placeholder,.status.model-card-available-pin-symbol-needed{background:var(--tint-warn);color:var(--ink-warn)}
 </style>
-</head><body>
+</head><body class="kx-lab">
 <script src="kubara-ui.js"></script>
+<a class="skip-link" href="#main">Skip to the catalogue</a>
 <!-- kx:header:start -->
 <header class="kx-header">
   <a class="kx-brand brand" href="index.html">
     <span class="kx-mark brandmark" aria-hidden="true">K</span>
     <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
   </a>
-  <span class="kx-title"><b>Model Library</b><span class="kx-sub">WHAT IS MODELLED, WHAT IS A SYMBOL, WHAT NEEDS WORK</span></span>
+  <span class="kx-title"><b role="heading" aria-level="1">Model Library</b><span class="kx-sub">WHAT IS MODELLED, WHAT IS A SYMBOL, WHAT NEEDS WORK</span></span>
   <div class="kx-actions"><a class="button-link" href="models/kubara-discrete-models.lib" download>Download SPICE models</a></div>
   <span class="kx-spacer"></span>
-  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <span class="kx-version" data-kx-version>v0.17.0</span>
   <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
   <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
   <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
@@ -58,7 +58,7 @@
   </nav>
 </header>
 <!-- kx:header:end -->
-<main class="model-page"><div class="model-head"><div><h1>Component & Model Library</h1><p>Check what is modelled, what is a symbol, and what still needs engineering work.</p></div><b id="count"></b></div>
+<main id="main" tabindex="-1" class="model-page" tabindex="-1"><div class="model-head"><div><h1>Component & Model Library</h1><p>Check what is modelled, what is a symbol, and what still needs engineering work.</p></div><b id="count" role="status" aria-live="polite">loading…</b></div>
 <div class="model-note"><b>Engineering notice:</b> Included transistor and diode cards are generic educational approximations. A model card alone does not make a schematic component simulatable: correct pin count, pin order, symbol mapping and validation are also required.</div>
-<div class="model-tools"><input id="search" placeholder="Search part number, name or pin…"><select id="family"><option value="">All families</option></select></div><div id="cards" class="model-grid"></div></main>
-<script type="module" src="model-library.js"></script></body></html>
+<div class="model-tools"><label>Search the catalogue <input id="search" placeholder="Search part number, name or pin…"></label><label>Family <select id="family"><option value="">All families</option></select></label></div><h2 class="kx-visually-hidden">Components</h2><div id="cards" class="model-grid" role="region" aria-live="polite" aria-label="Component cards"><p class="empty">Loading the shipped catalogue…</p></div></main>
+<script src="ui-core.js"></script><script type="module" src="model-library.js"></script></body></html>

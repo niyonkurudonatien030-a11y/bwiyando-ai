@@ -33,7 +33,7 @@ from ..circuit.circuit import Circuit
 from ..circuit.devices import (CurrentSource, Inductor, VoltageSource, Waveform)
 from ..circuit.devices import coupled_inductors
 from ..circuit.hierarchy import Instance, Scope, expand_bus, expand_buses, extract_subckts
-from ..circuit.models import Model, parse_model_line
+from ..circuit.models import MODEL_SPECS, Model, parse_model_line
 from ..circuit.semiconductors import BJT, MOSFET, VoltageSwitch
 from ..core.errors import NetlistError  # noqa: F401  (re-exported for callers)
 from ..core.units import T_NOMINAL_K, parse_value
@@ -45,7 +45,7 @@ __all__ = ["Netlist", "parse_netlist", "split_tokens", "parse_waveform", "BANNED
 BANNED_DIRECTIVES = (".include", ".inc", ".lib", ".control", ".endc", ".shell", ".exec",
                      ".save", ".global", ".opdot")
 
-ELEMENT_PREFIXES = set("RCLVIDEFGHDSQMPKX")
+ELEMENT_PREFIXES = set("RCLVIDEFGHDSQMPKXOYUN")
 NODE_STOP = re.compile(r"^[+-]?(?:\d+\.?\d*|\.\d+)")
 
 
@@ -294,8 +294,8 @@ def parse_netlist(text: str, *, models: dict[str, Model] | None = None,
 # hierarchy
 # --------------------------------------------------------------------------
 _NODE_COUNTS = {"R": 2, "C": 2, "L": 2, "V": 2, "I": 2, "D": 2, "E": 4, "G": 4,
-                "M": 4, "S": 4, "Q": (3, 4), "P": (2, 3)}
-_HIER_ELEMENT_HEADS = set("RCLVIDEFGHDSQM")
+                "M": 4, "S": 4, "O": 5, "Y": 8, "U": 5, "N": 2, "Q": (3, 4), "P": (2, 3)}
+_HIER_ELEMENT_HEADS = set("RCLVIDEFGHDSQMOYUN")
 
 
 def _node_count(kind: str, tokens: list[str]) -> int:
@@ -820,6 +820,21 @@ def _switch(name, tokens, circuit, result):
                               [circuit.node(n) for n in nodes[2:]], model))
 
 
+def _behavioural(name, tokens, circuit, result):
+    """``O``/``Y``/``U``/``N`` lines: fixed node count followed by a model name."""
+    from ..circuit.behaviour import DCMotor, LogicGate, OpAmp, Timer555
+    factory, count, kind = {"O": (OpAmp, 5, "opamp"), "Y": (Timer555, 8, "timer555"),
+                            "U": (LogicGate, 5, "logic"), "N": (DCMotor, 2, "motor")}[name[0].upper()]
+    nodes, rest = _nodes(tokens, count)
+    if len(rest) != 1:
+        raise NetlistError(f"{name}: expected {count} nodes then one {kind.upper()} model name")
+    model = circuit.model(rest[0].upper())
+    if model.kind != kind:
+        raise NetlistError(f"{name}: model '{model.name}' is a {model.kind}, not a {kind}")
+    params = {key: model.p(key) for key in MODEL_SPECS[kind]}
+    circuit.add(factory(name, [circuit.node(n) for n in nodes], params))
+
+
 def _unsupported(name, tokens, circuit, result):
     raise NetlistError(
         f"element '{name}' (type {name[0].upper()}) is recognised but not implemented yet; "
@@ -867,13 +882,16 @@ def _coupling(name: str, tokens: list[str], circuit: Circuit, result: Netlist) -
 _BUILDERS_SCOPED = {key: _scoped(builder) for key, builder in
                     {"R": _passive, "C": _passive, "L": _passive, "V": _source, "I": _source,
                      "E": _controlled, "G": _controlled, "F": _controlled, "H": _controlled,
-                     "D": _junction, "Q": _junction, "M": _junction, "S": _switch}.items()}
+                     "D": _junction, "Q": _junction, "M": _junction, "S": _switch,
+                     "O": _behavioural, "Y": _behavioural, "U": _behavioural,
+                     "N": _behavioural}.items()}
 _BUILDERS = {
     "R": _passive, "C": _passive, "L": _passive,
     "V": _source, "I": _source,
     "E": _controlled, "G": _controlled, "F": _controlled, "H": _controlled,
     "D": _junction, "Q": _junction, "M": _junction,
     "S": _switch,
+    "O": _behavioural, "Y": _behavioural, "U": _behavioural, "N": _behavioural,
     "P": _unsupported, "K": _coupling, "X": _unsupported,
 }
 

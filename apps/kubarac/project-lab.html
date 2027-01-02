@@ -5,39 +5,33 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="project-lab.css">
 <style>
-/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
-   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
-@media(max-width:900px){
-  body{overflow-x:hidden}
-  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
-  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
-  section,.panel,.card,.instrument{padding:12px}
-  .tablewrap,table{display:block;overflow-x:auto;max-width:100%}
-  .row>*{flex:1 1 100%}
-}
-
-/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
-   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
-@media(max-width:900px){
-  body{overflow-x:hidden}
-  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
-  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
-  section,.panel,.card,.instrument{padding:12px}
-  .row>*{flex:1 1 100%}
-}
+/* Project Lab carried two byte-identical copies of the shared @media(max-width:900px) phone layout in
+   this <style>, and project-lab.css carried its own copy of the card, the controls, .kv, .verdict and
+   a hard-coded #f7fbfd.  Both copies are deleted.  A/B measured in Chromium at 390x844: with this
+   whole block removed the page still reports 0 px of sideways scroll and 0 controls under 44 px
+   (kubara-ui.js wraps every table in a .kx-scroll scroller, so even a `table{display:block}`
+   workaround is unnecessary -- and that workaround destroys the table layout, which is why the shell
+   refuses it).  What is left is this screen's own desktop geometry only. */
+* { box-sizing: border-box; }
+main { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(360px, 1fr);
+       gap: 16px; padding: 18px; }
+section.wide { grid-column: 1 / -1; }
+h1 { font-size: 19px; margin: 0; }
+textarea { min-height: 120px; font: 12.5px/1.5 var(--kx-mono); }
 </style>
 </head>
-<body>
+<body class="kx-lab">
 <script src="kubara-ui.js"></script>
+<a class="skip-link" href="#main">Skip to the results</a>
 <!-- kx:header:start -->
 <header class="kx-header">
   <a class="kx-brand brand" href="index.html">
     <span class="kx-mark brandmark" aria-hidden="true">K</span>
     <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
   </a>
-  <span class="kx-title"><b>Project Lab</b><span class="kx-sub">DESIGN TREE · ERC / DRC · PARTITIONING · EXPORTS</span></span>
+  <span class="kx-title"><b role="heading" aria-level="1">Project Lab</b><span class="kx-sub">DESIGN TREE · ERC / DRC · PARTITIONING · EXPORTS</span></span>
   <span class="kx-spacer"></span>
-  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <span class="kx-version" data-kx-version>v0.17.0</span>
   <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
   <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
   <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
@@ -55,26 +49,28 @@
 </header>
 <!-- kx:header:end -->
 
-<main>
+<main id="main" tabindex="-1" tabindex="-1">
   <section data-kx-panel="panel" class="col">
     <h2>Project</h2>
     <div class="row"><select id="example" aria-label="Bundled example"></select>
       <button id="reload">Open</button> <label>Open project file <input type="file" id="openfile" accept=".kubproj,.kubara,.json"></label></div>
-    <div class="row"><input id="saveName" placeholder="Name for this project" size="16"> <button id="save">Save</button>
+    <div class="row"><label>Name this project <input id="saveName" placeholder="e.g. Front-end amp" size="16"></label>
+      <button id="save">Save</button>
       <select id="saved" aria-label="Saved project"></select> <button id="openSaved">Open saved</button> <button id="deleteSaved">Delete</button></div>
-    <div id="savedlist" class="kv-list"></div>
-    <div id="summary" class="kv-list"></div>
+    <h2>Saved in this browser</h2>
+    <div id="savedlist" class="kv-list" role="status" aria-live="polite"><div class="empty">Nothing saved here yet.</div></div>
+    <div id="summary" class="kv-list" role="status" aria-live="polite"><div class="empty">Loading the rule book…</div></div>
     <h2>Design tree</h2>
-    <ul id="tree" class="tree"></ul>
+    <ul id="tree" class="tree" role="list" aria-label="Design tree" aria-live="polite"><li class="empty">No project open.</li></ul>
     <h2>Selected cell</h2>
-    <div id="cellinfo" class="kv-list"></div>
+    <div id="cellinfo" class="kv-list" role="status" aria-live="polite"><div class="empty">Select a cell to see its counts.</div></div>
     <div class="row">
       <label>Move into a new cell
         <input id="refs" placeholder="R1, R2" size="14"></label>
       <label>Name <input id="cellname" placeholder="Filter" size="10"></label>
       <button id="partition">Partition</button>
     </div>
-    <div id="partition-report"></div>
+    <div id="partition-report" class="kv-list" role="status" aria-live="polite"><div class="empty">No partition run yet — enter refdes and press Partition.</div></div>
   </section>
 
   <section data-kx-panel="panel" class="col">
@@ -85,20 +81,20 @@
         <option value="tran">tran</option></select></label>
       <label>tstop <input id="tstop" value="20u" size="7"></label>
       <label>tstep <input id="tstep" value="200n" size="7"></label>
-      <button id="check" class="go">Check + simulate</button>
+      <button id="check" class="primary">Check + simulate</button>
     </div>
-    <div id="verdict" class="verdict"></div>
-    <table id="findings"><thead><tr><th>Rule</th><th>Severity</th><th>Where</th><th>Finding</th><th>Fix</th></tr></thead><tbody></tbody></table>
+    <div id="verdict" class="verdict" role="status" aria-live="polite">idle — no check run yet</div>
+    <table id="findings" aria-label="ERC and DRC findings for the open project" aria-live="polite"><thead><tr><th>Rule</th><th>Severity</th><th>Where</th><th>Finding</th><th>Fix</th></tr></thead><tbody></tbody></table>
     <h2>Simulation</h2>
-    <div id="simsummary" class="kv-list"></div>
-    <pre id="result">no run yet</pre>
+    <div id="simsummary" class="kv-list" role="status" aria-live="polite"><div class="empty">No run yet.</div></div>
+    <pre id="result" tabindex="0" role="status" aria-live="polite">no run yet</pre>
     <h2>Hierarchical netlist</h2>
-    <pre id="netlist">no compile yet</pre>
+    <pre id="netlist" tabindex="0" role="status" aria-live="polite">no compile yet</pre>
   </section>
 
   <section data-kx-panel="panel" class="col wide">
     <h2>Deliverables</h2>
-    <div class="row">
+    <div class="kx-actions row">
       <button data-format="json">project.json</button>
       <button data-format="bom-csv">bom.csv</button>
       <button data-format="nets-csv">nets.csv</button>
@@ -106,10 +102,10 @@
       <button data-format="svg">schematic.svg</button>
       <button data-format="pdf">schematic.pdf</button>
     </div>
-    <div id="svgview" class="svgview"></div>
-    <pre id="exportview">pick an export</pre>
+    <div id="svgview" class="svgview" role="img" aria-label="Exported schematic drawing"></div>
+    <pre id="exportview" role="status" aria-live="polite">pick an export</pre>
     <h2>Library and licences</h2>
-    <pre id="library">not loaded</pre>
+    <pre id="library" tabindex="0" role="status" aria-live="polite">not loaded</pre>
   </section>
 </main>
 <script src="ui-core.js"></script><script src="project-lab.js"></script>

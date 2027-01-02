@@ -90,6 +90,21 @@ def schematic(data):
     return reply
 
 
+def monte_carlo_study(data):
+    """DC tolerance study, as the studio's own /api/studies/monte-carlo does it."""
+    from kubara.automation import Parameter, monte_carlo
+    from kubara.core.units import parse_value
+    netlist, probe = netlist_of(data), str(data.get("probe", ""))
+    parameters = [Parameter(str(p["ref"]), parse_value(str(p["nominal"])), min(100.0, max(0.0, float(p.get("tolerance_pct", 5.0)))))
+                  for p in list(data.get("parameters") or [])[:50]]
+    spec = data.get("spec")
+    out = monte_carlo(netlist, parameters, [probe], samples=max(2, min(int(data.get("samples", 100)), 1000)),
+                      seed=int(data.get("seed", 1)), distribution=str(data.get("distribution", "gaussian")),
+                      spec={probe: (spec[0], spec[1])} if spec else None)
+    return {"statistics": out["statistics"][probe], "yield": out["yield"].get(probe), "values": [d["values"][probe] for d in out["draws"]],
+            "samples": out["samples"], "seed": out["seed"], "distribution": out["distribution"]}
+
+
 def answer(op, data):
     if op == "api":     # PCB, HDL, automation and project labs: the studio's own backend
         import webshim
@@ -126,6 +141,8 @@ def answer(op, data):
     if op == "netlist":
         from kubara.project.compiler import compile_project
         return compile_project(data)
+    if op == "monte-carlo":
+        return monte_carlo_study(data)
     if op == "health":
         from kubara.engine import ENGINE_NAME, ENGINE_VERSION
         return {"ok": True, "engine": ENGINE_NAME, "native_engine": "Kubara", "version": ENGINE_VERSION,

@@ -13,7 +13,7 @@
   /* ONE version for the whole product.  tests/test_v15_ui.py fails if this stops matching
      package.json / kubara.core.version.version(), which is what the four drifting strings in v0.14
      (footer 0.9.0, README 0.10.0, PCB Lab "v0.12", EM Lab "v0.14") needed. */
-  var VERSION = "0.15.0";
+  var VERSION = "0.17.0";
 
   var THEME_KEY = "kubara-theme";
   var PHONE = "(max-width: 900px)";

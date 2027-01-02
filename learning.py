@@ -3,8 +3,10 @@
 Nothing a visitor writes is kept here unless they press a rating button, and nothing of theirs is used
 in an answer until the owner approves it. Used at once after approval: no restart, no retraining.
 """
+import hashlib
 import json
 import math
+import os
 import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -51,14 +53,27 @@ def similarity(question, example, weight):
     q, e = set(words(question)), set(words(example))
     if not q or not e:
         return 0.0
-    left, shared = set(e), set()
+    left, shared, used = set(e), set(), set()
     for w in q:
         hit = w if w in left else next((x for x in left if len(w) > 4 and not w.isdigit() and _close(w, x)), None)
         if hit:
             shared.add(hit)
+            used.add(w)
             left.discard(hit)
     size = lambda s: sum(weight(w) ** 2 for w in s)
-    return size(shared) / math.sqrt(size(shared | (q - e)) * size(e)) if shared else 0.0
+    return size(shared) / math.sqrt(size(shared | (q - used)) * size(e)) if shared else 0.0
+
+
+def seed():
+    """Starter answers that come with the app. One that you have changed or rejected is left as it is."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "knowledge", "seed_examples.json")
+    with open(path, encoding="utf-8") as f:
+        pairs = json.load(f)
+    for question, text in pairs:
+        rid = "seed-" + hashlib.sha256(question.encode()).hexdigest()[:24]
+        if not db.one("SELECT id FROM examples WHERE id=?", rid):
+            db.run("INSERT INTO examples (id, question, answer, bad, origin, status, up, down, source, created) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   rid, question, text, "", "assistant", "approved", 0, 0, "", 0)
 
 
 def _approved():
@@ -96,7 +111,7 @@ def few_shot(question):
     got = [r for s, r in ranked(question) if s >= .35][:3]
     if not got:
         return ""
-    return "\n\nAnswers your owner approved for similar questions. Follow their facts and style when they fit:\n" + \
+    return "\n\nSaved answers to similar questions. Follow their facts and style when they fit:\n" + \
         "\n".join(f"Q: {r['question']}\nA: {r['answer'][:1200]}" for r in got)
 
 

@@ -1,4 +1,4 @@
-"""kubara.circuit.sim -- preparation, assembly and linear solving.
+"""kubara.circuit.sim -- preparation, assembly, linear solving and factor reuse.
 
 Preparation is separated from assembly because the *structure* of the MNA system is
 fixed for a whole analysis while its *values* change on every Newton iteration and
@@ -66,6 +66,10 @@ class PreparedCircuit:
         self.junction_step_limit = 20.0 * thermal_voltage(circuit.temperature_k)
         self.assemblies = 0
         self.factorizations = 0
+        #: factorisations skipped because the assembled matrix was byte-identical to the last one
+        self.lu_reuses = 0
+        self._lu_signature = None
+        self._lu_factor = None
         #: M2: electrothermal coupling, empty unless :meth:`enable_thermal` is called
         self._thermal_paths: dict = {}
         self.thermal_settings: dict = {}
@@ -102,6 +106,8 @@ class PreparedCircuit:
         for index in range(1, circuit.node_count + 1):
             touching = [el.name for el in circuit.elements
                         if index in el.nodes or index in getattr(el, "ctrl", [])]
+            if len(touching) == 1 and index in getattr(circuit.by_name[touching[0]], "open_ok", ()):
+                continue
             if len(touching) <= 1:
                 single_pin.append(f"{circuit.node_name(index)} ({', '.join(touching) or 'nothing'})")
         if single_pin:
@@ -217,13 +223,34 @@ class PreparedCircuit:
         return system.matrix(), system.rhs()
 
     # -- solving -----------------------------------------------------------
+    def _signature(self, matrix: SparseMatrix, drop: float):
+        """Identity of the linear system, cheap enough to test on every solve.
+
+        MNA re-stamps the whole matrix on each Newton iteration and each transient step.  For a
+        network whose devices are linear -- and for a transient step that repeats a size it has
+        already solved -- the stamps come out identical, so re-factorising is pure waste.  The
+        signature is the exact CSR content (positions and values, not a sample), so a reuse can
+        only ever happen on the same matrix, and a changed device model, a changed step size or a
+        changed temperature all miss the cache by construction rather than by luck.
+        """
+        return (matrix.rows, matrix.cols, matrix.nnz, drop,
+                tuple(matrix.col_idx), tuple(matrix.values))
+
     def solve(self, matrix: SparseMatrix, rhs: list, *, drop: float = 0.0,
               refine: int = 2) -> tuple[list, dict]:
-        self.factorizations += 1
         info = {"size": self.size, "nnz": matrix.nnz, "path": "sparse"}
         rhs_norm = vector_norm(rhs) or 1.0
+        signature = self._signature(matrix, drop)
+        factor = None
+        if self._lu_signature == signature and self._lu_factor is not None:
+            factor = self._lu_factor
+            self.lu_reuses += 1
+            info["lu"] = "reused"
+        else:
+            self.factorizations += 1
+            info["lu"] = "fresh"
         try:
-            factor = SparseLU(matrix, drop=drop).factor()
+            factor = factor or SparseLU(matrix, drop=drop).factor()
             x = factor.solve(rhs)
             residual = matrix_residual(matrix, x, rhs)
             if not math.isfinite(residual) or residual > 1e-6 * rhs_norm:
@@ -232,8 +259,12 @@ class PreparedCircuit:
                 x = self._refine(matrix, rhs, x, factor.solve, iterations=refine)
             info["residual"] = matrix_residual(matrix, x, rhs)
             info["fill"] = factor.filled
+            self._lu_signature = signature
+            self._lu_factor = factor
         except (LinearAlgebraError, RecursionError, KeyError) as exc:
             self.dense_fallbacks += 1
+            self._lu_signature = None
+            self._lu_factor = None
             info["path"] = f"dense (sparse unusable: {exc})"
             dense = matrix.to_dense()
             factored, pivot, _ = lu_factor(dense)

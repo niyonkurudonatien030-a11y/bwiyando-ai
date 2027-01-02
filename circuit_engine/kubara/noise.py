@@ -72,10 +72,10 @@ def noise_analysis(netlist_text: str, *, probes, start=1.0, stop=1e6, points=200
     def unit_rhs(nodes):
         vec = [0.0] * prepared.size
         p, n = nodes
-        if p:
-            vec[p] = vec[p] + 1.0
+        if p:                       # MNA row of node id k is k-1
+            vec[p - 1] += 1.0
         if n:
-            vec[n] = vec[n] - 1.0
+            vec[n - 1] -= 1.0
         return vec
 
     frequencies = []
@@ -118,6 +118,7 @@ def noise_analysis(netlist_text: str, *, probes, start=1.0, stop=1e6, points=200
             "density_v_per_root_hz": spectra,
             "total_integrated_v_rms": totals_rms,
             "not_modelled": ["1/f (flicker) of any kind", "MOS/BJT channel shot models",
-                             "non-ideal source impedance noise"],
+                             "non-ideal source impedance noise",
+                             "op-amp, timer, logic-gate and motor internal noise"],
             "note": "integrating over [start,stop]; Johnson+diode-shot only; anchors in "
                     "tests/test_v13.py are computed by independent Python arithmetic"}

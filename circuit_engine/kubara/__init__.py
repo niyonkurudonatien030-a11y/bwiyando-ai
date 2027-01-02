@@ -18,5 +18,5 @@ Module map (see docs/ARCHITECTURE.md for the interfaces and the dependency direc
 ``kubara.engine``    the public API: run(netlist, analysis, **settings)
 """
 
-__version__ = "0.15.0"
+__version__ = "0.17.0"
 __all__ = ["__version__"]

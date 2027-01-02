@@ -67,6 +67,15 @@ def engine(op):
     return _reply(op, request.get_json(silent=True) if op == "netlist" and request.is_json else G["body"]())
 
 
+@bp.post(API + "studies/monte-carlo")
+def monte_carlo():
+    G["me"]()
+    data = G["body"]()
+    if isinstance(data.get("netlist"), str):
+        data = dict(data, netlist=_with_models(data["netlist"]))
+    return _reply("monte-carlo", data)
+
+
 @bp.get(API + "health")
 def health():
     return jsonify(ok=True, ngspice=False, engine="kubara-native", native_available=True)
@@ -134,7 +143,7 @@ def tool(args):
 
 
 ENGINE_OPS = {"engine/analyze": "analyze", "engine/thermal": "thermal", "engine/temperature-sweep": "temperature-sweep",
-              "engine/netlist": "netlist", "engine/model-specs": "model-specs"}
+              "engine/netlist": "netlist", "engine/model-specs": "model-specs", "studies/monte-carlo": "monte-carlo"}
 
 
 def labs():
@@ -143,7 +152,8 @@ def labs():
     if status != 200:
         raise ValueError("The list of labs could not be read.")
     return ([f"POST {path}  body: netlist, analysis, settings" for path in list(ENGINE_OPS)[:3]]
-            + ["POST engine/netlist  body: an editor project (parts, wires)", "GET engine/model-specs"]
+            + ["POST engine/netlist  body: an editor project (parts, wires)", "GET engine/model-specs",
+               'POST studies/monte-carlo  body: netlist, parameters [{"ref","nominal","tolerance_pct"}], probe, samples']
             + [f"{x['method']} {x['path'][len('/api/'):]}" + (f"  body: {json.dumps(x['body'])}" if x["body"] else "")
                + (f"  # {x['about']}" if x["about"] else "") for x in body["labs"]])
 

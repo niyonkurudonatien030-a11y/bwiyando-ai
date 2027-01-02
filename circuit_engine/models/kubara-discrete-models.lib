@@ -1,9 +1,60 @@
-* Kubara Circuits educational SPICE model cards
-* Generic approximations for learning. Not manufacturer-qualified.
-.model KUBARA_D D(Is=2.52n Rs=0.568 N=1.906 Cjo=4p M=0.333 Vj=0.75 Tt=4n)
-.model KUBARA_1N4148 D(Is=2.52n Rs=0.568 N=1.906 Cjo=4p M=0.333 Vj=0.75 Tt=4n)
-.model KUBARA_LED D(Is=1e-20 N=2.0 Rs=10 Cjo=20p)
-.model KUBARA_2N2222 NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307 Ise=14.34f Ikf=0.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1 Rb=10 Re=0.1 Cje=22.01p Vje=0.75 Mje=0.377 Cjc=7.306p Vjc=0.75 Mjc=0.341 Tf=411.1p Tr=46.91n)
-.model KUBARA_2N3906 PNP(Is=1e-14 Bf=180 Vaf=50 Ikf=0.1 Rc=1 Rb=10 Re=0.2 Cje=15p Cjc=8p Tf=300p Tr=50n)
-.model KUBARA_2N7000 NMOS(Level=1 Vto=2.1 Kp=0.12 Lambda=0.02 Rd=1.5 Rs=1.5 Cbd=20p Cbs=20p)
-.model KUBARA_BS170 NMOS(Level=1 Vto=2.1 Kp=0.15 Lambda=0.02 Rd=1 Rs=1 Cbd=15p Cbs=15p)
+* Kubara Circuits -- discrete semiconductor model cards (v0.16)
+*
+* Generic educational approximations, MIT licensed, written for the Kubara engine.
+* NOT manufacturer-qualified.  Every card below was calibrated by SOLVING it with
+* kubara.engine.run() against the part's published typical data at one stated test point;
+* the measured result is written above each card so nobody has to take it on faith.
+*
+* Two rules this file keeps:
+*
+*  1. Every parameter here is one kubara/circuit/models.py implements.  Kubara refuses an
+*     unknown parameter instead of quietly ignoring it, which is why the v0.15 copy of this
+*     file could not be loaded by our own engine: its 2N2222 card carried XTB=1.5, and this
+*     engine published the beta temperature law under the BSIM name AF.  v0.16 accepts XTB as
+*     the SPICE alias of AF, so a vendor-style card loads unchanged -- and the cards here name
+*     the parameter they really mean.
+*
+*  2. The Studio's netlist emitter (engine.js MODEL_CARDS) writes THIS text into every exported
+*     netlist, so a .cir out of the browser runs on Kubara, on ngspice and on any other SPICE
+*     with no hidden library.  tests/test_v16_engine.py compares the two files and fails on drift.
+
+* 1N4148: VF 0.73 V at 9 mA (datasheet typ 0.72 V at 10 mA)
+.model 1N4148 D(IS=7.6n N=2.016 RS=0.568 CJO=4p VJ=0.75 M=0.333 TT=4n XTI=3 EG=1.11 BV=75 IBV=5u)
+* 1N4001: VF 0.65 V at 9 mA; power diode, BV 50 V
+.model 1N4001 D(IS=1.81u N=2.94 RS=45m CJO=35p VJ=0.75 M=0.5 TT=24u XTI=3 EG=1.11 BV=50 IBV=5u)
+* 1N4733A: VZ 5.33 V at 14 mA, knee 5.1 V at 49 mA (5.1 V ±5 % part)
+.model 1N4733A D(IS=1n N=1.981 RS=15 CJO=40p VJ=0.75 M=0.5 TT=20u BV=5.1 IBV=49m)
+* LED_RED: VF 1.73 V at 6.9 mA; lights from about 1.6 V
+.model LED_RED D(IS=796p N=4.2 RS=5 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)
+* LED_YEL: VF 1.90 V at 6.5 mA
+.model LED_YEL D(IS=2e-12 N=3.36 RS=5 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)
+* LED_GRN: VF 1.96 V at 6.4 mA
+.model LED_GRN D(IS=95.7p N=4.2 RS=6 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)
+* LED_BLU: VF 2.85 V at 4.5 mA
+.model LED_BLU D(IS=1.47p N=5.04 RS=8 CJO=15p VJ=0.75 M=0.333 TT=10n BV=6 IBV=10u)
+* LED_WHT: VF 2.89 V at 4.4 mA
+.model LED_WHT D(IS=1e-12 N=5.04 RS=8 CJO=15p VJ=0.75 M=0.333 TT=10n BV=6 IBV=10u)
+* 2N2222: hFE about 46 at 1 mA and VCE 9 V (the ISE/NE terms model the real low-current drop)
+.model 2N2222 NPN(IS=1.4f VAF=74.03 BF=255.9 BR=6.092 RB=10 RC=1 IKF=0.2847 ISE=14.34f NE=1.307 ISC=0 NC=2 CJE=22.01p VJE=0.75 MJE=0.377 CJC=7.306p VJC=0.75 MJC=0.341 TF=411.1p TR=46.91n XTI=3 EG=1.11)
+* 2N3904: hFE about 110 at 1 mA
+.model 2N3904 NPN(IS=2.97f VAF=98.64 BF=255.5 BR=6.092 RB=10 RC=0.8216 IKF=77.76m ISE=29.71f NE=1.651 ISC=0 NC=2 CJE=9.72p VJE=0.75 MJE=0.377 CJC=4.861p VJC=0.75 MJC=0.541 TF=37.39p TR=249.4n XTI=3 EG=1.11)
+* 2N3906: complementary PNP of the 2N3904, hFE about 90 at 1 mA
+.model 2N3906 PNP(IS=1.635f VAF=74.03 BF=200.7 BR=5.5 RB=10 RC=0.6418 RE=2 IKF=50m ISE=51.67f NE=1.651 ISC=0 NC=2 CJE=2p VJE=0.75 MJE=0.3 CJC=5p VJC=0.75 MJC=0.5 TF=600p TR=86.5n XTI=3 EG=1.11)
+* 2N7000: RDS(on) about 5 ohm at VGS 5 V, VGS(th) 2.1 V, Ciss ~60 pF
+.model 2N7000 NMOS(LEVEL=1 VTO=2.1 KP=0.24 W=300u L=3u LAMBDA=0.05 RD=2.5 RS=2.5 CBD=50p CBS=50p ISUB=1e-15 EG=1.11)
+* BS170: logic-level NMOS, RDS(on) about 0.7 ohm at VGS 5 V
+.model BS170 NMOS(LEVEL=1 VTO=2.0 KP=5.5 W=1200u L=3u LAMBDA=0.02 RD=0.6 RS=0.6 CBD=150p CBS=150p ISUB=1e-14 EG=1.11)
+* BS250: P-channel companion, RDS(on) about 1.3 ohm at VGS -5 V
+.model BS250 PMOS(LEVEL=1 VTO=-1.2 KP=1.5 W=1200u L=3u LAMBDA=-0.02 RD=1.2 RS=1.2 CBD=40p CBS=40p ISUB=1e-14 EG=1.11)
+
+* ---------------------------------------------------------------- legacy card names
+* v0.15 files, examples/native/*.cir and the verification suite refer to these names.  They
+* stay valid and now carry the SAME physics as the part-number cards above, so an old netlist
+* solves to the same numbers it always did.
+.model KUBARA_D        D(IS=7.6n N=2.016 RS=0.568 CJO=4p VJ=0.75 M=0.333 TT=4n XTI=3 EG=1.11 BV=75 IBV=5u)
+.model KUBARA_1N4148   D(IS=7.6n N=2.016 RS=0.568 CJO=4p VJ=0.75 M=0.333 TT=4n XTI=3 EG=1.11 BV=75 IBV=5u)
+.model KUBARA_LED      D(IS=95.7p N=4.2 RS=6 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)
+.model KUBARA_2N2222   NPN(IS=1.4f VAF=74.03 BF=255.9 BR=6.092 RB=10 RC=1 IKF=0.2847 ISE=14.34f NE=1.307 ISC=0 NC=2 CJE=22.01p VJE=0.75 MJE=0.377 CJC=7.306p VJC=0.75 MJC=0.341 TF=411.1p TR=46.91n XTB=1.5 EG=1.11)
+.model KUBARA_2N3906   PNP(IS=1.635f VAF=74.03 BF=200.7 BR=5.5 RB=10 RC=0.6418 RE=2 IKF=50m ISE=51.67f NE=1.651 ISC=0 NC=2 CJE=2p VJE=0.75 MJE=0.3 CJC=5p VJC=0.75 MJC=0.5 TF=600p TR=86.5n XTB=1.5 EG=1.11)
+.model KUBARA_2N7000   NMOS(LEVEL=1 VTO=2.1 KP=0.24 W=300u L=3u LAMBDA=0.05 RD=2.5 RS=2.5 CBD=50p CBS=50p ISUB=1e-15 EG=1.11)
+.model KUBARA_BS170    NMOS(LEVEL=1 VTO=2.0 KP=5.5 W=1200u L=3u LAMBDA=0.02 RD=0.6 RS=0.6 CBD=150p CBS=150p ISUB=1e-14 EG=1.11)

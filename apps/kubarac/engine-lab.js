@@ -2,7 +2,26 @@
  * Talks only to /api/engine/*, i.e. the native engines in the kubara package.
  * Kept dependency-free like the rest of the studio so the whole project is one static site.
  */
+/* ui-core.js is loaded before this file (plain <script>, so KubaraCore is a global by the time
+   any of this runs).  The shared helpers replace what used to be a fifth private copy. */
+const K = (typeof KubaraCore !== "undefined") ? KubaraCore : require("./ui-core.js");
 const $ = (id) => document.getElementById(id);
+
+/* Every colour this file paints is read from the design system, the way app.js renderScope() does
+   it -- a literal here would be a colour no theme can change.  The second argument of tokens() is
+   the fallback, so the canvas still draws if the sheet is missing. */
+function paint() {
+  return K.tokens({
+    "--screen-bg": "#0a1420", "--screen-grid": "#29425b", "--screen-ink": "#c5d6e6",
+    "--plot-1": "#2ec9e8", "--plot-2": "#5fb3ef", "--plot-3": "#d8cf4f", "--plot-4": "#6fd05a",
+    "--plot-5": "#b18af5", "--plot-6": "#f27ac0",
+    "--accent": "#22c7a5", "--line": "#2a4059", "--panel": "#142235"
+  });
+}
+function seriesPalette() { const t = paint(); return [t.plot1, t.plot2, t.plot3, t.plot4, t.plot5, t.plot6]; }
+
+const PANELS = ["nodes", "verify", "hier", "charges", "thermal", "log"];
+
 const API = { health: "api/engine/health", analyze: "api/engine/analyze",
   examples: "api/engine/examples", thermal: "api/engine/thermal", sweep: "api/engine/temperature-sweep",
   specs: "api/engine/model-specs", verification: "api/engine/verification" };
@@ -195,15 +214,17 @@ function renderElements(list) {
   table.append(body);
 }
 
-const PALETTE = ["#22c7a5", "#4aa3ff", "#f0b429", "#ff7ab6", "#9d8cff", "#63d3a6"];
+let PALETTE = seriesPalette();                                 // tokens, not literals
 function drawSweep() {
   const canvas = $("scope2"); if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#08111c"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext("2d"); const ink = paint();
+  PALETTE = seriesPalette();
+  ctx.fillStyle = ink.screenBg; ctx.fillRect(0, 0, canvas.width, canvas.height);
   const sweep = (state.sweep || {}).data;
   if (!sweep || !(sweep.points || []).length) {
-    ctx.fillStyle = "#7d93aa"; ctx.font = "12px ui-monospace,monospace";
+    ctx.fillStyle = ink.screenInk; ctx.font = "12px ui-monospace,monospace";
     ctx.fillText("temperature sweep: run the Temperature sweep analysis (or coupled thermal) to fill this plot", 18, 30);
+    canvasState("scope2", "no data yet — run a temperature sweep");
     return;
   }
   const xs = sweep.temperatures_c;
@@ -222,7 +243,7 @@ function drawSweep() {
   series.forEach((s) => s.values.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
   if (!series.length || lo === hi) { hi = lo + 1; }
   const xlo = Math.min(...xs), xhi = Math.max(...xs);
-  ctx.strokeStyle = "#1e3247"; ctx.fillStyle = "#7d93aa"; ctx.font = "11px ui-monospace,monospace";
+  ctx.strokeStyle = ink.screenGrid; ctx.fillStyle = ink.screenInk; ctx.font = "11px ui-monospace,monospace";
   for (let g = 0; g <= 4; g++) {
     const yy = 16 + (h * g) / 4, value = hi - ((hi - lo) * g) / 4;
     ctx.beginPath(); ctx.moveTo(52, yy); ctx.lineTo(52 + w, yy); ctx.stroke();
@@ -237,26 +258,31 @@ function drawSweep() {
     });
     ctx.stroke();
   });
-  ctx.fillStyle = "#7d93aa";
+  ctx.fillStyle = ink.screenInk;
   ctx.fillText("temperature (degC)", 52 + w - 150, canvas.height - 6);
   const box = $("verify");
   if (box) box.append(row("sweep traces", series.map((t) => t.name).join(", ") || "none"));
 }
 
 function drawWaves() {
-  const canvas = $("scope"), ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#08111c"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const canvas = $("scope"), ctx = canvas.getContext("2d"); const ink = paint();
+  PALETTE = seriesPalette();
+  ctx.fillStyle = ink.screenBg; ctx.fillRect(0, 0, canvas.width, canvas.height);
   const result = state.result;
   if (!result) return;
   const data = result.data || {};
   const x = data.time || data.frequencies || [];
   const series = data.series || data.magnitudes || {};
   const names = [...state.show].filter((n) => series[n] && series[n].length);
+  canvasState("scope", names.length ? "traces shown: " + names.join(", ")
+    : (Object.keys(series).length ? "series are available but none is selected — pick one below the plot"
+      : (result ? "no waveform: a " + result.analysis + " analysis returns no series"
+        : "no data yet — press Run analysis")));
   const w = canvas.width - 66, h = canvas.height - 40;
-  ctx.strokeStyle = "#1e3247"; ctx.fillStyle = "#7d93aa"; ctx.font = "11px ui-monospace,monospace";
+  ctx.strokeStyle = ink.screenGrid; ctx.fillStyle = ink.screenInk; ctx.font = "11px ui-monospace,monospace";
   let lo = Infinity, hi = -Infinity;
   names.forEach((n) => series[n].forEach((v) => { if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
-  if (!names.length || lo === Infinity) { ctx.fillText("no series selected", 20, 30); return; }
+  if (!names.length || lo === Infinity) { ctx.fillText("no series selected — pick a trace below the plot", 20, 30); return; }
   if (hi - lo < 1e-12) { hi = lo + 1; }
   const logx = !!data.frequencies;
   const xlo = logx ? Math.log10(Math.max(x[0], 1e-12)) : x[0];
@@ -277,7 +303,7 @@ function drawWaves() {
     });
     ctx.stroke();
   });
-  ctx.fillStyle = "#7d93aa";
+  ctx.fillStyle = ink.screenInk;
   ctx.fillText(logx ? "frequency (Hz)" : "time (s)", 52 + w - 90, canvas.height - 6);
 }
 
@@ -285,14 +311,44 @@ function renderLegend() {
   const box = $("legend"); box.replaceChildren();
   const data = (state.result && state.result.data) || {};
   const series = data.series || data.magnitudes || {};
-  Object.keys(series).forEach((name) => {
+  const names = Object.keys(series);
+  if (!names.length) {
+    const note = document.createElement("span");
+    note.className = "empty";
+    note.textContent = state.result ? "this analysis returns no plot series"
+      : "no traces yet — run an analysis";
+    box.append(note);
+    return;
+  }
+  names.forEach((name) => {
+    const on = state.show.has(name);
     const chip = document.createElement("button");
-    chip.className = "chip"; chip.textContent = name;
-    chip.style.borderColor = state.show.has(name) ? "#12a88f" : "#2a4059";
-    chip.onclick = () => { state.show.has(name) ? state.show.delete(name) : state.show.add(name);
+    chip.className = "chip"; chip.type = "button"; chip.textContent = name;
+    chip.setAttribute("aria-pressed", String(on));      // the .chip[aria-pressed] rule paints it
+    chip.onclick = () => { on ? state.show.delete(name) : state.show.add(name);
       renderLegend(); drawWaves(); };
     box.append(chip);
   });
+}
+
+const CANVAS_LABEL = { scope: "Waveform plot", scope2: "Temperature sweep plot" };
+/* A <canvas> has no text a screen reader can reach, so what it currently shows -- data, or the
+   reason there is none -- is written into its accessible name every time it is (re)drawn. */
+function canvasState(id, text) {
+  const el = $(id);
+  if (el) el.setAttribute("aria-label", CANVAS_LABEL[id] + ": " + text);
+}
+
+function showEmpty() {
+  const note = (id, text) => { const box = $(id); if (box) box.innerHTML = '<div class="empty">'
+    + K.esc(text) + "</div>"; };
+  $("meta").textContent = "no result";
+  const table = $("elements"); if (table) table.replaceChildren();
+  note("nodes", "no node voltages: the analysis returned none");
+  note("verify", "no verification evidence");
+  note("hier", "no hierarchy data");
+  note("thermal", "no thermal path in this netlist");
+  renderLegend(); drawWaves(); drawSweep();
 }
 
 function render() {
@@ -321,7 +377,7 @@ function physicsSettings() {
   const settings = {};
   const temperature = parseFloat($("temp").value);
   if (isFinite(temperature) && temperature > 0) settings.temperature = temperature;
-  if ($("charges").value === "off") settings.charges = false;
+  if ($("chargeModel").value === "off") settings.charges = false;
   return settings;
 }
 
@@ -332,10 +388,7 @@ async function runSweep(innerAnalysis) {
     points: parseInt($("tsweepPoints").value, 10) || 7,
     tstop: parseFloat($("p1").value) || undefined, tstep: parseFloat($("p2").value) || undefined,
   };
-  const response = await fetch(analyseUrl(API.sweep), {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(payload.detail || response.status);
+  const payload = await K.postJSON(analyseUrl(API.sweep), body);   // typed ApiError on a 4xx
   state.sweep = payload;
   return payload;
 }
@@ -353,7 +406,8 @@ async function run() {
     if (isFinite(ambient) && ambient > 0) settings.ambient_temperature = ambient;
     settings.thermal_tolerance = 1e-4; settings.thermal_passes = 60;
   }
-  $("run").disabled = true; $("log").textContent = "Solving with the native engine…"; $("log").className = "";
+  $("run").disabled = true; K.setBusy(PANELS, true);
+  $("log").textContent = "Solving with the native engine…"; $("log").className = "";
   state.sweep = null;
   try {
     if (analysis === "temp-sweep") { await runSweep("dc"); }
@@ -367,12 +421,15 @@ async function run() {
           cth_j_per_k: parseFloat($("cth").value) || null,
           settings: (() => { delete settings.self_heating; return settings; })() }
       : { netlist: $("netlist").value, analysis: analysis === "temp-sweep" ? "dc" : analysis, settings };
-    const response = await fetch(analyseUrl(endpoint), {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
-    const payload = await response.json();
-    if (!response.ok) { $("log").textContent = "Engine refused: " + (payload.detail || response.status); $("log").className = "bad"; state.result = null; return; }
+    // A 400 is a real answer here (a bad netlist is the user's bug, not a broken page): the
+    // engine's refusal text is shown, the panels go to their stated empty state, and nothing in
+    // this file later assumes a result object exists.
+    const payload = await K.postJSON(analyseUrl(endpoint), request, { tolerate: [400] });
+    if (payload && payload.detail !== undefined && payload.data === undefined) {
+      $("log").textContent = "Engine refused: " + payload.detail
+        + "\nNo result is shown: a refused run produces numbers nobody can check.";
+      $("log").className = "bad"; state.result = null; showEmpty(); return;
+    }
     state.result = payload; render();
   } catch (error) {
     $("log").textContent = "Native engine endpoint unavailable (" + error.message + ").\n" +
@@ -380,32 +437,33 @@ async function run() {
       "  uvicorn backend.main:app --port 10000  or  docker compose up).\n" +
       "Use scripts/run_engine.py to run the same analyses on the command line.";
     $("log").className = "warn";
-  } finally { $("run").disabled = false; }
+  } finally { $("run").disabled = false; K.setBusy(PANELS, false); }
 }
 
 async function boot() {
   $("netlist").value = FALLBACK[0].netlist;
   try {
-    const response = await fetch(analyseUrl(API.examples));
-    if (response.ok) {
-      const data = await response.json();
-      if (data.examples && data.examples.length) {
-        $("examples").replaceChildren();
-        data.examples.forEach((example) => {
-          const chip = document.createElement("button");
-          chip.className = "chip"; chip.textContent = example.name;
-          chip.onclick = () => { $("netlist").value = example.netlist; run(); };
-          $("examples").append(chip);
-        });
-        $("netlist").value = data.examples[0].netlist;
-      }
+    const data = await K.getJSON(analyseUrl(API.examples), { tolerate: [400, 404] });
+    if (data && data.examples && data.examples.length) {
+      $("examples").replaceChildren();
+      data.examples.forEach((example) => {
+        const chip = document.createElement("button");
+        chip.className = "chip"; chip.type = "button"; chip.textContent = example.name;
+        chip.onclick = () => { $("netlist").value = example.netlist; run(); };
+        $("examples").append(chip);
+      });
+      $("netlist").value = data.examples[0].netlist;
     }
-  } catch (_) { /* offline: the fallbacks above still work */ }
+  } catch (err) { console.error(err.message); /* offline: the fallbacks above still work */ }
   try {
-    const health = await (await fetch(analyseUrl(API.health))).json();
+    const health = await K.getJSON(analyseUrl(API.health));
     $("engineBadge").textContent = `engine: ${health.native_engine} ${health.version || ""} · native`;
     $("engineBadge").title = "Runs without ngspice: " + JSON.stringify(health.capabilities || {});
-  } catch (_) { $("engineBadge").textContent = "engine: static preview (API offline)"; }
+  } catch (err) { $("engineBadge").textContent = "engine: static preview (API offline)";
+    $("engineBadge").title = err.message; }        // expected offline path: not a console error
+    /* kubara-ui.js fires this after it switches the theme; the canvases were painted with the
+     colours read at the time, so they are repainted from the tokens of the new theme. */
+  window.addEventListener("kubara:theme", () => { drawWaves(); drawSweep(); });
   $("analysis").onchange = () => {
     const a = $("analysis").value;
     $("p1w").querySelector(".u").textContent = (a === "ac" || a === "dc-sweep" || a === "temp-sweep") ? "start" : "stop";
@@ -415,29 +473,42 @@ async function boot() {
     if (a === "dc") { $("p1").value = $("p2").value = ""; }
     run();
   };
-  ["temp", "thermalMode", "rth", "cth", "ambient", "charges", "tsweepStart", "tsweepStop",
+  ["temp", "thermalMode", "rth", "cth", "ambient", "chargeModel", "tsweepStart", "tsweepStop",
    "tsweepPoints"].forEach((id) => { const el = $(id); if (el) el.onchange = run; });
   $("run").onclick = run;
-  $("clear").onclick = () => { state.result = null; $("log").textContent = "Cleared.";
-    $("nodes").replaceChildren(); $("verify").replaceChildren(); $("elements").replaceChildren();
-    const ctx = $("scope").getContext("2d"); ctx.fillStyle = "#08111c"; ctx.fillRect(0, 0, 900, 300);
-    state.sweep = null; drawSweep(); };
-  $("file").onchange = async (event) => {
-    const file = event.target.files[0]; if (!file) return;
+  $("clear").onclick = () => {
+    state.result = null; $("meta").textContent = ""; $("log").textContent = "Cleared.";
+    $("elements").replaceChildren(); renderCharges({ data: {} });
+    state.sweep = null; showEmpty();
+  };
+  $("file").onchange = (event) => {
+    const file = event.target && event.target.files && event.target.files[0]; if (!file) return;
+    compileFile(file);
+  };
+  run();
+}
+
+async function compileFile(file) {
+  K.setBusy(["log", "nodes", "verify"], true);
+  try {
     const text = await file.text();
-    try {
-      const response = await fetch(analyseUrl("api/engine/netlist"), {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: text });
-      const payload = await response.json();
-      if (!response.ok) { $("log").textContent = "Compile refused: " + (payload.detail || response.status); $("log").className = "bad"; return; }
+    const payload = await K.api(analyseUrl("api/engine/netlist"),
+                                { body: text, tolerate: [400] });
+    if (payload && payload.detail && payload.netlist === undefined) {
+      $("log").textContent = "Compile refused: " + payload.detail; $("log").className = "bad"; return;
+    }
+    if (payload && payload.netlist !== undefined) {
       $("netlist").value = payload.netlist;
       $("log").textContent = "Compiled from schematic. Nets: " + Object.keys(payload.nets || {}).length +
         ". Design-rule violations: " + (payload.violations || []).length +
         (payload.violations && payload.violations.length ? "\n" + payload.violations.join("\n") : "");
       $("log").className = (payload.violations || []).length ? "warn" : "ok";
       run();
-    } catch (error) { $("log").textContent = "Compile endpoint unavailable: " + error.message; $("log").className = "warn"; }
-  };
-  run();
+    }
+  } catch (error) {
+    $("log").textContent = "Compile endpoint unavailable: " + error.message;
+    $("log").className = "warn";
+    console.error(error.message);
+  } finally { K.setBusy(["log", "nodes", "verify"], false); }
 }
 boot();

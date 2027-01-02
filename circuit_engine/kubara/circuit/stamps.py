@@ -160,7 +160,7 @@ def stamp_capacitance(system, terminals, omega: float) -> None:
                 system.add(node, other, 1j * omega * slope)
 
 
-def exp_clamped(x: float, limit: float = 40.0) -> tuple[float, float]:
+def exp_clamped(x: float, limit: float = 80.0) -> tuple[float, float]:
     """``exp(x)`` continued along its tangent above ``limit``.
 
     Returns ``(value, derivative)``.  Below ``-limit`` both go to zero, matching a

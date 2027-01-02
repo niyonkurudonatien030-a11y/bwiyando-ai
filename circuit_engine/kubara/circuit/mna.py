@@ -78,6 +78,9 @@ class MNASystem:
         return dict(self.rows_by_name)
 
     # -- stamping ---------------------------------------------------------
+    def clear_rhs(self) -> None:
+        self._rhs = [0j if self.complex_system else 0.0] * (self.size + 1)
+
     def clear(self) -> None:
         self._entries.clear()
         zero = 0j if self.complex_system else 0.0
@@ -97,9 +100,6 @@ class MNASystem:
         if row > self.size:
             raise TopologyError(f"rhs stamp {row} exceeds system size {self.size}")
         self._rhs[row] = self._rhs[row] + value
-
-    def clear_rhs(self) -> None:
-        self._rhs = [0j if self.complex_system else 0.0] * (self.size + 1)
 
     # -- products ---------------------------------------------------------
     def matrix(self) -> SparseMatrix:

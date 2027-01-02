@@ -1,6 +1,6 @@
 *{box-sizing:border-box} /* v0.15 stage 2: the palette lives in kubara-ui.css; this sheet only uses it.
    A token may not be defined in terms of itself (--bg:var(--bg) is invalid CSS and every
-   var(--bg) using it would fall back to nothing), so the old self-referential :root is gone. */body{margin:0;background:var(--bg);color:var(--text);font:13px Inter,system-ui,Segoe UI,sans-serif;overflow:hidden}button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:5px;padding:7px 11px;cursor:pointer}button:hover{border-color:var(--line);background:var(--panel2)}button:disabled{opacity:.4;cursor:not-allowed}.primary,.run{background:var(--accent);border-color:var(--accent);color:white}.topbar{height:58px;background:var(--header);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:22px}.brand{display:flex;align-items:center;gap:10px;min-width:225px}.brandmark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:900;font-size:20px}.brand b{display:block;letter-spacing:1.3px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:2px}.project{display:flex;align-items:center;gap:12px;flex:1}.project input{background:transparent;border:0;color:white;font-weight:600;width:210px;padding:7px}.project span{color:var(--muted);font-size:11px}.top-actions{display:flex;gap:6px}.menubar{height:32px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:3px}.menubar button{background:transparent;border:0;padding:5px 10px;color:var(--muted)}.mode-label{font-size:10px;letter-spacing:1.2px;color:var(--muted)}.toolbar{height:48px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;gap:12px}.toolgroup{display:flex;gap:5px;border-right:1px solid var(--line);padding-right:12px}.toolgroup.right{margin-left:auto;border:0}.tool.active{background:var(--accent);border-color:var(--accent)}.workspace{height:calc(100vh - 166px);display:grid;grid-template-columns:225px minmax(350px,1fr) 245px;min-height:0}.left-panel,.right-panel{background:var(--panel);overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.1px;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}.panel-head span{background:var(--panel2);padding:3px 7px;border-radius:10px}.search{margin:10px;width:calc(100% - 20px);padding:9px;background:var(--sunken);border:1px solid var(--line);border-radius:5px;color:white}.category-list{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 10px}.category{font-size:10px;padding:5px 7px}.category.active{background:var(--accent);border-color:var(--accent)}.library-list{padding:0 8px 10px}.lib-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;margin:3px 0;background:transparent;padding:8px;border-color:transparent}.lib-item:hover{background:var(--panel2)}.lib-icon{width:30px;height:27px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;color:var(--accent);font-weight:700}.lib-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.panel-foot{padding:12px;color:var(--muted);font-size:10px;line-height:1.5;border-top:1px solid var(--line)}.center{min-width:0;display:flex;flex-direction:column;background:var(--paper)}.tabs{height:38px;display:flex;align-items:center;gap:4px;background:var(--panel2);padding:0 10px;border-bottom:1px solid var(--line)}.tab{border:0;background:transparent;color:var(--muted);border-radius:4px 4px 0 0}.tab.active{background:var(--paper);color:var(--paper-ink);font-weight:700}.tabs #canvasHint{font-size:10px;color:var(--muted)}.spacer{flex:1}.view{display:none;min-height:0;flex:1}.view.active{display:flex;flex-direction:column}.canvas-wrap,.pcb-wrap{overflow:auto;flex:1;background:var(--paper)}.canvas-wrap svg{display:block;width:100%;height:100%;min-width:700px;min-height:500px;touch-action:none}.part{cursor:move}.part.selected .symbol{stroke:var(--warn)!important;stroke-width:3!important}.part text{font:12px system-ui;fill:var(--paper-ink);pointer-events:none}.wire{stroke:var(--blue);stroke-width:3;fill:none;cursor:pointer}.wire.selected{stroke:var(--warn);stroke-width:5}.pin{fill:var(--blue);stroke:white;stroke-width:1.5}.pcb-toolbar{display:flex;gap:7px;align-items:center;padding:9px;background:var(--panel2);color:var(--muted)}.pcb-toolbar span{margin-left:auto;font-size:11px}.pcb-wrap svg{display:block;width:100%;height:100%;min-width:700px}.instrument-grid{padding:16px;display:grid;grid-template-columns:2fr 1fr;gap:14px;overflow:auto}.instrument{background:white;color:var(--paper-ink);border-radius:8px;padding:14px;box-shadow:0 3px 12px #0002;min-width:0}.instrument h3{margin:0 0 12px;font-size:13px}.instrument canvas{width:100%;height:auto;background:var(--header);border-radius:5px}.instrument-controls{display:flex;gap:12px;padding-top:12px}.instrument-controls input{width:90px;padding:5px}.instrument pre{white-space:pre-wrap;font:11px ui-monospace,monospace;color:var(--text);background:var(--header);padding:12px;border-radius:6px;min-height:260px}.netlist-head{display:flex;align-items:center;gap:8px;padding:12px;background:var(--panel2)}.netlist-head b{margin-right:auto}.view pre#netlist{margin:0;padding:16px;overflow:auto;white-space:pre;font:12px ui-monospace,monospace;color:var(--text);background:var(--sunken);flex:1}.inspector{padding:12px}.empty-state{color:var(--muted);line-height:1.6;padding:10px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;color:var(--muted);font-size:11px}.field input,.field select{background:var(--sunken);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:4px;width:100%}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.inspector h3{font-size:12px;color:white}.checks{padding:9px 12px;color:var(--muted);font-size:11px}.check-row{padding:6px 0;border-bottom:1px solid var(--line)}.project-stats{display:flex;justify-content:space-around;padding:12px 4px}.project-stats div{text-align:center}.project-stats b{display:block;font-size:19px;color:var(--accent)}.project-stats small{font-size:9px;color:var(--muted)}.statusbar{height:28px;background:var(--header);border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 12px;color:var(--muted);font-size:10px}.statusbar span:first-child{color:var(--text)}#toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);color:white;padding:10px 16px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;box-shadow:0 8px 30px #0005}#toast.show{opacity:1}.pcb-part{cursor:move}.pcb-part text{fill:var(--warn);font-size:12px}.pcb-track{stroke:var(--warn);stroke-width:5;fill:none;stroke-linecap:round}.pcb-pad{fill:var(--warn);stroke:var(--warn);stroke-width:1}@media(max-width:900px){.workspace{grid-template-columns:175px minmax(300px,1fr)}.right-panel{display:none}.brand{min-width:auto}.project{display:none}.topbar{justify-content:space-between}.toolbar{overflow:auto}.toolgroup{flex-shrink:0}.instrument-grid{grid-template-columns:1fr}}@media(max-width:600px){body{overflow:auto}.workspace{height:calc(100vh - 166px);grid-template-columns:130px minmax(280px,1fr)}.brand small{display:none}.top-actions button{padding:6px}.menubar{overflow:auto}.tabs #canvasHint{display:none}.left-panel .panel-head{font-size:9px}.lib-item{padding:5px 2px;gap:4px}.lib-item small{display:none}.panel-foot{font-size:9px}.toolbar{gap:5px}.toolgroup{padding-right:5px}.toolbar button{padding:6px;font-size:11px}}
+   var(--bg) using it would fall back to nothing), so the old self-referential :root is gone. */body{margin:0;background:var(--bg);color:var(--text);font:13px Inter,system-ui,Segoe UI,sans-serif;overflow:hidden}button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:5px;padding:7px 11px;cursor:pointer}button:hover{border-color:var(--line);background:var(--panel2)}button:disabled{opacity:.4;cursor:not-allowed}.primary,.run{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.topbar{height:58px;background:var(--header);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:22px}.brand{display:flex;align-items:center;gap:10px;min-width:225px}.brandmark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:900;font-size:20px}.brand b{display:block;letter-spacing:1.3px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:2px}.project{display:flex;align-items:center;gap:12px;flex:1}.project input{background:transparent;border:0;color:var(--text);font-weight:600;width:210px;padding:7px}.project span{color:var(--muted);font-size:11px}.top-actions{display:flex;gap:6px}.menubar{height:32px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:3px}.menubar button{background:transparent;border:0;padding:5px 10px;color:var(--muted)}.mode-label{font-size:10px;letter-spacing:1.2px;color:var(--muted)}.toolbar{height:48px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;gap:12px}.toolgroup{display:flex;gap:5px;border-right:1px solid var(--line);padding-right:12px}.toolgroup.right{margin-left:auto;border:0}.tool.active{background:var(--accent);border-color:var(--accent)}.workspace{height:calc(100vh - 166px);display:grid;grid-template-columns:225px minmax(350px,1fr) 245px;min-height:0}.left-panel,.right-panel{background:var(--panel);overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.1px;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}.panel-head span{background:var(--panel2);padding:3px 7px;border-radius:10px}.search{margin:10px;width:calc(100% - 20px);padding:9px;background:var(--sunken);border:1px solid var(--line);border-radius:5px;color:var(--text)}.category-list{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 10px}.category{font-size:10px;padding:5px 7px}.category.active{background:var(--accent);border-color:var(--accent)}.library-list{padding:0 8px 10px}.lib-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;margin:3px 0;background:transparent;padding:8px;border-color:transparent}.lib-item:hover{background:var(--panel2)}.lib-icon{width:30px;height:27px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;color:var(--accent);font-weight:700}.lib-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.panel-foot{padding:12px;color:var(--muted);font-size:10px;line-height:1.5;border-top:1px solid var(--line)}.center{min-width:0;display:flex;flex-direction:column;background:var(--paper)}.tabs{height:38px;display:flex;align-items:center;gap:4px;background:var(--panel2);padding:0 10px;border-bottom:1px solid var(--line)}.tab{border:0;background:transparent;color:var(--muted);border-radius:4px 4px 0 0}.tab.active{background:var(--paper);color:var(--paper-ink);font-weight:700}.tabs #canvasHint{font-size:10px;color:var(--muted)}.spacer{flex:1}.view{display:none;min-height:0;flex:1}.view.active{display:flex;flex-direction:column}.canvas-wrap,.pcb-wrap{overflow:auto;flex:1;background:var(--paper)}.canvas-wrap svg{display:block;width:100%;height:100%;min-width:700px;min-height:500px;touch-action:none}.part{cursor:move}.part.selected .symbol{stroke:var(--warn)!important;stroke-width:3!important}.part text{font:12px system-ui;fill:var(--paper-ink);pointer-events:none}.wire{stroke:var(--blue);stroke-width:3;fill:none;cursor:pointer}.wire.selected{stroke:var(--warn);stroke-width:5}.pin{fill:var(--blue);stroke:white;stroke-width:1.5}.pcb-toolbar{display:flex;gap:7px;align-items:center;padding:9px;background:var(--panel2);color:var(--muted)}.pcb-toolbar span{margin-left:auto;font-size:11px}.pcb-wrap svg{display:block;width:100%;height:100%;min-width:700px}.instrument-grid{padding:16px;display:grid;grid-template-columns:2fr 1fr;gap:14px;overflow:auto}.instrument{background:white;color:var(--paper-ink);border-radius:8px;padding:14px;box-shadow:0 3px 12px #0002;min-width:0}.instrument h3{margin:0 0 12px;font-size:13px}.instrument canvas{width:100%;height:auto;background:var(--header);border-radius:5px}.instrument-controls{display:flex;gap:12px;padding-top:12px}.instrument-controls input{width:90px;padding:5px}.instrument pre{white-space:pre-wrap;font:11px ui-monospace,monospace;color:var(--text);background:var(--header);padding:12px;border-radius:6px;min-height:260px}.netlist-head{display:flex;align-items:center;gap:8px;padding:12px;background:var(--panel2)}.netlist-head b{margin-right:auto}.view pre#netlist{margin:0;padding:16px;overflow:auto;white-space:pre;font:12px ui-monospace,monospace;color:var(--text);background:var(--sunken);flex:1}.inspector{padding:12px}.empty-state{color:var(--muted);line-height:1.6;padding:10px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;color:var(--muted);font-size:11px}.field input,.field select{background:var(--sunken);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:4px;width:100%}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.inspector h3{font-size:12px;color:var(--strong)}.checks{padding:9px 12px;color:var(--muted);font-size:11px}.check-row{padding:6px 0;border-bottom:1px solid var(--line)}.project-stats{display:flex;justify-content:space-around;padding:12px 4px}.project-stats div{text-align:center}.project-stats b{display:block;font-size:19px;color:var(--accent)}.project-stats small{font-size:9px;color:var(--muted)}.statusbar{height:28px;background:var(--header);border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 12px;color:var(--muted);font-size:10px}.statusbar span:first-child{color:var(--text)}#toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;box-shadow:0 8px 30px #0005}#toast.show{opacity:1}.pcb-part{cursor:move}.pcb-part text{fill:var(--warn);font-size:12px}.pcb-track{stroke:var(--warn);stroke-width:5;fill:none;stroke-linecap:round}.pcb-pad{fill:var(--warn);stroke:var(--warn);stroke-width:1}@media(max-width:900px){.workspace{grid-template-columns:175px minmax(300px,1fr)}.right-panel{display:none}.brand{min-width:auto}.project{display:none}.topbar{justify-content:space-between}.toolbar{overflow:auto}.toolgroup{flex-shrink:0}.instrument-grid{grid-template-columns:1fr}}@media(max-width:600px){body{overflow:auto}.workspace{height:calc(100vh - 166px);grid-template-columns:130px minmax(280px,1fr)}.brand small{display:none}.top-actions button{padding:6px}.menubar{overflow:auto}.tabs #canvasHint{display:none}.left-panel .panel-head{font-size:9px}.lib-item{padding:5px 2px;gap:4px}.lib-item small{display:none}.panel-foot{font-size:9px}.toolbar{gap:5px}.toolgroup{padding-right:5px}.toolbar button{padding:6px;font-size:11px}}
 /* v0.3 instrument and status improvements */
 .instrument-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-top:12px; }
 .instrument-controls label { display:flex; flex-direction:column; gap:5px; color:var(--muted,var(--muted)); font-size:12px; }
@@ -116,7 +116,7 @@ body.kx-studio .workspace{flex:1 1 auto;min-height:0}
 .pin.starting{fill:var(--ok);stroke:var(--paper)}
 .pinhit{fill:transparent;stroke:none;cursor:crosshair}
 .pinname{font:700 6.5px var(--kx-sans, system-ui);fill:var(--paper-ink);pointer-events:none;dominant-baseline:middle;text-anchor:middle}
-.pinned{font:7.5px var(--kx-mono, ui-monospace,monospace);fill:var(--muted);pointer-events:none;text-anchor:middle}
+.pinned{font:700 7.5px var(--kx-mono, ui-monospace,monospace);fill:var(--pin-number);pointer-events:none;text-anchor:middle}
 .join-dot{fill:var(--warn);stroke:var(--paper);stroke-width:1.2;opacity:.9}
 .pcb-pad-num{fill:var(--paper);stroke:none;font:7px var(--kx-mono, monospace);text-anchor:middle}
 .pcb-ref{fill:var(--warn);stroke:none;font:11px var(--kx-sans, system-ui);text-anchor:middle}
@@ -220,7 +220,7 @@ body.kx-studio .workspace{flex:1 1 auto;min-height:0}
 .ch3 .chtag{background:var(--scope-ch3)} .ch4 .chtag{background:var(--scope-ch4)}
 .inst-controls.tight{flex-wrap:wrap;gap:8px}
 .inst-controls.tight label{font-size:11px;color:var(--muted)}
-.inst-controls.tight input,.inst-controls.tight select{min-height:36px;padding:5px 6px}
+.inst-controls.tight input,.inst-controls.tight select{min-height:44px;padding:5px 6px}
 .measure{font:11px/1.7 var(--kx-mono,monospace);color:var(--text);background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap}
 #scopeSlope.up::before{content:""}
 .dmm-display{display:flex;align-items:baseline;justify-content:center;gap:10px;background:var(--screen-bg);border-radius:8px;padding:18px 10px;margin:8px 0}
@@ -255,7 +255,7 @@ body.kx-studio .workspace{flex:1 1 auto;min-height:0}
   border-radius:6px;border:1px solid var(--line);background:var(--sunken);color:var(--text)}
 .craft-toolbar input[type="color"]{width:52px;padding:4px}
 .craft-tools{display:inline-flex;gap:5px;border:1px solid var(--line);border-radius:8px;padding:3px}
-.craft-toolbar button{min-height:36px}
+.craft-toolbar button{min-height:44px}
 .craft-tools .ctool{min-height:var(--kx-tap)}
 .craft-tools .ctool.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .craft-zoom{margin-left:auto;display:inline-flex;gap:4px}
@@ -289,3 +289,241 @@ body.kx-studio .workspace{flex:1 1 auto;min-height:0}
 .craft-report{margin:10px 12px;max-height:200px;overflow:auto}
 .craft-report .ok{color:var(--ok)} .craft-report .bad{color:var(--bad)} .craft-report .warn{color:var(--warn)}
 @media(max-width:900px){.craft-toolbar{flex-wrap:wrap}.craft-zoom{margin-left:0}}
+
+/* ============================ v0.16 · the phone pass, the dock, and legibility fixes
+   Everything above stays: this section changes how the Studio behaves when the screen is a
+   thumb's width, and how readable the drawing is.  Appended rather than rewritten so the
+   stage-2..6 behaviour is one deletion away and the diff stays auditable.
+
+   Why a dock instead of smaller buttons: three of the Studio's most useful controls -- analysis
+   type, engine choice, and the inspector -- were reachable only from the Instruments tab or from a
+   245 px right column that a phone stacks below a 62vh canvas.  On a phone that means: place five
+   parts, scroll past the drawing, hunt for the field.  The dock puts them in a sheet that opens
+   with one thumb and closes with Escape.
+   ========================================================================== */
+
+/* ---- the canvas is a keyboard-and-touch target now, not a mouse-only picture ---- */
+#schematic:focus-visible,#craftSvg:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.canvas-wrap{position:relative}
+.canvas-badge{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.canvas-badge b{font:700 10px/1.6 var(--kx-sans,sans-serif);letter-spacing:.03em;color:var(--paper-ink);
+  background:var(--canvas-bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+
+/* ---- starter circuits: one tap to a working, measured example ---- */
+.starters{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px;border-bottom:1px solid var(--line);
+  background:var(--panel2)}
+.starters-label{flex:1 1 100%;color:var(--muted);font:700 10px/1.4 var(--kx-sans,sans-serif);
+  letter-spacing:.06em;text-transform:uppercase}
+.starter{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:44px;
+  padding:6px 10px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;
+  background:var(--panel);color:var(--text);cursor:pointer;text-align:left;flex:1 1 132px}
+.starter:hover,.starter:focus-visible{background:var(--sunken);border-left-color:var(--blue)}
+.starter-name{font:700 12px/1.25 var(--kx-sans,sans-serif)}
+.starter-tag{font:9.5px/1.25 var(--kx-mono,ui-monospace,monospace);color:var(--muted)}
+
+/* ---- tool buttons carry a picture AND a word; the word never disappears ---- */
+.toolbar .toolgroup{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap}
+.toolbar button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);
+  font:600 12px/1 var(--kx-sans,sans-serif);cursor:pointer}
+.toolbar button.active,.toolbar button.primary{background:var(--accent);color:var(--accent-ink);
+  border-color:transparent}
+.toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.toolbar svg.ti{width:17px;height:17px;flex:0 0 auto;fill:currentColor}
+.toolbar svg.ti [fill="none"]{fill:none;stroke:currentColor}
+.zoomgroup button{min-width:44px;justify-content:center}
+.zoom-pct{font-family:var(--kx-mono,ui-monospace,monospace)}
+.rungroup button.primary svg.ti{transform:none}
+.sheet-only{display:none}
+
+/* ---- the dock: analysis settings and the inspector, at every width ---- */
+.kx-dock{position:fixed;z-index:60;left:0;right:0;bottom:0;max-height:min(78dvh,660px);
+  display:flex;flex-direction:column;background:var(--panel);border-top:2px solid var(--accent);
+  box-shadow:var(--kx-shadow);overflow:hidden}
+.kx-dock[hidden]{display:none}
+.dock-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
+  background:var(--header)}
+.dock-head b{font:700 14px var(--kx-sans,sans-serif)}
+.dock-hint{color:var(--muted);font-size:11.5px;flex:1 1 auto}
+.dock-x{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel2);color:var(--text);font:700 12px var(--kx-sans,sans-serif);cursor:pointer}
+.dock-body{overflow:auto;padding:12px 14px 18px;-webkit-overflow-scrolling:touch}
+.dock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px;margin-bottom:10px}
+.dock-grid label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11.5px}
+.dock-grid input,.dock-grid select{min-height:44px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--sunken);color:var(--text);font:14px var(--kx-mono,monospace)}
+.dock-check{flex-direction:row!important;align-items:center;gap:9px!important;color:var(--text)!important;
+  font-size:12.5px!important}
+.dock-check input{width:22px;height:22px;min-height:22px}
+.dock-note{color:var(--muted);font-size:11.5px;line-height:1.55;margin:6px 0 0;
+  border-left:3px solid var(--line);padding-left:10px}
+#analysisFields label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11.5px}
+#analysisFields input,#analysisFields select{min-height:44px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--sunken);color:var(--text);font:14px var(--kx-mono,monospace)}
+#analysisFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px}
+body.has-dock .workspace{filter:saturate(.94)}
+
+/* ---- the instrument cards keep their own analysis fields only until the dock claims them ---- */
+.inst-controls.tight:empty{display:none}
+
+/* ---- the floating run button, phone widths only ---- */
+.fab{position:fixed;right:14px;bottom:64px;z-index:55;min-height:52px;padding:14px 22px;
+  border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font:700 15px var(--kx-sans,sans-serif);box-shadow:0 6px 22px rgba(0,0,0,.34);cursor:pointer}
+.fab:active{transform:translateY(1px)}
+
+/* ---- pin labels: readable numbers, and a family dot that clears contrast on the panel ---- */
+.pinned{font:7.5px var(--kx-mono,ui-monospace,monospace);fill:var(--pin-number);font-weight:700}
+.pinname{fill:var(--pin-number)}
+.fam-dot{min-width:12px;min-height:12px;border-radius:3px}
+.fam-dot.f-Passive{background:var(--fam-passive)} .fam-dot.f-Sources{background:var(--fam-source)}
+.fam-dot.f-Semiconductors{background:var(--fam-semi)} .fam-dot.f-Analog\ ICs{background:var(--fam-analog)}
+.fam-dot.f-Digital\ ICs{background:var(--fam-digital)} .fam-dot.f-Electromechanical{background:var(--fam-electro)}
+.fam-dot.f-Instruments{background:var(--fam-instrument)} .fam-dot.f-Connectors{background:var(--fam-line)}
+
+/* ---- craft board: a used hole must not be colour-only, and its text needs contrast ---- */
+.bhole.used{stroke:var(--board-ink);stroke-width:1.4}
+.bhole.hl{stroke:var(--focus);stroke-width:2.1}
+.blabel{fill:var(--board-ink)}
+.blite{fill:var(--board-ink);opacity:.85}
+
+/* ---- measured sim results shown on the schematic: real numbers, real units ---- */
+.net-flag{font:700 8.5px var(--kx-mono,ui-monospace,monospace);fill:var(--paper-ink)}
+.net-flag-box{fill:var(--canvas-bg);stroke:var(--line)}
+.led-read{font:700 8px var(--kx-mono,ui-monospace,monospace);fill:var(--fam-semi)}
+
+@media(max-width:900px){
+  /* the top bars must not eat a phone screen: the menu bar becomes one line of
+     scrollable chips, the tool groups wrap, and the tabs stay pinned to the canvas */
+  .menubar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .menubar button{flex:0 0 auto;white-space:nowrap}
+  .toolbar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .toolbar .toolgroup{flex-wrap:nowrap}
+  .toolbar button{flex:0 0 auto}
+  .toolbar .tool span{display:none}                 /* icon + tooltip + aria-label carry it */
+  .toolbar #zoomReset,.toolbar #zoomFit,.toolbar .rungroup button span{display:inline}
+  .sheet-only{display:inline-flex}
+  .tabs{position:sticky;top:0;z-index:5;background:var(--panel)}
+  .tab{min-height:44px;flex:1 0 auto}
+  .center{min-height:58dvh}
+  .canvas-wrap svg{touch-action:none}
+  .instrument canvas{width:100%;height:auto}
+  /* the instruments are drawn on a 900x360 canvas: at phone width its own 11px text
+     would render at ~4 px, so the screen is given a minimum legible height */
+  .scope-card canvas{min-height:190px}
+  .inst-readout{font-size:26px}
+  .craft-toolbar button{min-height:44px}
+  .craft-toolbar select,.craft-toolbar input{min-height:44px}
+  .inst-controls.tight input,.inst-controls.tight select{min-height:44px}
+  .inst-channels .ch{min-height:44px}
+  .logic-chans label{min-height:44px}
+  .logic-chans input[type=checkbox],.inst-channels input[type=checkbox]{width:26px;height:26px}
+}
+@media(max-width:900px) and (pointer:coarse){
+  /* inspector reaches the screen as a sheet, never as a scroll quest below the canvas */
+  .right-panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:70dvh;z-index:60;
+    overflow:auto;border-top:2px solid var(--accent);box-shadow:var(--kx-shadow);display:none}
+  body.sheet-open .right-panel{display:block}
+}
+@media(prefers-reduced-motion:reduce){.fab,.starter{transition:none};}
+
+/* ---- v0.16 PCB tab: the server's board replaces the local preview ---- */
+.pcb-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.pcb-toolbar button{min-height:44px}
+.pcb-toolbar .fab-files{display:flex;flex-wrap:wrap;gap:5px}
+.pcb-toolbar .fab-files button{min-height:34px;padding:5px 9px;font:11px var(--kx-mono,monospace);
+  border:1px solid var(--line);border-radius:6px;background:var(--sunken);color:var(--text);cursor:pointer}
+#pcbStatus[data-state="ok"]{color:var(--ok)} #pcbStatus[data-state="bad"]{color:var(--bad)}
+#pcbStatus[data-state="warn"]{color:var(--warn)} #pcbStatus[data-state="busy"]{color:var(--blue)}
+#pcb [data-server-board] .server-board,#pcb [data-server-board]{width:100%;height:auto}
+#pcbLayer svg,#pcbLayer g{max-width:100%}
+
+/* ---- v0.16 live overlay: solved node voltages and device currents, on the drawing ----
+   Proteus and Multisim teach because the number sits next to the wire.  These labels are painted
+   into #overlayLayer by studio-ux.js from state.simulation only: no solve, no label. */
+.net-flag-g{pointer-events:none}
+.net-flag-box{fill:var(--canvas-bg);stroke:var(--line);stroke-width:1;opacity:.94}
+.net-flag{font:700 8.5px var(--kx-mono,ui-monospace,monospace);fill:var(--paper-ink)}
+.device-read{font:700 8.5px var(--kx-mono,ui-monospace,monospace);fill:var(--fam-semi)}
+.device-read-g.is-lit .device-read{fill:var(--ok)}
+.device-read-g.is-off .device-read{fill:var(--muted)}
+.bhole{cursor:pointer}
+.part.is-energised .motor-rotor{animation:kubara-spin 1.4s linear infinite;
+  transform-box:fill-box;transform-origin:center}
+@keyframes kubara-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.part.is-energised .motor-rotor{animation:none}}
+
+/* v0.16: a negation bubble — the drawing must say what the part's value claims */
+.s-bubble{fill:var(--paper);stroke:var(--paper-ink);stroke-width:1.6}
+.pb-chip-body.s-bubble{fill:var(--paper);stroke:var(--paint-chip-ink,#191c22)}
+
+/* v0.16: the negation bubble on a gate drawn as NAND */
+.s-bubble{fill:var(--paper);stroke:var(--paper-ink);stroke-width:1.7}
+
+/* v0.16: the 44px floor is the design system's rule, and instrument panels are exactly where
+   a laptop user has a touchscreen. Legacy rules above had slipped to 34-36px. */
+.inst-controls input,.inst-controls select,.inst-controls button,
+.craft-toolbar input,.craft-toolbar select,.pcb-toolbar button,.tabs .tab{min-height:44px}
+.inst-channels input[type=checkbox],.logic-chans input[type=checkbox],.dock-check input[type=checkbox]{
+  width:26px;height:26px;accent-color:var(--accent)}
+
+.led-halo-symbol{opacity:.72}
+
+/* hand routing (studio-route.js) */
+#pcbView .pcb-wrap[hidden]{display:none}
+.rt-host{display:flex;flex-direction:column;min-height:0;flex:1}
+.rt-host[hidden]{display:none}
+.rt-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--panel2)}
+.rt-bar button{min-height:44px;min-width:44px}
+.rt-bar button[aria-pressed="true"]{outline:2px solid var(--accent)}
+.rt-info{padding:6px 10px;font-size:12px;color:var(--text);background:var(--panel)}
+.rt-scroll{overflow:auto;flex:1;min-height:260px}
+.rt-svg{display:block;height:auto;touch-action:manipulation;cursor:crosshair}
+.rt-board{fill:var(--pcb-board)}
+.rt-track{stroke-linecap:round}
+.rt-top{stroke:var(--pcb-top)}
+.rt-bottom{stroke:var(--pcb-bottom);opacity:.8}
+.rt-via{fill:var(--pcb-hole);stroke:var(--pcb-via);stroke-width:4}
+.rt-pad{fill:var(--pcb-pad)}
+.rt-target{fill:var(--pcb-target);stroke:var(--pcb-cursor);stroke-width:6}
+.rt-hole{fill:var(--pcb-hole);pointer-events:none}
+.rt-rats{stroke:var(--pcb-ink);stroke-width:3;stroke-dasharray:10 10;opacity:.45;pointer-events:none}
+.rt-ref{fill:var(--pcb-ink);font:40px monospace;pointer-events:none}
+.rt-error{fill:none;stroke:var(--pcb-error);stroke-width:7;pointer-events:none}
+.rt-cursor{fill:none;stroke:var(--pcb-cursor);stroke-width:5;pointer-events:none}
+
+/* noise and Monte Carlo (studio-studies.js) */
+.st-dialog{width:min(680px,96vw);max-height:90vh;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+.st-dialog::backdrop{background:var(--scrim)}
+.st-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.st-body{padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.st-body fieldset{display:flex;flex-wrap:wrap;gap:8px;align-items:end;border:1px solid var(--line);border-radius:8px;min-width:0}
+.st-body label{display:flex;flex-direction:column;gap:3px}
+.st-body input,.st-body select{min-height:40px;width:130px;padding:6px;background:var(--sunken);color:var(--text);border:1px solid var(--line);border-radius:4px}
+.st-body button,.st-head button{min-height:44px}
+.st-parts{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.st-out svg{width:100%;height:auto}
+.st-out svg text{fill:var(--muted);font:12px monospace}
+.st-out[data-state="bad"]{color:var(--bad)}
+.st-bar{fill:var(--accent)}
+.st-line{fill:none;stroke:var(--accent);stroke-width:2}
+.st-axis{stroke:var(--line)}
+
+/* v0.17: on a phone every menu and tool stays on screen instead of scrolling out of sight */
+@media(max-width:600px){
+  .menubar,.toolbar,.tabs{flex-wrap:wrap;overflow:visible;height:auto}
+  .menubar .spacer,.toolbar .spacer,.tabs .spacer{display:none}
+  .toolbar .toolgroup{flex-wrap:wrap;border-right:0;padding-right:0}
+  .toolbar button{min-width:44px;min-height:44px}
+}
+.kx-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#shortcutsBtn{min-width:44px;min-height:44px}
+
+/* menus, command palette (studio-extras.js) */
+.kx-menu{position:fixed;z-index:80;display:flex;flex-direction:column;min-width:230px;max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 8px 24px var(--scrim)}
+.kx-menu button,.kx-hits button{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;width:100%;background:transparent;color:var(--text);border:0;text-align:left;padding:0 10px}
+.kx-menu button:hover,.kx-hits button:hover{background:var(--panel2)}
+.kx-hits{max-height:50vh;overflow:auto}
+.kx-palette input{width:100%}
+.st-body a{color:var(--accent);min-height:44px;display:flex;align-items:center}
+.kx-switch{min-height:44px;width:100%}

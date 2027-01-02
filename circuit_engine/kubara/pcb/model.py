@@ -6,6 +6,7 @@ no connectivity is invented.  Nodes named 0/ground become net "GND".
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .footprints import LIBRARY as _LIB, default_for, resolve
@@ -72,6 +73,48 @@ class Board:
         raise KeyError(f"{ref} pad {index}")
 
 
+def _has_footprint_for(ref: str, leads: int) -> bool:
+    """Would the default selection actually serve ``leads`` pads?  Checked before trimming, so a
+    part that genuinely has four leads is never silently reduced to three."""
+    from .footprints import LIBRARY
+    name = default_for(ref, leads)
+    return name in LIBRARY and len(LIBRARY[name].pads) == leads
+
+
+#: netlist node order of a behavioural element -> DIP pin numbers (TI LM741, NE555 datasheets)
+_LM741_PINS = (3, 2, 6, 7, 4)                    # in+ in- out v+ v-
+#: SN74HC00 quad NAND: (A, B, Y) of gates 1..4; 7 = GND, 14 = VCC
+_HC00_GATES = {1: (1, 2, 3), 2: (4, 5, 6), 3: (9, 10, 8), 4: (12, 13, 11)}
+
+
+#: TO-92 pin numbers in netlist order (Q: C B E, M: D G S), by part number.  Sources: onsemi
+#: 2N3904/2N3906/PN2222A (1=E 2=B 3=C), onsemi 2N7000 style 22 (1=S 2=G 3=D), onsemi BS170
+#: style 30 (1=D 2=G 3=S), Diodes BS250P (S G D seen from the flat face; pins not numbered there).
+TO92_PINS = {"2N3904": (3, 2, 1), "2N3906": (3, 2, 1), "2N2222": (3, 2, 1),
+             "2N7000": (3, 2, 1), "BS170": (1, 2, 3), "BS250": (3, 2, 1)}
+
+
+def _part_number(element) -> str:
+    name = str(getattr(getattr(element, "model", None), "name", "")).upper()
+    return name[len("KUBARA_"):] if name.startswith("KUBARA_") else name
+
+
+def _package_pins(kind: str, ref: str, nodes: list):
+    """(board ref, footprint, {pin: node}) for a part whose netlist line is not its package."""
+    if kind == "O":
+        return ref, "DIP08", dict(zip(_LM741_PINS, nodes))
+    if kind == "Y":
+        return ref, "DIP08", {i + 1: node for i, node in enumerate(nodes)}
+    if kind == "U" and len(nodes) == 5:          # a b y vcc gnd: one gate of a 74HC00
+        match = re.match(r"^(.*)_([1-4])$", ref)
+        chip, gate = (match.group(1), int(match.group(2))) if match else (ref, 1)
+        a, b, y, vcc, gnd = nodes
+        pins = dict(zip(_HC00_GATES[gate], (a, b, y)))
+        pins.update({14: vcc, 7: gnd})
+        return chip, "DIP14", pins
+    return None
+
+
 def board_from_netlist(text: str, *, width: int = 2000, height: int = 1600,
                        footprints: dict | None = None, rules: Rules = DEFAULT_RULES,
                        bottom: set | None = None) -> Board:
@@ -80,26 +123,60 @@ def board_from_netlist(text: str, *, width: int = 2000, height: int = 1600,
 
     parsed = parse_netlist(text)
     board = Board(width=width, height=height, rules=rules)
+    board.audit_implicit_substrate = []
+    board.audit_not_on_board = []
+    board.audit_unverified_pinout = []
+    def net_label(node):
+        named = getattr(parsed.circuit, "node_name", None)
+        label = node if isinstance(node, str) else (
+            str(named(node)) if (isinstance(node, int) and callable(named)) else str(node))
+        return "GND" if label in ("0", "0.0", "GND", "gnd") else label
+
+    chips: dict[str, tuple[str, dict]] = {}      # ref -> (footprint, {package pin: node})
     for element in parsed.circuit.elements:
         ref = element.name
-        nodes = list(getattr(element, "nodes", []))
+        nodes = list(getattr(element, "nodes", []) or [])
+        packaged = _package_pins(getattr(element, "kind", ""), ref, nodes)
+        if packaged:
+            chip, fname, pins = packaged
+            chips.setdefault(chip, (fname, {}))[1].update(pins)
+            continue
         if not nodes:
             board.unpinned.append(ref)
             continue
-        fname = (footprints or {}).get(ref) or default_for(ref)
+        # The resistances and capacitances a device model expands into (Q1.RB, D1.RS) live inside
+        # the package, on the die: no footprint has a pad for them, so they are excluded from the
+        # board and reported.  Sources and probes DO stay parts -- this tool puts a bench supply on
+        # a header pin, and the drill file is expected to carry those holes.
+        kind = getattr(element, "kind", "")
+        if "." in str(ref):
+            board.audit_not_on_board.append(ref)
+            continue
+        # A three-terminal SPICE line (`Q1 C B E`, `M1 D G S`) is stored as a four-entry device
+        # tuple because the substrate is a real pin of the MODEL; its implicit value is the
+        # reference node, and a TO-92 / SOT-23 has three LEADS.  Drop only the implicit one: a
+        # fourth lead wired to a real net stays a lead and needs a 4-pad footprint.
+        tied = kind in ("Q", "M") and len(nodes) == 4 and nodes[3] == nodes[2]   # body on E / S
+        if (nodes[-1] in (0, "0", None) or tied) and kind in ("Q", "M", "D", "C", "L"):
+            trimmed = nodes[:-1]
+            if len(trimmed) >= 2 and _has_footprint_for(ref, len(trimmed)):
+                nodes = trimmed
+                board.audit_implicit_substrate.append(ref)
+        fname = (footprints or {}).get(ref) or default_for(ref, len(nodes))
         fp = resolve(fname)                               # refuses unknown footprints loudly
-        # A three-pin transistor: the parser adds a fourth node (BJT substrate, or the MOSFET
-        # body tied to ground or to the source). It has no pin of its own, so it gets no pad.
-        if ref[:1].upper() in "QM" and len(fp.pads) == 3 and len(nodes) == 4:
-            tied = str(nodes[3]) == str(nodes[2]) or parsed.circuit.node_name(nodes[3]) in ("0", "gnd", "GND") \
-                if isinstance(nodes[3], int) else str(nodes[3]) in ("0", "gnd", "GND", str(nodes[2]))
-            if tied:
-                nodes = nodes[:3]
         if len(fp.pads) != len(nodes):
-            raise KeyError(f"part {ref}: footprint {fname} has {len(fp.pads)} pads but the "
-                           f"netlist gives {len(nodes)} nodes")
+            raise KeyError(f"part {ref}: footprint {fname} has {len(fp.pads)} pads but the netlist "
+                           f"gives {len(nodes)} leads"
+                           + (" — a 4th lead tied to a net other than the reference node needs a "
+                              "4-pad footprint (TO-220 / DPAK class), which this library does not "
+                              "default to" if kind in ("Q", "M") else ""))
         part = Part(ref=ref, footprint=fname, bottom=bool(bottom and ref in bottom))
         board.parts[ref] = part
+        order = None
+        if kind in ("Q", "M") and fname == "TO92" and len(nodes) == 3:
+            order = TO92_PINS.get(_part_number(element))
+            if order is None:
+                board.audit_unverified_pinout.append(ref)
         node_named = getattr(parsed.circuit, "node_name", None)
         for index, node in enumerate(nodes):
             label = node if isinstance(node, str) else (
@@ -107,7 +184,17 @@ def board_from_netlist(text: str, *, width: int = 2000, height: int = 1600,
                 else str(node))
             net_name = "GND" if label in ("0", "0.0", "GND", "gnd") else label
             net = board.nets.setdefault(net_name, Net(net_name))
-            net.pins.append((ref, index))
+            net.pins.append((ref, order[index] - 1 if order else index))
+    for ref, (fname, pins) in chips.items():
+        fname = (footprints or {}).get(ref) or fname
+        fp = resolve(fname)
+        if len(fp.pads) < max(pins):
+            raise KeyError(f"part {ref}: footprint {fname} has {len(fp.pads)} pads, "
+                           f"package pin {max(pins)} is needed")
+        board.parts[ref] = Part(ref=ref, footprint=fname, bottom=bool(bottom and ref in bottom))
+        for number, node in sorted(pins.items()):
+            name = net_label(node)
+            board.nets.setdefault(name, Net(name)).pins.append((ref, number - 1))
     counts = {}
     for part in board.parts.values():
         counts[part.footprint] = counts.get(part.footprint, 0) + 1

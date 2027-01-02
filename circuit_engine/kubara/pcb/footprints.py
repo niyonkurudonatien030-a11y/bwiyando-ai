@@ -110,8 +110,8 @@ for fp in (
     LIBRARY[fp.name] = fp
 
 KIND_DEFAULT = {          # reference-letter -> footprint
-    "R": "R0805", "C": "C0805", "L": "R1206", "D": "SOD123", "Q": "SOT23", "M": "SOT23",
-    "U": "SOIC8", "J": "HDR2", "V": "HDR2", "X": "SOIC8", "T": "TO92",
+    "R": "R0805", "C": "C0805", "L": "R1206", "D": "SOD123", "Q": "SOT23",
+    "U": "SOIC8", "N": "HDR2", "J": "HDR2", "V": "HDR2", "X": "SOIC8", "T": "TO92",
 }
 
 #: symbol id -> the footprint a THT-first board wants for it lives in ``kubara.core.symbols``
@@ -119,8 +119,31 @@ KIND_DEFAULT = {          # reference-letter -> footprint
 #: lookup with the pins, not a guess).  PCB keeps its own kind defaults in ``KIND_DEFAULT``.
 
 
-def default_for(ref: str) -> str:
-    return KIND_DEFAULT.get((ref or "?")[0].upper(), "THT-100")
+#: 3-lead preference for semiconductor reference letters: a TO-92 is the package those parts
+#: are actually bought in, and SOT23 is its SMD twin.  Order matters (first match wins): a
+#: device line written with 3 nodes needs a 3-pad footprint, and v0.15 handed M->THT-100 (2 pads),
+#: which made every MOS part unlayable.
+_LEAD_PREFERENCE = {
+    "D": ["SOD123", "THT-300", "THT-100"],
+    "Q": ["TO92", "SOT23"],
+    "M": ["TO92", "SOT23"],
+    "L": ["THT-300", "R1206", "THT-100"],
+}
+
+
+def default_for(ref: str, leads: int | None = None) -> str:
+    """The package a reference designator is assumed to arrive in.
+
+    ``leads`` (when the caller knows it from the netlist line) is honoured first: a footprint
+    whose pad count disagrees with the part's terminal count is not a default, it is a refusal
+    at build time, and refusing late is worse than choosing well here.
+    """
+    head = (ref or "?")[0].upper()
+    if leads:
+        for name in _LEAD_PREFERENCE.get(head, []):
+            if len(LIBRARY[name].pads) == leads:
+                return name
+    return KIND_DEFAULT.get(head, "THT-100")
 
 
 def resolve(name: str) -> Footprint:

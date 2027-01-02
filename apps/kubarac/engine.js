@@ -8,11 +8,11 @@
  * If a number here moves, tests/test_v15_stage3.py fails on both sides of the wall.
  */
 export const componentCatalog=[
-{type:'R',name:'Resistor',category:'Passive',icon:'R',description:'Fixed resistance — 2 pins',defaultValue:'1k',symbol:'resistor'},{type:'C',name:'Capacitor',category:'Passive',icon:'||',description:'Capacitance — 2 pins',defaultValue:'100n',symbol:'capacitor'},{type:'L',name:'Inductor',category:'Passive',icon:'∿',description:'Inductance — 2 pins',defaultValue:'10m',symbol:'inductor'},{type:'X',name:'Potentiometer',category:'Passive',icon:'↗',description:'Two ends + wiper — visual only',defaultValue:'10k',symbol:'potentiometer'},
+{type:'R',name:'Resistor',category:'Passive',icon:'R',description:'Fixed resistance — 2 pins',defaultValue:'1k',symbol:'resistor'},{type:'C',name:'Capacitor',category:'Passive',icon:'||',description:'Capacitance — 2 pins',defaultValue:'100n',symbol:'capacitor'},{type:'L',name:'Inductor',category:'Passive',icon:'∿',description:'Inductance — 2 pins',defaultValue:'10m',symbol:'inductor'},{type:'X',name:'Potentiometer',category:'Passive',icon:'↗',description:'Two ends + wiper — value is end-to-end resistance',defaultValue:'10k',symbol:'potentiometer'},
 {type:'V',name:'Voltage source',category:'Sources',icon:'V',description:'Independent voltage source',defaultValue:'5',symbol:'voltage_source'},{type:'I',name:'Current source',category:'Sources',icon:'I',description:'Independent current source',defaultValue:'1m',symbol:'current_source'},{type:'BAT',name:'Battery',category:'Sources',icon:'+',description:'DC battery source',defaultValue:'9',symbol:'battery'},
-{type:'D',name:'Diode 1N4148',category:'Semiconductors',icon:'▷',description:'Anode + cathode',defaultValue:'1N4148',symbol:'diode'},{type:'LED',name:'LED',category:'Semiconductors',icon:'↗',description:'Anode + cathode',defaultValue:'LED-GREEN',symbol:'led'},{type:'Q',name:'NPN transistor',category:'Semiconductors',icon:'N',description:'2N2222 — C, B, E (TO-92 1=E 2=B 3=C)',defaultValue:'2N2222',symbol:'npn'},{type:'M',name:'NMOS transistor',category:'Semiconductors',icon:'M',description:'2N7000 — D, G, S, bulk (TO-92 1=S 2=G 3=D)',defaultValue:'2N7000',symbol:'nfet'},
-{type:'OP',name:'Op-amp LM741',category:'Analog ICs',icon:'▷',description:'8 real pins: 1 OFFSET_N1 … 8 NC — visual only',defaultValue:'LM741',symbol:'lm741'},{type:'T',name:'NE555 timer',category:'Analog ICs',icon:'◱',description:'8 real pins: 1 GND … 8 VCC — visual only',defaultValue:'NE555',symbol:'ne555'},{type:'U',name:'74HC00 NAND',category:'Digital ICs',icon:'IC',description:'14 real pins incl. GND/VCC — visual only',defaultValue:'74HC00',symbol:'nand2_74'},{type:'GATE',name:'Logic gate',category:'Digital ICs',icon:'&',description:'Ideal 2-input gate — visual only',defaultValue:'AND',symbol:'nand2'},
-{type:'SW',name:'Switch',category:'Electromechanical',icon:'S',description:'SPST drawing — blocked until a real switch model exists',defaultValue:'open',symbol:'switch_spst'},{type:'MOTOR',name:'DC motor',category:'Electromechanical',icon:'M',description:'Motor symbol — visual only',defaultValue:'MOTOR-DC',symbol:'motor'},{type:'GND',name:'Ground',category:'Connectors',icon:'⏚',description:'Reference node — 1 pin (REF)',symbol:'ground'},{type:'PROBE',name:'Voltage probe',category:'Instruments',icon:'V',description:'Measurement marker — 1 pin (MEAS)',symbol:'probe'},{type:'JUNC',name:'Junction',category:'Connectors',icon:'●',description:'Wire junction marker',symbol:'probe'}];
+{type:'D',name:'Diode 1N4148',category:'Semiconductors',icon:'▷',description:'Anode + cathode — simulates',defaultValue:'1N4148',symbol:'diode'},{type:'LED',name:'LED',category:'Semiconductors',icon:'↗',description:'Anode + cathode — simulates, lights on forward current',defaultValue:'LED_GRN',symbol:'led'},{type:'Z',name:'Zener 1N4733A',category:'Semiconductors',icon:'⊽',description:'5.1 V clamp — simulates',defaultValue:'1N4733A',symbol:'zener'},{type:'Q',name:'NPN transistor',category:'Semiconductors',icon:'N',description:'2N2222 — C, B, E (TO-92 1=E 2=B 3=C) — simulates',defaultValue:'2N2222',symbol:'npn'},{type:'QP',name:'PNP transistor',category:'Semiconductors',icon:'P',description:'2N3906 — E, B, C — simulates',defaultValue:'2N3906',symbol:'pnp'},{type:'M',name:'NMOS transistor',category:'Semiconductors',icon:'M',description:'2N7000 — D, G, S, bulk (TO-92 1=S 2=G 3=D) — simulates',defaultValue:'2N7000',symbol:'nfet'},{type:'MP',name:'PMOS transistor',category:'Semiconductors',icon:'P',description:'BS250 — S, G, D, bulk — simulates',defaultValue:'BS250',symbol:'pfet'},
+{type:'OP',name:'Op-amp LM741',category:'Analog ICs',icon:'▷',description:'8 real pins: 1 OFFSET_N1 … 8 NC — simulates on the Kubara engine',defaultValue:'LM741',symbol:'lm741'},{type:'T',name:'NE555 timer',category:'Analog ICs',icon:'◱',description:'8 real pins: 1 GND … 8 VCC — simulates on the Kubara engine',defaultValue:'NE555',symbol:'ne555'},{type:'U',name:'74HC00 NAND',category:'Digital ICs',icon:'IC',description:'14 real pins incl. GND/VCC — all four gates simulate',defaultValue:'74HC00',symbol:'nand2_74'},{type:'GATE',name:'NAND gate (ideal)',category:'Digital ICs',icon:'⊼',description:'2-input NAND symbol — simulates (own 5 V rail)',defaultValue:'NAND',symbol:'nand2'},
+{type:'SW',name:'Switch',category:'Electromechanical',icon:'S',description:'SPST — value open or closed, double-click to toggle',defaultValue:'open',symbol:'switch_spst'},{type:'MOTOR',name:'DC motor',category:'Electromechanical',icon:'M',description:'Brushed DC motor — back-EMF, inertia, load',defaultValue:'MOTOR-DC',symbol:'motor'},{type:'GND',name:'Ground',category:'Connectors',icon:'⏚',description:'Reference node — 1 pin (REF)',symbol:'ground'},{type:'PROBE',name:'Voltage probe',category:'Instruments',icon:'V',description:'Measurement marker — 1 pin (MEAS)',symbol:'probe'},{type:'JUNC',name:'Junction',category:'Connectors',icon:'●',description:'Wire junction marker',symbol:'probe'}];
 
 /* ------------------------------------------------------------ the pin tables
  * [number, name, role, x, y] exactly as kubara/core/symbols.py declares them.
@@ -53,7 +53,7 @@ const catalogType = t => componentCatalog.find(c => c.type === t) || null;
 export function symbolIdFor(p){
   return p.symbol || catalogType(p.type)?.symbol ||
          ({R:'resistor',C:'capacitor',L:'inductor',X:'potentiometer',V:'voltage_source',
-           I:'current_source',BAT:'battery',D:'diode',LED:'led',Q:'npn',M:'nfet',
+           I:'current_source',BAT:'battery',D:'diode',LED:'led',Z:'zener',Q:'npn',QP:'pnp',M:'nfet',MP:'pfet',
            OP:'lm741',U:'nand2_74',GATE:'nand2',SW:'switch_spst',MOTOR:'motor',
            GND:'ground',PROBE:'probe',JUNC:'probe'})[p.type] || 'generic2';
 }
@@ -62,8 +62,67 @@ export const MARKER_TYPES = ['GND','PROBE','JUNC'];
 const isMarker = p => MARKER_TYPES.includes(p.type);
 /** symbols the kernel cannot simulate yet -- draw, net and export, but block the solver
  *  with this message on both sides of the wall (kubara VISUAL_ONLY_SYMBOLS mirrors this) */
-export const VISUAL_ONLY = new Set(['opamp_5','opamp_3','comparator','lm741','ne555','nand2','buf',
-  'nand2_74','motor','network_r4','generic2']);
+export const VISUAL_ONLY = new Set(['opamp_5','opamp_3','comparator','buf','network_r4','generic2']);
+
+/* ------------------------------------------------- devices that need more than one plain line
+ * LM741, NE555, 74HC00 and the DC motor use Kubara's own behavioural elements (O, Y, U, N:
+ * see kubara/circuit/behaviour.py).  A switch and a potentiometer are plain resistances.   */
+export const NATIVE_MODELS = {
+  LM741: 'OPAMP()', NE555: 'TIMER555()', HC00: 'LOGIC(FUNC=0)',
+};
+export const SPECIAL = new Set(['OP','T','U','GATE','SW','X','MOTOR']);
+const CLOSED = /^(closed|on|1|true)$/i;
+export const switchClosed = p => CLOSED.test(String(p.value ?? '').trim());
+const safe = s => String(s).replace(/[^A-Za-z0-9_]/g, '_');
+/** {lines, models:{name:card}, blocked} for one part; `net(pinName)` is '' when unwired */
+export function emitSpecial(p, net){
+  const ref = safe(p.ref || `${p.type}${p.id}`), out = { lines: [], models: {}, blocked: '' };
+  // SPICE names start with the element letter; do not write UU1 for a chip already called U1
+  const named = letter => ref.toUpperCase().startsWith(letter) ? ref : letter + ref;
+  const need = names => { const open = names.filter(n => !net(n));
+    if (open.length) out.blocked = `pin(s) ${open.join(', ')} must be wired`;
+    return !open.length; };
+  const or = (pin, fallback) => net(pin) || fallback;
+  const model = (name, card) => { out.models[name] = card || NATIVE_MODELS[name]; return name; };
+  if (p.type === 'OP'){
+    if (need(['IN+','IN-','V+','V-']))
+      out.lines.push(`${named('O')} ${net('IN+')} ${net('IN-')} ${or('OUT', ref + '_out')} ${net('V+')} ${net('V-')} ${model('LM741')}`);
+  } else if (p.type === 'T'){
+    if (need(['GND','TRIG','THRES','VCC']))
+      out.lines.push(`${named('Y')} ${net('GND')} ${net('TRIG')} ${or('OUT', ref + '_out')} ${or('RESET', net('VCC'))} `
+        + `${or('CTRL', ref + '_ctl')} ${net('THRES')} ${or('DISCH', ref + '_dis')} ${net('VCC')} ${model('NE555')}`);
+  } else if (p.type === 'U'){
+    if (!need(['VCC','GND'])) return out;
+    for (const g of [1,2,3,4]){
+      const a = net(`${g}A`), b = net(`${g}B`), y = net(`${g}Y`);
+      if (!a && !b && !y) continue;
+      if (!a || !b){ out.blocked = `gate ${g} has a floating input: a CMOS input must be tied to a signal, VCC or GND`; out.lines = []; return out; }
+      out.lines.push(`${named('U')}_${g} ${a} ${b} ${y || `${ref}_${g}y`} ${net('VCC')} ${net('GND')} ${model('HC00')}`);
+    }
+    if (!out.lines.length) out.blocked = 'no gate is wired';
+  } else if (p.type === 'GATE'){
+    if (need(['A','B'])) out.lines.push(`* ${ref}: ideal gate symbol, powered from its own 5 V rail`,
+      `V${ref}_vcc ${ref}_vcc 0 DC 5`,
+      `${named('U')} ${net('A')} ${net('B')} ${or('Y', ref + '_y')} ${ref}_vcc 0 ${model('HC00')}`);
+  } else if (p.type === 'SW'){
+    if (need(['A','B'])) out.lines.push(`R_${ref} ${net('A')} ${net('B')} ${switchClosed(p) ? '0.05' : '1e9'}`);
+  } else if (p.type === 'X'){
+    let total; try { total = unit(p.value || '10k'); } catch (err){ out.blocked = err.message; return out; }
+    if (!(total > 0)){ out.blocked = 'resistance must be positive'; return out; }
+    const w = Number.isFinite(Number(p.wiper)) ? Math.min(100, Math.max(0, Number(p.wiper))) / 100 : 0.5;
+    const a = net('A'), m = net('W'), b = net('B');
+    const seg = k => +Math.max(total * k, 0.5).toPrecision(6);
+    if (a && m) out.lines.push(`R_${ref}a ${a} ${m} ${seg(w)}`);
+    if (m && b) out.lines.push(`R_${ref}b ${m} ${b} ${seg(1 - w)}`);
+    if (!m && a && b) out.lines.push(`R_${ref} ${a} ${b} ${total}`);
+    if (!out.lines.length) out.blocked = 'wire at least two of its three pins';
+  } else if (p.type === 'MOTOR'){
+    const load = Number(p.load) > 0 ? Number(p.load) : 0;            // mN.m
+    const name = load ? `MOTOR_${safe(ref)}` : 'MOTOR_DC';
+    if (need(['A','B'])) out.lines.push(`N_${ref} ${net('A')} ${net('B')} ${model(name, load ? `MOTOR(TLOAD=${load}m)` : 'MOTOR()')}`);
+  }
+  return out;
+}
 /** the element kinds Kubara's netlist emitter can actually write from the browser,
  *  and the pin ORDER each line uses (SPICE node order, like SYMBOL_TO_ELEMENT in the kernel) */
 const EMIT = {
@@ -77,7 +136,80 @@ const EMIT = {
   BAT:{symbol:'battery',     kind:'V', pins:['PLUS','MINUS']},
   Q:  {symbol:'npn',         kind:'Q', pins:['COLLECTOR','BASE','EMITTER']},
   M:  {symbol:'nfet',        kind:'M', pins:['DRAIN','GATE','SOURCE','BODY']},
+  Z:  {symbol:'zener',       kind:'D', pins:['ANODE','CATHODE']},
+  QP: {symbol:'pnp',         kind:'Q', pins:['COLLECTOR','BASE','EMITTER']},
+  MP: {symbol:'pfet',        kind:'M', pins:['DRAIN','GATE','SOURCE','BODY']},
 };
+
+/* ------------------------------------------------------- SPICE model cards (v0.16)
+ * A part number printed on a schematic means nothing to a simulator until a .model card
+ * gives it physics, and this project had the cards in models/kubara-discrete-models.lib
+ * while the browser emitted netlists that named them but never carried them: every
+ * diode, LED, transistor and MOSFET run came back "device references model 'DLED', which
+ * is not defined".  The cards below are the SAME text as the library file (a test parses
+ * both and compares), so a netlist exported from the Studio is self-contained: it runs on
+ * Kubara's engine, on ngspice, and on any SPICE, with no hidden library needed.
+ *
+ * Calibration: each card was solved with kubara.engine.run() and checked against the
+ * manufacturer's typical forward/drain data at the stated test point.  Only parameters the
+ * engine implements are used -- Kubara refuses an unknown parameter instead of ignoring it.
+ * These are educational-grade approximations (the library header says so), NOT vendor-
+ * qualified models: a real 1N4148 at 60 Celsius, or under mechanical stress, differs. */
+export const MODEL_CARDS = {
+  '1N4148':  'D(IS=7.6n N=2.016 RS=0.568 CJO=4p VJ=0.75 M=0.333 TT=4n XTI=3 EG=1.11 BV=75 IBV=5u)',
+  '1N4001':  'D(IS=1.81u N=2.94 RS=45m CJO=35p VJ=0.75 M=0.5 TT=24u XTI=3 EG=1.11 BV=50 IBV=5u)',
+  '1N4733A': 'D(IS=1n N=1.981 RS=15 CJO=40p VJ=0.75 M=0.5 TT=20u BV=5.1 IBV=49m)',
+  'LED_RED': 'D(IS=796p N=4.2 RS=5 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)',
+  'LED_YEL': 'D(IS=2e-12 N=3.36 RS=5 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)',
+  'LED_GRN': 'D(IS=95.7p N=4.2 RS=6 CJO=20p VJ=0.75 M=0.333 TT=10n BV=5 IBV=10u)',
+  'LED_BLU': 'D(IS=1.47p N=5.04 RS=8 CJO=15p VJ=0.75 M=0.333 TT=10n BV=6 IBV=10u)',
+  'LED_WHT': 'D(IS=1e-12 N=5.04 RS=8 CJO=15p VJ=0.75 M=0.333 TT=10n BV=6 IBV=10u)',
+  '2N2222':  'NPN(IS=1.4f VAF=74.03 BF=255.9 BR=6.092 RB=10 RC=1 IKF=0.2847 ISE=14.34f NE=1.307 ISC=0 NC=2 CJE=22.01p VJE=0.75 MJE=0.377 CJC=7.306p VJC=0.75 MJC=0.341 TF=411.1p TR=46.91n XTI=3 EG=1.11)',
+  '2N3904':  'NPN(IS=2.97f VAF=98.64 BF=255.5 BR=6.092 RB=10 RC=0.8216 IKF=77.76m ISE=29.71f NE=1.651 ISC=0 NC=2 CJE=9.72p VJE=0.75 MJE=0.377 CJC=4.861p VJC=0.75 MJC=0.541 TF=37.39p TR=249.4n XTI=3 EG=1.11)',
+  '2N3906':  'PNP(IS=1.635f VAF=74.03 BF=200.7 BR=5.5 RB=10 RC=0.6418 RE=2 IKF=50m ISE=51.67f NE=1.651 ISC=0 NC=2 CJE=2p VJE=0.75 MJE=0.3 CJC=5p VJC=0.75 MJC=0.5 TF=600p TR=86.5n XTI=3 EG=1.11)',
+  '2N7000':  'NMOS(LEVEL=1 VTO=2.1 KP=0.24 W=300u L=3u LAMBDA=0.05 RD=2.5 RS=2.5 CBD=50p CBS=50p ISUB=1e-15 EG=1.11)',
+  'BS170':   'NMOS(LEVEL=1 VTO=2.0 KP=5.5 W=1200u L=3u LAMBDA=0.02 RD=0.6 RS=0.6 CBD=150p CBS=150p ISUB=1e-14 EG=1.11)',
+  'BS250':   'PMOS(LEVEL=1 VTO=-1.2 KP=1.5 W=1200u L=3u LAMBDA=-0.02 RD=1.2 RS=1.2 CBD=40p CBS=40p ISUB=1e-14 EG=1.11)',
+};
+/** what each card was measured against, so the UI can show it and nobody mistakes a card
+ *  for a datasheet: {test, result, datasheet} */
+export const MODEL_NOTES = {
+  '1N4148':  'VF 0.73 V at 9 mA (datasheet typ 0.72 V at 10 mA)',
+  '1N4001':  'VF 0.65 V at 9 mA; power diode, BV 50 V',
+  '1N4733A': 'VZ 5.33 V at 14 mA, knee 5.1 V at 49 mA (5.1 V ±5 % part)',
+  'LED_RED': 'VF 1.73 V at 6.9 mA; lights from about 1.6 V',
+  'LED_YEL': 'VF 1.90 V at 6.5 mA',
+  'LED_GRN': 'VF 1.96 V at 6.4 mA',
+  'LED_BLU': 'VF 2.85 V at 4.5 mA',
+  'LED_WHT': 'VF 2.89 V at 4.4 mA',
+  '2N2222':  'hFE about 46 at 1 mA and VCE 9 V (the ISE/NE terms model the real low-current drop)',
+  '2N3904':  'hFE about 110 at 1 mA',
+  '2N3906':  'complementary PNP of the 2N3904, hFE about 90 at 1 mA',
+  '2N7000':  'RDS(on) about 5 ohm at VGS 5 V, VGS(th) 2.1 V, Ciss ~60 pF',
+  'BS170':   'logic-level NMOS, RDS(on) about 0.7 ohm at VGS 5 V',
+  'BS250':   'P-channel companion, RDS(on) about 1.3 ohm at VGS -5 V',
+};
+/** part value (or type fallback) -> card name.  The Studio writes the part's VALUE as the
+ *  model name, so this only has to recognise what a person can actually type in the box. */
+export function modelCardName(p){
+  const raw = String(p.value ?? '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const direct = MODEL_CARDS[raw] ? raw : null;
+  if (direct) return direct;
+  if (p.type === 'LED'){                        /* LED-GRN, LED_GREEN, GREEN, green, LED-GREEN... */
+    const COLOUR = {RED:'LED_RED', GRN:'LED_GRN', GREEN:'LED_GRN', YEL:'LED_YEL', YELLOW:'LED_YEL',
+                    BLU:'LED_BLU', BLUE:'LED_BLU', WHT:'LED_WHT', WHITE:'LED_WHT', AMBER:'LED_YEL'};
+    const colour = raw.replace(/^LED_?/, '');
+    if (!colour) return 'LED_GRN';
+    if (COLOUR[colour]) return COLOUR[colour];
+    return Object.keys(MODEL_CARDS).find(k => k.startsWith('LED_') && k.endsWith(colour)) || null;
+  }
+  if (!raw || raw === 'GENERIC') return {D: '1N4148', Z: '1N4733A', Q: '2N2222', QP: '2N3906',
+                                         M: '2N7000', MP: 'BS250'}[p.type] || null;
+  return null;
+}
+/** the model token written on a device line: the card name, so the netlist and the
+ *  .model statement can never disagree */
+export function modelOf(p){ const name = modelCardName(p); return name ? {name, card: MODEL_CARDS[name]} : null; }
 
 /* ------------------------------------------------------------------ geometry */
 /** Every electrical pin of a placed part, in canvas coordinates.  The rotation is the
@@ -271,37 +403,78 @@ export function makeNetlist(parts, wires){
   }
   for (const c of overlapConflicts(parts, wires)) lines.push(`* WARNING: ${c.message}`);
   const nets = netGroups(parts, wires);
+  const used = new Map();                     // card name -> {card, note}
+  const native = {};
+  const semiconductor = p => ['D', 'LED', 'Z', 'Q', 'QP', 'M', 'MP'].includes(p.type);
+  const wired = pinWired(parts, wires, nets);
   for (const p of parts){
     if (isMarker(p)) continue;
     const emit = EMIT[p.type];
     const sid = symbolIdFor(p);
+    if (SPECIAL.has(p.type)){
+      const s = emitSpecial(p, name => nets.nameOf(`${p.id}:${name}`) && wired(p, name) ? nets.nameOf(`${p.id}:${name}`) : '');
+      if (s.blocked) lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: ${s.blocked}`);
+      else { lines.push(...s.lines); Object.assign(native, s.models); }
+      continue;
+    }
     if (!emit){
       if (VISUAL_ONLY.has(sid))
         lines.push(`* VISUAL ONLY: ${p.ref || '#' + p.id} (${sid}) has ${pinsOf(p).length} pins and no simulation model -- remove it or accept layout-only use`);
-      else if (p.type === 'X')
-        lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: a potentiometer is three resistive terminals, not a netlist construct -- wire it as two resistors`);
-      else if (p.type === 'SW')
-        lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: the switch symbol has 2 pins; the switch element needs a control pair -- simulation blocked`);
       else
         lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: unknown component type '${p.type}' -- no model invented for it`);
       continue;
     }
     const nodes = emit.pins.map(name => nets.nameOf(`${p.id}:${name}`));
     if (nodes.some(n => !n)){                      // a pin with no net must never default to 0
-      lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: pin(s) with no net -- refusing to place them on the reference node`);
+      const open = emit.pins.filter((name, i) => !nodes[i]);
+      lines.push(`* BLOCKED: ${p.ref || '#' + p.id}: pin(s) ${open.join(', ')} have no net -- refusing to place them on the reference node`
+        + (open.includes('BODY') ? ' (for a discrete MOSFET, wire BODY to SOURCE as the package does)' : ''));
       continue;
+    }
+    let model = null;
+    if (semiconductor(p)){
+      model = modelOf(p);
+      if (!model){
+        lines.push(`* BLOCKED: ${p.ref || '#' + p.id} is a ${p.type} value '${p.value || '(blank)'}' and Kubara has no model card for it.`
+          + ` Bundled cards: ${Object.keys(MODEL_CARDS).join(', ')}. Set the value to one of those,`
+          + ` or add a .model card of your own to the netlist -- the Studio will not substitute a different part.`);
+        continue;
+      }
+      used.set(model.name, model);
     }
     const r = p.ref || (emit.kind === 'V' ? 'V' : emit.kind) + p.id;
     const v = p.value || '1';
     if (emit.kind === 'R') lines.push(`${r} ${nodes.join(' ')} ${unit(v)}`);
     else if (emit.kind === 'V') lines.push(`${r} ${nodes.join(' ')} ${/^(PULSE|SIN|EXP|PWL|DC|AC)\b/i.test(String(v).trim()) ? v : 'DC ' + unit(v)}`);
     else if (emit.kind === 'I') lines.push(`${r} ${nodes.join(' ')} ${/^(PULSE|SIN|EXP|PWL|DC|AC)\b/i.test(String(v).trim()) ? v : 'DC ' + unit(v)}`);
-    else if (emit.kind === 'D') lines.push(`${r} ${nodes.join(' ')} ${v === 'LED-GREEN' ? 'DLED' : v}`);
-    else if (emit.kind === 'Q') lines.push(`${r} ${nodes.join(' ')} ${v}`);      // C B E -- no more `a b b` fictions
-    else if (emit.kind === 'M') lines.push(`${r} ${nodes.join(' ')} ${v}`);      // D G S BULK
+    else if (emit.kind === 'D') lines.push(`${r} ${nodes.join(' ')} ${model.name}`);   // A K
+    else if (emit.kind === 'Q') lines.push(`${r} ${nodes.join(' ')} ${model.name}`);   // C B E -- no more `a b b` fictions
+    else if (emit.kind === 'M') lines.push(`${r} ${nodes.join(' ')} ${model.name}`);   // D G S BULK
+  }
+  if (used.size){
+    lines.push('* .model cards -- the exact physics behind every semiconductor above, inlined so this');
+    lines.push('* netlist runs anywhere. Kubara library cards are educational approximations');
+    lines.push('* (models/kubara-discrete-models.lib is the same text) and are not vendor-qualified.');
+    for (const [name, m] of used) lines.push(`* ${name}: ${MODEL_NOTES[name] || 'generic card'}`);
+    for (const [name, m] of used) lines.push(`.model ${name} ${m.card}`);
+  }
+  if (Object.keys(native).length){
+    lines.push('* Kubara-native behavioural models (O, Y, U, N elements): typical datasheet values.');
+    lines.push('* They run on the Kubara engine only, not on ngspice.');
+    for (const [name, card] of Object.entries(native)) lines.push(`.model ${name} ${card}`);
   }
   lines.push('.end');
   return lines.join('\n');
+}
+
+/** a pin counts as wired when its net holds any other pin, not merely its own name */
+export function pinWired(parts, wires, nets){
+  const size = new Map();
+  for (const [root, members] of nets.groups) size.set(root, members.length);
+  const drawn = new Set();
+  for (const w of wires || []){ drawn.add(canonicalRef(parts, w.a)); drawn.add(canonicalRef(parts, w.b)); }
+  return (p, name) => { const key = `${p.id}:${name}`;
+    return drawn.has(key) || (size.get(nets.find(key)) || 0) > 1 || nets.nameOf(key) === '0'; };
 }
 
 export function validateCircuit(parts, wires){
@@ -309,20 +482,29 @@ export function validateCircuit(parts, wires){
   for (const d of connectivityDefects(parts, wires)) errors.push(`${d.message}. ${d.fix}.`);
   for (const o of overlapConflicts(parts, wires)) errors.push(`${o.message}.`);
   if (!parts.some(p => p.type === 'GND')) errors.push('Add a ground reference before simulation.');
-  if (!parts.some(p => EMIT[p.type])) errors.push('Place at least one supported electrical device.');
+  if (!parts.some(p => EMIT[p.type] || SPECIAL.has(p.type))) errors.push('Place at least one supported electrical device.');
+  const netsNow = netGroups(parts, wires), wired = pinWired(parts, wires, netsNow);
   for (const p of parts){
+    if (SPECIAL.has(p.type)){
+      const s = emitSpecial(p, n => wired(p, n) ? netsNow.nameOf(`${p.id}:${n}`) : '');
+      if (s.blocked) errors.push(`${p.ref || '#' + p.id}: ${s.blocked}.`);
+      continue;
+    }
     if (EMIT[p.type]){
       if (['R', 'C', 'L'].includes(p.type)){ try { if (!(unit(p.value) > 0)) errors.push(`${p.ref}: value must be positive.`); } catch (e){ errors.push(`${p.ref}: ${e.message}`); } }
+      if (['D', 'LED', 'Z', 'Q', 'QP', 'M', 'MP'].includes(p.type) && !modelOf(p))
+        errors.push(`${p.ref || '#' + p.id}: no bundled model card for '${p.value || '(blank value)'}' -- simulation is blocked rather than answered with a different part. Bundled: ${Object.keys(MODEL_CARDS).join(', ')}.`);
+      if (p.type === 'M' || p.type === 'MP'){
+        const body = pinsOf(p).find(q => q.name === 'BODY');
+        if (body && !wires.some(w => w.a === `${p.id}:BODY` || w.b === `${p.id}:BODY`))
+          errors.push(`${p.ref || '#' + p.id}: the bulk/body pin is not wired. For a discrete MOSFET connect BODY to SOURCE (that is what the package does); leave it unwired only if you meant a 4-terminal device.`);
+      }
       continue;
     }
     if (isMarker(p)) continue;
     const sid = symbolIdFor(p);
     if (VISUAL_ONLY.has(sid))
       errors.push(`${p.ref || '#' + p.id} (${symbolOf(p).pins.length}-pin symbol '${sid}') is visual only -- no simulation model exists, so simulation is blocked rather than approximated. Remove it, or keep it for layout and netlists.`);
-    else if (p.type === 'X')
-      errors.push(`${p.ref || '#' + p.id}: potentiometer (taper) elements are not yet mapped to a netlist construct -- wire it as two resistors or a coupling block.`);
-    else if (p.type === 'SW')
-      errors.push(`${p.ref || '#' + p.id}: the switch drawing has 2 pins but the switch element needs a control pair; simulation is blocked.`);
     else errors.push(`${p.ref || '#' + p.id}: unknown component type '${p.type}' -- refusing to guess a model for it.`);
   }
   if (!wires.length) errors.push('Connect component pins with the Wire tool.');
@@ -337,6 +519,15 @@ export function runLocalDC(parts, wires){
   if (blocked.length)
     throw Error(`Local DC blocked: ${blocked.map(p => p.ref || '#' + p.id).join(', ')} `
       + (VISUAL_ONLY.has(symbolIdFor(blocked[0])) ? 'is/are visual only -- no model exists.' : 'is/are not simulatable here.'));
+  // This fallback stamps resistors and ideal voltage sources ONLY.  Saying "operating point"
+  // while dropping the semiconductor is how a wrong number gets published with a confident
+  // face, so anything it cannot represent blocks the calculation instead.
+  const unsupported = parts.filter(p => !isMarker(p) &&
+    ['C', 'L', 'D', 'LED', 'Z', 'Q', 'QP', 'M', 'MP', 'I'].includes(p.type));
+  if (unsupported.length)
+    throw Error(`Local DC cannot represent ${unsupported.map(p => `${p.ref || '#' + p.id} (${p.type})`).join(', ')}. `
+      + `It solves resistive networks with ideal voltage sources only -- it will not silently ignore a `
+      + `capacitor, inductor or semiconductor and call the result an operating point. Use the server engine.`);
   const nets = netGroups(parts, wires);
   const index = new Map();
   const node = k => { const n = nets.nameOf(k); if (n === '0') return 0; if (!index.has(n)) index.set(n, index.size + 1); return index.get(n); };
@@ -402,8 +593,6 @@ export function familyToken(p){ return FAMILY_TOKEN[familyOf(p)] || 'var(--fam-l
  * is brown-black-red-gold: digits 1,0 -> brown/black; two more zeros (x100) -> red; 5 % -> gold.
  * Returns null when the value is not a plain resistance, so the renderer draws a clean body
  * rather than inventing a code for a value it cannot read. */
-const BAND = ['black','brown','red','orange','yellow','green','blue','violet','grey','white'];
-const TOL_BAND = { '1':'brown', '2':'red', '5':'gold', '10':'silver', '':'gold' };
 /* resistor-specific number parse: accepts plain values (220), the shared unit() grammar (68k,
  * 100n) AND the decimal-marker notation engineers actually type on a resistor (4k7 = 4.7e3,
  * 2M2, 1R5).  Returns null rather than inventing a code for a value it cannot read. */
@@ -421,23 +610,88 @@ export function parseResistance(text){
   }
   try { return unit(s); } catch (e) { return null; }
 }
+/* 4-band and 5-band IEC 60062 codes.
+ *
+ * v0.15 implemented 4-band only and returned null for anything under 10 Ω, so two of the
+ * commonest parts on any bench (1 Ω and 4.7 Ω, and every 1 % film resistor) drew a bare body.
+ * Gold and silver multipliers (×0.1, ×0.01) ARE standard 4-band codes, and a 1 %/2 % part is
+ * a 5-band part with three significant digits.  The tolerance digit is never invented: an
+ * unrecognised tolerance returns no tolerance band and the renderer labels the body "code n/a"
+ * rather than printing a plausible-looking gold stripe.
+ *
+ * Returns {bands, digits, tolerance, code} or null when the value is not a plain resistance. */
+const BAND = ['black','brown','red','orange','yellow','green','blue','violet','grey','white'];
+const TOL_BAND = { '1':'brown', '2':'red', '0.5':'green', '0.25':'blue', '0.1':'grey',
+                   '5':'gold', '10':'silver' };
+const MULT_BAND = { '-2':'silver', '-1':'gold', '0':'black', '1':'brown', '2':'red', '3':'orange',
+                    '4':'yellow', '5':'green', '6':'blue', '7':'violet', '8':'grey', '9':'white' };
 export function colourBands(value, tolPct = '5'){
   const ohms = parseResistance(value);
   if (ohms === null || !(ohms > 0) || !isFinite(ohms)) return null;
-  // express as d.ddd e N with two significant digits where possible (E-series-friendly)
-  const exp = Math.floor(Math.log10(ohms) + 1e-9);            // ohms = 10^exp * m, 1<=m<10
-  let d1 = Math.round(ohms / Math.pow(10, exp - 1));          // first two digits as a number 10..99
-  let mult = exp - 1;
+  const tol = String(tolPct ?? '').trim();
+  const known = Object.prototype.hasOwnProperty.call(TOL_BAND, tol);
+  // IEC 60062 both ways: a 4-band body carries TWO significant digits, a 5-band body THREE.
+  // 0.5 / 0.25 / 0.1 % parts are precision bodies and always 5-band; otherwise the value decides --
+  // 1 kΩ 1 % is genuinely a 4-band part (brown-black-red-brown), 4.22 kΩ 1 % cannot be written
+  // without the third digit.  v0.15 refused anything under 10 Ω and refused 5 digits entirely.
+  const exp = Math.floor(Math.log10(ohms) + 1e-9);
+  const two = Math.round(ohms / Math.pow(10, exp - 1));
+  const twoExact = Math.abs(two * Math.pow(10, exp - 1) - ohms) <= Math.abs(ohms) * 1e-9;
+  const three = Math.round(ohms / Math.pow(10, exp - 2));
+  const threeExact = Math.abs(three * Math.pow(10, exp - 2) - ohms) <= Math.abs(ohms) * 1e-9;
+  const five = (tol === '0.5' || tol === '0.25' || tol === '0.1') || (!twoExact && threeExact);
+  const multBand = (m) => MULT_BAND[String(m)];
+  if (five){
+    if (!threeExact) return null;
+    let d3 = three, mult = exp - 2;
+    if (d3 >= 1000){ d3 = Math.round(d3 / 10); mult += 1; }
+    if (d3 < 100){ d3 = d3 * 10; mult -= 1; }
+    if (!(mult >= -2 && mult <= 9)) return null;
+    const bands = [BAND[Math.floor(d3 / 100)], BAND[Math.floor(d3 / 10) % 10], BAND[d3 % 10], multBand(mult)];
+    if (known) bands.push(TOL_BAND[tol]);
+    return { bands, digits: `${d3}e${mult}`, tolerance: known ? tol : null,
+             code: bands.length === 5 ? '5-band' : '5-digit body (tolerance not coded)' };
+  }
+  if (!twoExact && threeExact) return colourBandsFiveFallback(ohms, exp, tol, known);
+  let d1 = two, mult = exp - 1;
   if (d1 >= 100){ d1 = Math.round(d1 / 10); mult += 1; }
   if (d1 < 10){ d1 = d1 * 10; mult -= 1; }
-  if (mult < 0) return null;                                   // sub-ohm is not a 4-band code
-  const n1 = Math.floor(d1 / 10), n2 = d1 % 10;
-  const tol = String(tolPct ?? '5');
-  const tband = TOL_BAND[tol] === '' ? (tol === '2' ? 'red' : tol === '1' ? 'brown' : 'gold')
-            : TOL_BAND[tol];
-  const bands = [BAND[n1], BAND[n2], BAND[mult]];
-  if (tband) bands.push(tband);
-  return { bands, digits: `${d1}e${mult}`, tolerance: tol };
+  if (!(mult >= -2 && mult <= 9)) return null;                     // beyond any printed code
+  const bands = [BAND[Math.floor(d1 / 10)], BAND[d1 % 10], multBand(mult)];
+  if (known) bands.push(TOL_BAND[tol]);
+  return { bands, digits: `${d1}e${mult}`, tolerance: known ? tol : null,
+           code: known ? '4-band' : '3-band (tolerance not coded)' };
+}
+/** a three-digit value that also happens to round to two digits (1 kΩ as "100e1"): prefer the
+ *  4-band body, which is what the part on the bench actually carries */
+function colourBandsFiveFallback(ohms, exp, tol, known){
+  const d1 = Math.round(ohms / Math.pow(10, exp - 1));
+  let mult = exp - 1;
+  const bands = [BAND[Math.floor(d1 / 10)], BAND[d1 % 10], MULT_BAND[String(mult)]];
+  if (known) bands.push(TOL_BAND[tol]);
+  return { bands, digits: `${d1}e${mult}`, tolerance: known ? tol : null, code: '4-band' };
+}
+
+/** the resistance a colour code describes, for the reverse check a student does on a real part */
+export function readBands(bands){
+  const idx = {}, mults = { black:0, brown:1, red:2, orange:3, yellow:4, green:5, blue:6,
+                            violet:7, grey:8, white:9, gold:-1, silver:-2 };
+  const tol = { brown:1, red:2, green:0.5, blue:0.25, grey:0.1, gold:5, silver:10 };
+  const b = bands.map(x => String(x).toLowerCase());
+  if (b.length === 4){
+    if (b[0] === 'gold' || b[1] === 'gold') return null;
+    const digits = Number(`${mults[b[0]] ?? -9}${mults[b[1]] ?? -9}`);
+    const m = mults[b[2]];
+    if (m === undefined || digits < 0) return null;
+    return { ohms: digits * Math.pow(10, m), tolerance: tol[b[3]] ?? null };
+  }
+  if (b.length === 5){
+    const digits = Number(`${mults[b[0]] ?? -9}${mults[b[1]] ?? -9}${mults[b[2]] ?? -9}`);
+    const m = mults[b[3]];
+    if (m === undefined || digits < 0) return null;
+    return { ohms: digits * Math.pow(10, m), tolerance: tol[b[4]] ?? null };
+  }
+  return null;
 }
 
 /* ---- role of a conductor -------------------------------------------------------------------
@@ -481,6 +735,25 @@ export function ledForward(simulation, anet, knet, drop = 1.8){
   if (!nv) return false;
   const a = nv[anet], k = nv[knet];
   return typeof a === 'number' && typeof k === 'number' && (a - k) >= drop;
+}
+/** LED lighting, judged on the SIMULATED CURRENT when the result carries element reports.
+ *  The visible threshold is 20 uA (a modern LED is visibly lit well below 1 mA), and the
+ *  voltage drop is the fallback for a result that only published node voltages.  Returns
+ *  {lit, current_mA, volts} or null when nothing was solved -- the renderer then draws a
+ *  dark LED, which is the honest answer. */
+export function ledState(simulation, anet, knet, ref, drop = 1.6){
+  const shape = simShape(simulation);
+  if (!shape) return null;
+  const row = (shape.elements || []).find(e => String(e.name).toUpperCase() === String(ref).toUpperCase());
+  const nv = shape.nodes || {};
+  const a = nv[anet], k = nv[knet];
+  const volts = (typeof a === 'number' && typeof k === 'number') ? a - k : null;
+  if (row && typeof row.i === 'number'){
+    const current = Math.abs(row.i);
+    return {lit: current >= 20e-6 && (volts === null || volts > 0.4), current_mA: current * 1e3, volts};
+  }
+  if (volts === null) return null;
+  return {lit: volts >= drop, current_mA: null, volts};
 }
 
 /* ------------------------------------------------------------ old-file compatibility (v0 -> v3)
@@ -554,7 +827,22 @@ export function simShape(sim){
   else if(Array.isArray(s)) for(const row of s) if(row&&Array.isArray(row.values))
       out.series[String(row.name||'trace').toUpperCase()]=row.values;
   out.nodes=d.node_voltages||sim.node_voltages||{};
-  out.elements=d.elements||sim.elements||[]; return out;
+  // a transient publishes its element reports under final_elements: reading only `elements`
+  // made the DMM and the bench supply answer NO DATA after a successful transient.
+  out.elements=d.elements||d.final_elements||sim.elements||[];
+  // AC small-signal publishes a frequency axis plus per-net phasors, not a time vector.
+  if(Array.isArray(d.frequencies)&&d.magnitudes&&typeof d.magnitudes==='object'){
+    const up=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[String(k).toUpperCase(),Array.isArray(v)?v:[]]));
+    out.ac={frequencies:d.frequencies.map(Number),magnitudes:up(d.magnitudes),
+            phases:up(d.phases),decibels:up(d.decibels)};
+    out.seriesNames=Object.keys(out.ac.magnitudes);
+  }
+  return out;
+}
+/** Bode helper: 20*log10(|A|) with a floor, because log10(0) is -inf and a plot must not
+ *  publish infinities. */
+export function dbOf(mag,floor=1e-9){
+  const m=Math.max(Number(mag)||0,floor); return 20*Math.log10(m);
 }
 /** Pick the voltage series for a net: 'V(out)', 'out', case-insensitive. Null when absent. */
 export function waveFor(shape,net){

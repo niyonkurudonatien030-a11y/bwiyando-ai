@@ -1,6 +1,6 @@
 {
   "name": "kubara-circuits-eda-studio",
-  "version": "0.8.0",
+  "version": "0.17.0",
   "private": true,
   "description": "Kubara Circuits EDA Studio -- native analog + digital simulation engines (kubara package) with an optional ngspice reference bridge",
   "type": "module",

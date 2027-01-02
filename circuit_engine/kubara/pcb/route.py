@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import heapq
 
+from .drc import _rect, pad_layers
+
 
 def route_all(board, *, power_nets=()):
     rules = board.rules
@@ -22,8 +24,8 @@ def route_all(board, *, power_nets=()):
     net_of_pad: dict[str, set] = {}
     for name, net in board.nets.items():
         cells: set = set()
-        for (ref, _idx) in net.pins:
-            cells |= _part_pad_cells(board, grid, ref)
+        for (ref, idx) in net.pins:
+            cells |= _part_pad_cells(board, grid, ref, idx)
         net_of_pad[name] = cells
 
     route_blocked: set = set()          # (cx,cy,layer) copper owned by routed nets
@@ -45,8 +47,13 @@ def route_all(board, *, power_nets=()):
             _carve(obstacles, x // grid, y // grid, cols, rows)
         tree, ok = [pins[0]], True
         mark_traces, mark_vias = len(board.traces), len(board.vias)
+        layers = {}                     # snapped pin -> copper layers its pad exists on
+        for point, (ref, idx) in zip(pins, board.nets[name].pins):
+            part = board.parts[ref]
+            pad = part.pads()[idx][2]
+            layers[point] = tuple(0 if lay == "top" else 1 for lay in pad_layers(part, pad))
         for target in pins[1:]:
-            path = _astar(tree, target, obstacles, cols, rows, grid)
+            path = _astar(tree, target, obstacles, cols, rows, grid, layers)
             if path is None:
                 failures.append(name)
                 ok = False
@@ -65,8 +72,11 @@ def route_all(board, *, power_nets=()):
                 else:
                     for cx in range(min(x0, x1) // grid, max(x0, x1) // grid + 1):
                         route_blocked.add((cx, y0 // grid, lay))
+            reach = (rules.via_copper - rules.trace_width) // 2 // grid
             for (_n, x, y) in board.vias[mark_vias:]:
-                route_blocked |= {(x // grid, y // grid, 0), (x // grid, y // grid, 1)}
+                route_blocked |= {(x // grid + dx, y // grid + dy, lay)
+                                  for dx in range(-reach, reach + 1)
+                                  for dy in range(-reach, reach + 1) for lay in (0, 1)}
     board.routed = not failures and bool(board.traces)
     return {"routed": routed_ok, "failed": sorted(set(failures)),
             "traces": len(board.traces), "vias": len(board.vias), "grid": grid}
@@ -85,12 +95,15 @@ def _snap(xy, grid):
     return snap_to(xy[0], grid), snap_to(xy[1], grid)
 
 
-def _part_pad_cells(board, grid, ref):
+def _part_pad_cells(board, grid, ref, only=None):
     cells = set()
-    for x, y, pad, _i in board.parts[ref].pads():
-        half = max(pad.w, pad.h) // 2
-        for cx in range((x - half) // grid, (x + half) // grid + 1):
-            for cy in range((y - half) // grid, (y + half) // grid + 1):
+    part = board.parts[ref]
+    for x, y, pad, i in part.pads():
+        if only is not None and i != only:
+            continue
+        x0, y0, x1, y1 = _rect(x, y, pad, part.rot)
+        for cx in range(x0 // grid, x1 // grid + 1):
+            for cy in range(y0 // grid, y1 // grid + 1):
                 cells.add((cx, cy))
     return cells
 
@@ -140,12 +153,17 @@ def _carve(obstacles, cx, cy, cols, rows):
                 obstacles.discard((gx, gy, 1))
 
 
-def _astar(starts, target, obstacles, cols, rows, grid):
+def _astar(starts, target, obstacles, cols, rows, grid, layers=None):
     gx, gy = target[0] // grid, target[1] // grid
     via_cost = 4
     heap, counter = [], 0
-    for (sx, sy) in {(x // grid, y // grid) for x, y in starts}:
-        for layer in (0, 1):
+    layers = layers or {}
+    allowed = layers.get(target, (0, 1))
+    # a via is wider than a track: it needs this many extra cells of free space around it
+    r = 4 * 2 // grid or 1
+    ring = [(r, 0), (-r, 0), (0, r), (0, -r), (r, r), (r, -r), (-r, r), (-r, -r)]
+    for (sx, sy), start in {(x // grid, y // grid): (x, y) for x, y in starts}.items():
+        for layer in layers.get(start, (0, 1)):
             heapq.heappush(heap, (abs(sx - gx) + abs(sy - gy), counter, sx, sy, layer, None))
             counter += 1
     seen, came = set(), {}
@@ -155,7 +173,7 @@ def _astar(starts, target, obstacles, cols, rows, grid):
             continue
         seen.add((x, y, layer))
         came[(x, y, layer)] = prev
-        if (x, y) == (gx, gy):
+        if (x, y) == (gx, gy) and layer in allowed:
             node, pts = (x, y, layer), []
             while node is not None:
                 pts.append(node)
@@ -169,7 +187,9 @@ def _astar(starts, target, obstacles, cols, rows, grid):
                                       (x, y, layer)))
                 counter += 1
         other = 1 - layer
-        if (x, y, other) not in obstacles and (x, y, other) not in seen:
+        if (x, y, other) not in obstacles and (x, y, other) not in seen \
+                and not any((x + dx, y + dy, lay) in obstacles
+                            for dx, dy in ring for lay in (0, 1)):
             heapq.heappush(heap, (abs(x - gx) + abs(y - gy) + via_cost, counter, x, y, other,
                                   (x, y, layer)))
             counter += 1

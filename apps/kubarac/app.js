@@ -1,7 +1,7 @@
 import { componentCatalog, makeNetlist, runLocalDC, validateCircuit, pinsOf,
          connectivityDefects, endpointError, overlapConflicts, netGroups, coincidentGroups,
          symbolOf, symbolIdFor, SYMBOLS, PROJECT_VERSION, migrateLegacyDoc,
-         colourBands, familyOf, netRoles, wireClass, ledForward, unit,
+         colourBands, familyOf, netRoles, wireClass, ledForward, ledState, dbOf, unit,
          simShape, waveFor, analyseWaveform, riseTime, classifyLevels, dmmRead,
          boardModel, tieOf, pinHoles, boardNets, craftCompare, Letter } from './engine.js';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg';
@@ -13,13 +13,14 @@ function checkpoint(){state.undo.push(snap());if(state.undo.length>80)state.undo
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function status(s){$('statusMessage').textContent=s}
 function id(){return Math.max(0,...state.parts.map(p=>p.id))+1}
-const defaults={R:'1k',C:'100n',L:'10m',V:'5',I:'1m',D:'1N4148',LED:'LED-GREEN',Q:'2N2222',M:'2N7000',OP:'LM741',U:'74HC00',T:'NE555',GATE:'AND',SW:'open',MOTOR:'MOTOR-DC',BAT:'9',X:'10k'};
-function addPart(type,x=400,y=260){const def=componentCatalog.find(c=>c.type===type);if(!def)return;checkpoint();const p={id:id(),type,symbol:def.symbol||symbolIdFor({type}),x,y,rotation:0,value:defaults[type]||def.defaultValue||'',ref:refFor(type),category:def.category};state.parts.push(p);state.selected=p.id;render();status(`${p.ref} placed — ${pinsOf(p).length} pins, each one wires`);warnOverlap(p)}
+const defaults={R:'1k',C:'100n',L:'10m',V:'5',I:'1m',D:'1N4148',LED:'LED_GRN',Z:'1N4733A',Q:'2N2222',QP:'2N3906',M:'2N7000',MP:'BS250',OP:'LM741',U:'74HC00',T:'NE555',GATE:'NAND',SW:'open',MOTOR:'MOTOR-DC',BAT:'9',X:'10k'};
+function addPart(type,x=400,y=260){const def=componentCatalog.find(c=>c.type===type);if(!def)return;checkpoint();const p={id:id(),type,symbol:def.symbol||symbolIdFor({type}),x,y,rotation:0,value:defaults[type]||def.defaultValue||'',ref:refFor(type),category:def.category};
+  if(type==='X')p.wiper=50;   /* the dial needs a position before anybody has touched it */state.parts.push(p);state.selected=p.id;render();status(`${p.ref} placed — ${pinsOf(p).length} pins, each one wires`);warnOverlap(p)}
 /** Contact between pins IS a connection here and in the compile engine -- stage 3 unified the
  *  rule -- but the editor has to SAY it: a part vanishing into a net by coincidence is exactly how
  *  the v0.14 design lost a resistor into the reference node without ever showing an error. */
 function warnOverlap(p){const hit=overlapConflicts(state.parts,state.wires).find(o=>String(o.id)===String(p.id));if(!hit)return;toast(`Warning: ${hit.ref} joined nets by contact`);status(`WARNING ${hit.ref}: ${hit.message}`);return hit}
-function refFor(t){const prefix={R:'R',C:'C',L:'L',V:'V',I:'I',D:'D',LED:'D',Q:'Q',M:'M',OP:'U',U:'U',T:'U',GATE:'U',SW:'S',MOTOR:'M',BAT:'V',X:'R',GND:'',PROBE:'P',JUNC:''}[t]||'X';return prefix+(state.parts.filter(p=>p.type===t).length+1)}
+function refFor(t){const prefix={R:'R',C:'C',L:'L',V:'V',I:'I',D:'D',LED:'D',Z:'D',Q:'Q',QP:'Q',M:'M',MP:'M',OP:'U',U:'U',T:'U',GATE:'U',SW:'S',MOTOR:'M',BAT:'V',X:'R',GND:'',PROBE:'P',JUNC:''}[t]||'X';return prefix+(state.parts.filter(p=>p.type===t).length+1)}
 function el(tag,attrs={},parent){const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n}
 function upText(g,s,x,y,size,rot,cls){const t=el('text',{x,y,'font-size':size,class:cls||''},g);t.textContent=s;if(rot)t.setAttribute('transform',`rotate(${-rot} ${x} ${y})`);return t}
 function centerOf(sym){return {cx:(sym.bbox.x0+sym.bbox.x1)/2,cy:(sym.bbox.y0+sym.bbox.y1)/2}}
@@ -51,7 +52,11 @@ function drawSymbol(p,g){
   else if(sym.graphic==='inductor'){for(let i=0;i<4;i++)el('path',{d:`M${6+i*7} 0 a3.5 7 0 0 1 7 0`,class:'s-ink','stroke-width':2.5,fill:'none'},g)}
   else if(sym.graphic==='source_v'||sym.graphic==='source_i'){el('circle',{cx:20,cy:0,r:13,class:'s-body'},g);txt(p.type==='I'?'↑':'+',20,5,13)}
   else if(sym.graphic==='diode'){fillink('M13 -10 L27 0 L13 10 Z M29 -10 V10');line(29,-10,29,10);
-    if(p.type==='LED'){line(24,-13,31,-21);line(29,-13,36,-21)}}
+    if(p.type==='LED'){line(24,-13,31,-21);line(29,-13,36,-21);
+      /* the symbol view lights too, not only the picture view: a phone user who never toggled
+         'Real appearance' still has to SEE that the solved current is doing something */
+      if(ledLitFromSim(p)){el('circle',{cx:20,cy:-4,r:15,class:'led-halo led-halo-symbol'},g);
+        g.classList.add('led-lit');}}}
   else if(sym.graphic==='bjt_npn'||sym.graphic==='bjt_pnp'){el('circle',{cx:20,cy:0,r:17,class:'s-body'},g);
     line(12,-11,12,11,3);line(0,0,12,0);
     const cPin=sym.pins.find(x=>x[1]==='COLLECTOR'), ePin=sym.pins.find(x=>x[1]==='EMITTER');
@@ -62,7 +67,7 @@ function drawSymbol(p,g){
   else if(sym.graphic==='nfet'||sym.graphic==='pfet'){body(12,-13,12,26);line(0,0,12,0);txt(sym.graphic==='nfet'?'N':'P',18,-1,9);
     line(24,-20,40,-20);line(24,20,40,20);}
   else if(sym.graphic==='opamp'){fillink('M4 -17 L36 0 L4 17 Z');line(4,-17,4,17);txt('+',10,-8,11);txt('−',10,12,11)}
-  else if(sym.graphic==='gate_and'||sym.graphic==='gate_buf'){fillink('M6 -13 A 13 13 0 0 1 6 13 L22 13 A 14 14 0 0 0 22 -13 Z');txt('&',14,3,10)}
+  else if(sym.graphic==='gate_and'||sym.graphic==='gate_buf'){fillink('M6 -13 A 13 13 0 0 1 6 13 L22 13 A 14 14 0 0 0 22 -13 Z');txt('&',14,3,10)+ (String(p.value||'').toUpperCase().startsWith('NAND')?el('circle',{cx:25,cy:0,r:2.4,class:'s-body bubble'},g):'')}
   else if(sym.graphic==='switch'){line(5,-9,30,7,3);el('circle',{cx:4,cy:0,r:3,class:'s-ink',stroke:'none'},g);el('circle',{cx:36,cy:0,r:3,class:'s-ink',stroke:'none'},g)}
   else if(sym.graphic==='motor'){el('circle',{cx:20,cy:0,r:13,class:'s-body'},g);txt('M',20,4,12)}
   else if(sym.graphic==='ground'){line(0,-2,0,-8);line(-11,-8,11,-8);line(-7,-12,7,-12);line(-3,-16,3,-16)}
@@ -103,7 +108,8 @@ function drawReal(p,g){
   }
   else if(ink==='potentiometer'){
     el('circle',{cx:20,cy:-1,r:15,class:'pb-lead'},g);el('circle',{cx:20,cy:-1,r:11,class:'pb-metal'},g);
-    const ang=((Number(p.wiper)??50)/100)*300-240;
+    const wiper=[0,100].includes(Number(p.wiper))?Number(p.wiper):(Number.isFinite(Number(p.wiper))?Number(p.wiper):50);
+    const ang=(wiper/100)*300-240;
     el('line',{x1:20,y1:-1,x2:20+8*Math.cos(ang*Math.PI/180),y2:-1+8*Math.sin(ang*Math.PI/180),class:'pb-knob-ptr','stroke-width':2.4},g);
     leg(0,0,7,2);leg(40,0,33,2);leg(20,-20,20,-14);
     txt(p.ref,20,sym.bbox.y1+13,9,'ref');txt(p.value,20,sym.bbox.y1+23,8,'val');
@@ -128,7 +134,10 @@ function drawReal(p,g){
   else if(ink==='diode'){
     leg(0,0,11,0);leg(29,0,40,0);
     if(p.type==='LED'){
-      const shade=({'LED-GREEN':'pb-led-green','LED-RED':'pb-led-red','LED-YELLOW':'pb-led-yellow','LED-BLUE':'pb-led-blue'})[p.value]||'pb-led-white';
+      const key=String(p.value||'').toUpperCase().replace(/[-_]/g,'');
+      const shade=(key.includes('RED')?'pb-led-red':key.includes('YELLOW')||key.includes('YEL')||key.includes('AMBER')?'pb-led-yellow':
+                   key.includes('BLUE')||key.includes('BLU')?'pb-led-blue':
+                   key.includes('WHITE')||key.includes('WHT')?'pb-led-white':'pb-led-green')||'pb-led-green';
       const lit=ledLitFromSim(p);
       if(lit)el('circle',{cx:20,cy:-5,r:16,class:'led-halo '+shade},g);   // halo wears the dome's paint class, so it glows in the LED's own colour
       el('path',{d:'M12 -10 Q20 -21 28 -10 L28 3 Q20 10 12 3 Z',class:shade+(lit?' led-lit':'')},g);
@@ -180,7 +189,7 @@ function drawReal(p,g){
     el('rect',{x:6,y:-12,width:26,height:24,rx:6,class:'pb-motor'},g);
     el('rect',{x:32,y:-9,width:6,height:18,rx:3,class:'pb-motor-cap'},g);
     el('circle',{cx:37,cy:0,r:2.2,class:'pb-metal'},g);
-    el('rect',{x:13,y:-17,width:12,height:5,rx:1.5,class:'pb-motor-cap'},g);
+    el('rect',{x:13,y:-17,width:12,height:5,rx:1.5,class:'pb-motor-cap motor-rotor'},g);
     leg(0,0,6,0);leg(30,0,37,0);
     styText(g,'chip-ink',19,4,8,rot,'M');txt(p.ref,20,sym.bbox.y1+13,9,'ref');
   }
@@ -195,15 +204,21 @@ function drawReal(p,g){
 function ledLitFromSim(p){
   if(!state.simulation||!state.netsNow) return false;
   const a=state.netsNow.nameOf(`${p.id}:ANODE`), k=state.netsNow.nameOf(`${p.id}:CATHODE`);
-  const drop=({'LED-RED':1.7,'LED-GREEN':1.9,'LED-YELLOW':1.9,'LED-BLUE':2.9,'LED-WHITE':2.9})[p.value]||1.6;
-  return ledForward(state.simulation,a,k,drop);
+  const led=ledState(state.simulation,a,k,p.ref||('D'+p.id));
+  if(!led) return false;
+  state.ledNow=Object.assign(state.ledNow||{},{[p.id]:led});
+  return led.lit;
 }
 function drawArt(p,g){ if(state.appearance==='real') drawReal(p,g); else drawSymbol(p,g); }
 function drawPins(p,g){const sym=symbolOf(p);const marker=p.type==='GND'||p.type==='PROBE'||p.type==='JUNC';
  const real=state.appearance==='real';
  const isDip=['dip8','dip14','dip'].includes(sym.graphic);
- for(const q of pinsOf(p)){
-   const lx=q.x-p.x, ly=q.y-p.y;
+ // The part group already carries rotate(p.rotation), so pin art is drawn in the part's
+ // LOCAL frame (the raw symbol table), never in rotated world coordinates.  v0.15 rotated
+ // them twice: the dots appeared 90/180 degrees away from the electrical pins, so a rotated
+ // part looked unconnected and nearestPin() answered for a pin the user could not see.
+ for(const [num,name,role,lx,ly] of sym.pins){
+   const q={n:num,name,role,x:p.x+lx,y:p.y+ly};
    if(!marker&&!real){let x2,y2;
      if(isDip){x2=lx<=0?8:lx>=40?32:lx;y2=ly;}
      else{const s=inward(sym,{x:lx,y:ly});x2=lx+s.ux*9;y2=ly+s.uy*9;}
@@ -365,46 +380,179 @@ function loadProject(d){if(!d||!Array.isArray(d.parts)||!Array.isArray(d.wires))
 /* Run order, and it is deliberate: (1) the ngspice reference bridge if installed, (2) Kubara's own
  * engine through /api/engine/analyze — no external simulator needed, this is what the bench runs on
  * here, (3) the local resistive DC fallback for op. Every instrument then reads ONE shape. */
+const advancedSettings=()=>{const out={};
+  const method=$('methodSel')&&$('methodSel').value;if(method)out.method=method;
+  const reltol=$('relTol')&&String($('relTol').value).trim();if(reltol)out.reltol=Number(reltol);
+  const temp=$('tempK')&&String($('tempK').value).trim();if(temp)out.temperature=Number(temp);
+  const maxnew=$('newtonMax')&&String($('newtonMax').value).trim();if(maxnew)out.max_newton=Number(maxnew);
+  if($('optThermal')&&$('optThermal').checked){out.self_heating=true;out.thermal_passes=20;}
+  if($('optCharges')&&$('optCharges').checked===false)out.charges=false;
+  return out;};
+function engineAnalysisFor(analysis){return analysis==='dc'?'dc-sweep':analysis==='op'?'dc':analysis;}
 function engineSettingsFor(analysis){
   const stop=$('stopTime').value,step=$('timeStep').value;
-  if(analysis==='tran')return{tstop:stop,tstep:step};
-  if(analysis==='ac')return{start:step,stop,points:24};
-  if(analysis==='dc')return{source:$('sweepSource')?.value||'V1',start:$('timeStep').value,stop:$('stopTime').value,step:$('sweepStep')?.value||'0.1'};
-  return{};}
+  const probes=probeList();
+  if(analysis==='tran')return{tstop:stop,tstep:step,probes,...advancedSettings()};
+  if(analysis==='ac')return{start:step,stop,points:Number($('acPoints')?.value)||40,sweep:'dec',probes};
+  if(analysis==='dc')return{source:$('sweepSource')?.value||'V1',start:Number($('timeStep').value)||0,
+                            stop:Number($('stopTime').value)||5,step:Number($('sweepStep')?.value)||0.1,probes};
+  return{probes};}
+/* Explicit probes: the engine can only publish what it was asked to measure, and a phone user
+   cannot type V(net). Every net that exists, plus every source current, is requested. */
+function probeList(){
+  const names=[];
+  try{const nets=netGroups(state.parts,state.wires);
+    const seen=new Set();
+    for(const p of state.parts)for(const q of pinsOf(p)){const nm=nets.nameOf(`${p.id}:${q.name}`);
+      if(nm&&!seen.has(nm)){seen.add(nm);names.push(`V(${nm})`);}}
+    for(const p of state.parts)if(['V','I','BAT'].includes(p.type))names.push(`I(${p.ref||'#'+p.id})`);
+    for(const p of state.parts)if(['D','LED','Q','QP','M','MP','Z'].includes(p.type))names.push(`I(${p.ref||'#'+p.id})`);
+  }catch(e){return null;}
+  // a wire on an unused pin (a spare gate, say) never reaches the netlist: do not ask for it
+  const used=new Set();for(const line of makeNetlist(state.parts,state.wires).split('\n'))
+    if(!/^\s*[*.]/.test(line))line.trim().split(/\s+/).slice(1).forEach(t=>used.add(t));
+  const live=names.filter(n=>n[0]!=='V'||used.has(n.slice(2,-1)));
+  return live.length?live.slice(0,48):null;}
 function runSim(){
- const issues=validateCircuit(state.parts,state.wires);if(issues.length){toast(issues[0]);$('simLog').textContent=issues.join('\n');selectView('instruments');return}
+ const issues=validateCircuit(state.parts,state.wires);
+ if(issues.length){toast(issues[0]);$('simLog').textContent='Simulation refused:\n\n'+issues.join('\n');
+   selectView('instruments');return}
  const analysis=$('analysisType').value,netlist=makeNetlist(state.parts,state.wires);
+ const engine=($('engineSel')&&$('engineSel').value)||'native';
  if(activeSimulationController)activeSimulationController.abort();
- activeSimulationController=new AbortController();$('runSim').disabled=true;$('simLog').textContent=`Running ${analysis.toUpperCase()} analysis…`;selectView('instruments');
- instrumentUpdate();
- const post=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},signal:activeSimulationController.signal,body:JSON.stringify(body)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.detail||jsonError(d));return d;});
+ activeSimulationController=new AbortController();
+ $('runSim').disabled=true;
+ $('simLog').textContent=`Running ${analysis.toUpperCase()} on ${engine==='native'?'Kubara\'s own engine':engine==='reference'?'the ngspice reference bridge':'the reference bridge, falling back to Kubara'}…`;
+ selectView('instruments');instrumentUpdate();
+ const post=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+   signal:activeSimulationController.signal,body:JSON.stringify(body)}).then(async r=>{
+     const d=await r.json();if(!r.ok)throw Error(jsonError(d));return d;});
  const jsonError=d=>(d&&(d.detail&&(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail)))||'Simulation failed');
- post('api/simulate',{netlist,stop:$('stopTime').value,step:$('timeStep').value,analysis,sweep_source:$('sweepSource')?.value||'V1',sweep_start:$('timeStep').value,sweep_stop:$('stopTime').value,sweep_step:$('sweepStep')?.value||'0.1'})
-  .then(d=>{state.simulation=d;$('simLog').textContent=`Simulation completed using ${d.engine||'ngspice'}\nAnalysis: ${d.analysis||analysis}\n${d.log||''}\n\nSamples: ${d.samples||0}`;toast('Simulation completed');})
-  .catch(err=>{if(err.name==='AbortError'){$('simLog').textContent='Simulation cancelled.';return}
-    // native Kubara engine (no external simulator) — its verification block travels with the data
-    return post('api/engine/analyze',{netlist,analysis:analysis==='op'?'dc':analysis,settings:engineSettingsFor(analysis)})
-      .then(d=>{if(!d.ok)throw Error((d.errors||[]).join('; ')||'engine refused');
-        state.simulation={engine:d.engine||'Kubara engine',analysis:d.analysis,data:d.data,verification:d.verification};
-        const v=d.verification||{};const ser=d.data&&d.data.series?Object.keys(d.data.series):[];
-        const vSeries=ser.filter(k=>/^V\(/i.test(k));
-        $('simLog').textContent=`Simulation completed using ${d.engine||'Kubara engine'} (native)\n`+
-          `Analysis: ${d.analysis||analysis}\n`+
-          (d.data&&d.data.node_voltages?`Nodes solved: ${Object.keys(d.data.node_voltages).length}\n`:'')+
-          (d.data&&d.data.time?`Time samples: ${d.data.time.length} · vectors: ${vSeries.length} voltage`+(ser.length-vSeries.length?`, ${ser.length-vSeries.length} current`:'')+'\n':'')+
-          (vSeries.length?'':'')
-          +(v.residual_max!==undefined?`Verification: max residual ${v.residual_max}\n`:'')+
-          `Runtime: ${d.runtime_ms} ms`;
-        toast('Simulation completed');})
-      .catch(err2=>{if(err2.name==='AbortError'){$('simLog').textContent='Simulation cancelled.';return}
-        if(analysis==='op'){try{const local=runLocalDC(state.parts,state.wires);state.simulation=local;
-          $('simLog').textContent=`Local DC operating-point calculation\n${local.log}\n\nThe server engine was unavailable. This fallback supports only simple resistive networks with independent voltage sources.`;toast('Local DC calculation completed');return}
-          catch(localError){$('simLog').textContent=`Simulation unavailable: ${err.message}\n${err2.message}\n${localError.message}`}}
-        else $('simLog').textContent=`${analysis.toUpperCase()} simulation unavailable:\n${err.message}\n${err2.message}`;
-        toast('Simulation failed');})})
+ const useNative=()=>post('api/engine/analyze',{netlist,analysis:engineAnalysisFor(analysis),settings:engineSettingsFor(analysis)})
+   .then(d=>{if(!d.ok)throw Error((d.errors||[]).join('; ')||'the engine refused this circuit');
+     state.simulation={engine:d.engine||'Kubara engine',analysis:d.analysis,data:d.data,verification:d.verification,
+                       warnings:d.warnings||[],runtime_ms:d.runtime_ms,version:d.version};
+     const v=d.verification||{},data=d.data||{};
+     const ser=data.series?Object.keys(data.series):[];
+     const vSeries=ser.filter(k=>/^V\(/i.test(k)), iSeries=ser.filter(k=>/^I\(/i.test(k));
+     const lines=[`Simulation completed using ${d.engine||'Kubara engine'} (native, no external simulator)`,
+       `Analysis: ${d.analysis||analysis}`,
+       `Matrix: ${v.matrix_size||'?'} unknowns · Newton: ${v.iterations??v.bias_iterations??'?'} iterations · strategy: ${v.strategy||'-'}`,
+       (data.node_voltages?`Nodes solved: ${Object.keys(data.node_voltages).length} · `:'')+
+       (data.time?`time samples: ${data.time.length} · vectors: ${vSeries.length} voltage, ${iSeries.length} current· `:'')+
+       (data.frequencies?`frequency points: ${data.frequencies.length} · `:'')+
+       (data.swept?`sweep points: ${data.count||data.swept.length} · `:'')+
+       `runtime ${d.runtime_ms} ms`,
+       `Verification (measured, not assumed): row residual ${fmtEng(v.linear_residual_relative,'rel')} · KCL ${fmtEng(v.kcl_residual_amperes,'A')} · power imbalance ${fmtEng(v.power_relative_imbalance,'rel')}`,
+       (v.accepted_steps!==undefined?`Integration: ${v.method} · ${v.accepted_steps} accepted / ${v.rejected_steps} rejected steps · h ${fmtEng(v.min_step,'s')}…${fmtEng(v.max_step,'s')}`:''),
+       (v.thermal&&v.thermal.mode==='coupled'?`Self-heating: coupled, max loop gain ${v.thermal.max_loop_gain??'?'}`:''),
+       (d.warnings&&d.warnings.length?`\nWarnings:\n- ${d.warnings.join('\n- ')}`:''),
+       (data.errors&&data.errors.length?`\nEngine errors:\n- ${data.errors.join('\n- ')}`:'')];
+     $('simLog').textContent=lines.filter(Boolean).join('\n');
+     if(d.native_version)document.getElementById('engineVersionTag')&&
+       (document.getElementById('engineVersionTag').textContent=`engine ${d.engine} ${d.version}`);
+     render();          // the solved state belongs on the drawing, not only in the panels
+     toast('Simulation completed on Kubara‘s engine');})
+   .catch(err=>{throw err;});
+ const useBridge=()=>post('api/simulate',{netlist,stop:$('stopTime').value,step:$('timeStep').value,analysis,
+     sweep_source:$('sweepSource')?.value||'V1',sweep_start:$('timeStep').value,sweep_stop:$('stopTime').value,
+     sweep_step:$('sweepStep')?.value||'0.1'})
+   .then(d=>{state.simulation=d;$('simLog').textContent=
+     `Simulation completed using ${d.engine||'ngspice'} (reference bridge, kept for cross-checking)\n`+
+     `Analysis: ${d.analysis||analysis}\n${d.log||''}\n\nSamples: ${d.samples||0}\n\n`+
+     `This is ngspice, not Kubara's own engine. Switch the engine selector to "Kubara native" to see `+
+     `Kubara's numbers with their verification block.`;
+     toast('Reference bridge completed');return d;});
+ const order=engine==='reference'?[useBridge]:engine==='native'?[useNative]:[useBridge,useNative];
+ /* Try the chosen engine, then the other one, and keep the LAST error: "the server was
+    unavailable" must never be printed for a circuit the engine legitimately refused. */
+ (async()=>{
+   let failure=null;
+   for(const attempt of order){
+     try{await attempt();failure=null;break}
+     catch(err){ if(err.name==='AbortError'){$('simLog').textContent='Simulation cancelled.';failure=null;break}
+       failure=err; }
+   }
+   if(!failure)return;
+   if(analysis==='op'&&engine!=='reference'){
+     try{const local=runLocalDC(state.parts,state.wires);state.simulation=local;
+       $('simLog').textContent=`Local resistive DC calculation (offline fallback)\n${local.log}\n\n`+
+         `Server engine unavailable: ${failure.message}\nThis fallback stamps resistors and ideal voltage sources `+
+         `only; it refuses capacitors, inductors and semiconductors rather than pretending they are wires.`;
+       toast('Local DC fallback completed');return}catch(localError){
+       $('simLog').textContent=`Simulation unavailable:\n${failure.message}\n${localError.message}`;}
+   } else $('simLog').textContent=`${analysis.toUpperCase()} simulation failed:\n${failure.message}`;
+   toast('Simulation failed — see the simulation log');
+ })()
   .finally(()=>{$('runSim').disabled=false;activeSimulationController=null;instrumentUpdate();});
- }
- function drawScope(){instrumentUpdate();}   // legacy entry point: the bench render is instrumentUpdate()
+}
+function fmtEng(v,unit){if(v===undefined||v===null||!isFinite(v))return '-';
+  const n=Number(v),a=Math.abs(n);
+  const pick=a>=1e9?['G',1e9]:a>=1e6?['M',1e6]:a>=1e3?['k',1e3]:a>=1?['',1]:a>=1e-3?['m',1e-3]:
+           a>=1e-6?['µ',1e-6]:a>=1e-9?['n',1e-9]:a>=1e-12?['p',1e-12]:['a',1e-18];
+  return `${(n/pick[1]).toFixed(pick[0]===''?2:1)}${pick[0]}${unit==='rel'?'':unit}`;}
+ function renderBode(ctx,shape,w,h,m,pw,ph,css,ink){
+  const bode=shape.ac,fx=bode.frequencies;
+  const names=bode.seriesNames||Object.keys(bode.magnitudes);
+  const active=[];for(let i=1;i<=4;i++){const sel=$('scopeCh'+i),on=$('scopeChOn'+i)&&$('scopeChOn'+i).checked;
+    if(!on)continue;const want=String(sel.value).toUpperCase();
+    const hit=names.find(n=>n===want);if(hit)active.push({name:hit,i});}
+  const use=active.length?active:names.slice(0,2).map((n,i)=>({name:n,i:i+1}));
+  const f0=fx[0],f1=fx[fx.length-1],l0=Math.log10(f0),l1=Math.log10(f1);
+  let lo=Infinity,hi=-Infinity;
+  for(const t of use)for(const v of bode.magnitudes[t.name]||[]){const d=dbOf(v);if(isFinite(d)){lo=Math.min(lo,d);hi=Math.max(hi,d);}}
+  if(!isFinite(lo)||!isFinite(hi)){lo=-60;hi=40;}
+  const pad=Math.max(6,(hi-lo)*0.12);lo-=pad;hi+=pad;
+  const X=l=>m.l+(l-l0)/((l1-l0)||1)*pw;
+  const Y=d=>m.t+ph-(d-lo)/((hi-lo)||1)*ph;
+  const colors=['--scope-ch1','--scope-ch2','--scope-ch3','--scope-ch4']
+                .map(n=>css.getPropertyValue(n).trim()||css.getPropertyValue('--text').trim());
+  // decade gridlines + dB gridlines
+  ctx.strokeStyle=css.getPropertyValue('--screen-grid').trim();ctx.lineWidth=1;ctx.fillStyle=ink;
+  for(let d=Math.ceil(l0);d<=Math.floor(l1);d++){const x=X(d);ctx.beginPath();ctx.moveTo(x,m.t);ctx.lineTo(x,m.t+ph);ctx.stroke();
+    ctx.fillText(`${fmtSI(Math.pow(10,d))}Hz`,x-14,m.t+ph+14);
+    for(let k=2;k<10;k++){const xx=X(d+Math.log10(k));ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(xx,m.t+ph-6);ctx.lineTo(xx,m.t+ph);ctx.stroke();ctx.globalAlpha=1;}}
+  const step=[120,60,40,20,10,6,3,1].find(v=>(hi-lo)/v<=10)||10;
+  ctx.textAlign='right';
+  for(let d=Math.ceil(lo/step)*step;d<=hi;d+=step){const y=Y(d);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(m.l,y);ctx.lineTo(m.l+pw,y);ctx.stroke();ctx.globalAlpha=1;ctx.fillText(`${d.toFixed(0)}`,m.l-4,y+4);}
+  ctx.textAlign='left';
+  const zero=Y(0);if(zero>m.t&&zero<m.t+ph){ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(m.l,zero);ctx.lineTo(m.l+pw,zero);ctx.stroke();ctx.globalAlpha=1;}
+  for(const t of use){
+    const col=((colors[(t.i-1)%4]||'')||inkFallback).trim();
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();let started=false;
+    (bode.magnitudes[t.name]||[]).forEach((v,k)=>{const x=X(Math.log10(fx[k])),y=Y(dbOf(v));
+      if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});
+    ctx.stroke();
+    if(bode.phases&&bode.phases[t.name]){
+      const ph_=bode.phases[t.name];let plo=Infinity,phi=-Infinity;
+      for(const v of ph_){const n=Number(v);if(isFinite(n)){plo=Math.min(plo,n);phi=Math.max(phi,n);}}
+      if(isFinite(plo)&&isFinite(phi)){const span=(phi-plo)||1;ctx.strokeStyle=col;ctx.globalAlpha=.55;ctx.setLineDash([5,4]);
+        ctx.beginPath();let st2=false;
+        ph_.forEach((v,k)=>{const x=X(Math.log10(fx[k])),y=m.t+ph-((Number(v)-plo)/span)*ph*0.55-ph*0.06;
+          if(!st2){ctx.moveTo(x,y);st2=true;}else ctx.lineTo(x,y);});
+        ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}}
+  const sel0=$('scopeCh1');
+  $('waveMeta').textContent=`ac · ${fx.length} points · ${fmtSI(f0)}Hz…${fmtSI(f1)}Hz · solid = |A| dB, dashed = phase (relative)`;
+  $('waveLegend').replaceChildren(...use.map(t=>{const b=document.createElement('span');
+    b.className='chchip';b.style.color=(colors[(t.i-1)%4]||'').trim();b.textContent=`${t.i}·${t.name}`;return b;}));
+  const d0=dbOf((bode.magnitudes[use[0].name]||[])[0]),dend=dbOf((bode.magnitudes[use[0].name]||[]).slice(-1)[0]);
+  let fcCross=null;const band=(bode.magnitudes[use[0].name]||[]).map(dbOf);
+  for(let k=1;k<band.length;k++)if(band[k]<=band[0]-3&&fcCross===null)fcCross=fx[k];
+  $('scopeMeasurements').textContent=`${use[0].name}: ${d0.toFixed(1)} dB at ${fmtSI(f0)}Hz · ${dend.toFixed(1)} dB at ${fmtSI(f1)}Hz`+
+    (fcCross?` · first −3 dB point at or below ${fmtSI(fcCross)}Hz (log grid, so read as an upper bound)`:'')
+    +`
+DC/low-frequency gain and the rolloff slope come from the engine's small-signal solve; nothing here is drawn from a template.`;
+  sel0&&sel0.dispatchEvent&&0;}
+function fmtSI(v){const a=Math.abs(v);
+  if(a>=1e9)return (v/1e9).toFixed(a>=1e10?0:1)+'G';
+  if(a>=1e6)return (v/1e6).toFixed(a>=1e7?0:1)+'M';
+  if(a>=1e3)return (v/1e3).toFixed(a>=1e4?0:1)+'k';
+  if(a>=1)return v.toFixed(a>=10?0:1);
+  if(a>=1e-3)return (v*1e3).toFixed(0)+'m';
+  if(a>=1e-6)return (v*1e6).toFixed(0)+'µ';
+  if(a>=1e-9)return (v*1e9).toFixed(0)+'n';
+  return v.toExponential(1);}
+function drawScope(){instrumentUpdate();}   // legacy entry point: the bench render is instrumentUpdate()
  function exportWaveform(){const shape=simShape(state.simulation);
   if(!shape||!(shape.time&&shape.time.length>1)&&!Object.keys(shape?shape.series:{}).length){toast('Run a simulation first — nothing is invented for export.');return}
   const names=Object.keys(shape.series);const n=Math.max(shape.time?shape.time.length:0,...names.map(k=>shape.series[k].length));
@@ -518,8 +666,12 @@ function renderScope(){
   const w=c.width,h=c.height,cxDivs=10,cyDivs=8,m={l:44,r:8,t:10,b:24},
         pw=w-m.l-m.r,ph=h-m.t-m.b,px=pw/cxDivs,py=ph/cyDivs;
   const css=getComputedStyle(document.documentElement);
-  const bg=css.getPropertyValue('--screen-bg').trim()||'#0a1420',grid=css.getPropertyValue('--screen-grid').trim()||'#29425b',
-        ink=css.getPropertyValue('--screen-ink').trim()||'#c5d6e6',trigC=css.getPropertyValue('--scope-trig').trim()||'#ff9d5c';
+  /* every paint on this canvas comes from a token; the fallbacks are other tokens too, so a
+     page that loses the token sheet still cannot render an unthemed colour */
+  const tok=(n,alt)=>(css.getPropertyValue(n).trim()||css.getPropertyValue(alt).trim()||'transparent');
+  const bg=tok('--screen-bg','--sunken'),grid=tok('--screen-grid','--line'),
+        ink=tok('--screen-ink','--text'),trigC=tok('--scope-trig','--warn');
+  const inkFallback=ink;
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   ctx.strokeStyle=grid;ctx.lineWidth=1;
   for(let i=0;i<=cxDivs;i++){const x=m.l+i*px;ctx.beginPath();ctx.moveTo(x,m.t);ctx.lineTo(x,m.t+ph);ctx.stroke();
@@ -533,6 +685,10 @@ function renderScope(){
     if(on&&sel.value){const v=waveFor(shape,sel.value);if(v&&v.length>1)chans.push({i,on,v,label:sel.value});}}
   const anyTime=shape&&shape.time&&shape.time.length>1;
   ctx.font='11px ui-monospace,monospace';ctx.fillStyle=ink;
+  // An AC sweep has no time vector: it publishes a frequency axis with per-net phasors.
+  // Showing "NO DATA" for a successful AC run (what v0.15 did) hid the result of the analysis.
+  if(shape&&shape.ac&&shape.ac.frequencies&&shape.ac.frequencies.length>1){
+    renderBode(ctx,shape,w,h,m,pw,ph,css,ink);return;}
   if(!shape||(!anyTime&&!chans.length)){ctx.fillText('NO DATA — run an analysis for this circuit',m.l+12,m.t+22);
     $('waveMeta').textContent='NO DATA';$('waveLegend').replaceChildren();
     $('scopeMeasurements').textContent='NO DATA — run an analysis (readings appear here only from solved vectors)';return;}
@@ -545,11 +701,11 @@ function renderScope(){
     if(tv){for(let i=1;i<tv.length;i++){const up=tv[i]>=lvl&&tv[i-1]<lvl,dn=tv[i]<=lvl&&tv[i-1]>lvl;
       if((rising&&up)||(!rising&&dn)){t0=tvec[i]-tdiv;t1=tvec[i]+tdiv*(cxDivs-1);break;}}}}
   const xAt=t=>m.l+(t-t0)/((t1-t0)||1)*pw;
-  const colors=[css.getPropertyValue('--scope-ch1'),css.getPropertyValue('--scope-ch2'),
-                css.getPropertyValue('--scope-ch3'),css.getPropertyValue('--scope-ch4')];
+  const colors=['--scope-ch1','--scope-ch2','--scope-ch3','--scope-ch4']
+                .map(n=>css.getPropertyValue(n).trim()||css.getPropertyValue('--text').trim());
   for(let k=0;k<chans.length;k++){
     const ch=chans[k],baseline=m.t+ph/2,scale=py/vdiv;
-    ctx.strokeStyle=(colors[k]||'#888').trim()||'#888';ctx.lineWidth=2;ctx.beginPath();
+    ctx.strokeStyle=((colors[k]||'')||ink).trim();ctx.lineWidth=2;ctx.beginPath();
     let started=false;
     for(let j=0;j<tvec.length;j++){const X=xAt(tvec[j]);if(X<m.l-2||X>m.l+pw+2)continue;
       const Yc=Math.max(m.t-40,Math.min(m.t+ph+40,baseline-ch.v[j]*scale));
@@ -573,7 +729,7 @@ function renderScope(){
   ctx.fillText(vdiv+' V/div · '+tdivU+'/div',0,0);ctx.restore();
   const legend=$('waveLegend');legend.replaceChildren();
   for(let k=0;k<chans.length;k++){const s=document.createElement('span');
-    const i=document.createElement('i');i.style.background=(colors[k]||'#888').trim();
+    const i=document.createElement('i');i.style.background=((colors[k]||'')||ink).trim();
     s.append(i,document.createTextNode('CH'+(k+1)+' · '+chans[k].label));legend.append(s);}
   const measurements=$('scopeMeasurements');
   if(!anyTime||tvec.length<3){measurements.textContent='NO time vector — DC/operating-point result has no waveform; channels read node voltages in the DMM instead.';}
@@ -596,7 +752,7 @@ function renderScope(){
  * craftCompare); this layer only draws, captures intent and reports. */
 const SYMBOL_COUNTS=Object.fromEntries(Object.entries(SYMBOLS).map(([k,s])=>[k,s.pins.length]));
 const CRAFT_DEF=()=>({kind:'breadboard', pl:[], links:[], cuts:[], tool:'place', arm:null,
-  color:'#d43a3a', sel:null, linkA:null, view:{x:0,y:0,w:1000,h:560}});
+  color:'', sel:null, linkA:null, view:{x:0,y:0,w:1000,h:560}});
 if(!state.craft)state.craft=CRAFT_DEF();
 function craftPlacedRefs(){return new Set(state.craft.pl.map(p=>p.ref));}
 function craftSymbol(ref){const p=state.parts.find(x=>(x.ref||x.id)===ref);return p?symbolIdFor(p):null;}
@@ -673,9 +829,9 @@ function renderCraft(){
       || state.craft.links.some(l=>l.a===hole||l.b===hole);
     const c=el('circle',{cx:xy.x,cy:xy.y,r:kind==='breadboard'?2.6:3.4,
       class:(kind==='perfboard'?'bhole used-island':'bhole')+(used?' used':''),'data-hole':hole,'data-g':key},g);
-    if(kind!=='breadboard')c.setAttribute('fill',state.craft.kind==='perfboard'?'#0d3a24':'#3c2a12');
-    if(kind==='breadboard'&&/^(TP|BP)$/.test(hole))c.setAttribute('fill','#5a1f1f');
-    if(kind==='breadboard'&&/^(TA|BA)$/.test(hole))c.setAttribute('fill','#12294f');
+    if(kind!=='breadboard')c.setAttribute('class',c.getAttribute('class')+' '+(state.craft.kind==='perfboard'?'board-fill-perf':'board-fill-strip'));
+    if(kind==='breadboard'&&/^(TP|BP)$/.test(hole))c.setAttribute('class',c.getAttribute('class')+' hole-rail-red');
+    if(kind==='breadboard'&&/^(TA|BA)$/.test(hole))c.setAttribute('class',c.getAttribute('class')+' hole-rail-blue');
     c.addEventListener('click',e=>{e.stopPropagation();craftHoleClick(hole);});
     c.addEventListener('pointerenter',()=>craftHover(key,true));
     c.addEventListener('pointerleave',()=>craftHover(key,false));
@@ -684,7 +840,7 @@ function renderCraft(){
   for(const l of state.craft.links){
     const A=craftXY(l.a),B=craftXY(l.b); if(!A||!B)continue;
     const mid=kind==='breadboard'?` Q${(A.x+B.x)/2} ${Math.min(A.y,B.y)-34}`:'';
-    el('path',{d:`M${A.x} ${A.y} ${mid?mid:''} L${B.x} ${B.y}`,class:'jumper',stroke:l.color||'#d43a3a'},g);
+    el('path',{d:`M${A.x} ${A.y} ${mid?mid:''} L${B.x} ${B.y}`,class:'jumper'+(l.color?' jumper-user':''),stroke:l.color||''},g);
     el('circle',{cx:A.x,cy:A.y,r:3,class:'knob'},g);el('circle',{cx:B.x,cy:B.y,r:3,class:'knob'},g);
   }
   /* placed parts */
@@ -806,7 +962,7 @@ function craftAutoBuild(){
     const groupNow=()=>boardNets(kind,c.pl.map(p=>({ref:p.ref,holes:craftPinHoles(p)})),c.links,c.cuts);
     for(let i=1;i<uniq.length;i++){
       if(groupNow().group(uniq[i-1])!==groupNow().group(uniq[i]))   // already joined by copper? no wire
-        c.links.push({a:uniq[i-1],b:uniq[i],color:/^(BA|TA)/.test(uniq[i])?'#1a3f7d':'#d43a3a'});
+        c.links.push({a:uniq[i-1],b:uniq[i],color:''});
     }
   }
   renderCraft();renderCraftArms();craftRunCompare();
@@ -897,15 +1053,26 @@ $('psuVolts').addEventListener('change',()=>{const ref=$('psuSel').value,p=state
   if(p&&$('psuEnable').getAttribute('aria-pressed')==='true'){checkpoint();p.value=Number($('psuVolts').value)||0;render();}});
 $('psuSel').addEventListener('change',instrumentUpdate);
 $('laThr').addEventListener('input',renderLogic);$('laRun').onclick=()=>{renderLogic();toast('Logic strips read the last transient solve');};
-$('componentSearch').oninput=populateLibrary;$('runSim').onclick=runSim;$('stopSim').onclick=()=>{if(activeSimulationController){activeSimulationController.abort();activeSimulationController=null;$('runSim').disabled=false}else toast('No active simulation')};$('analysisType').onchange=updateAnalysisLabels;$('exportWaveform').onclick=exportWaveform;$('saveProject').onclick=()=>{saveLocal();download(($('projectName').value||'kubara').replace(/[^a-z0-9-_]/gi,'_')+'.kubara',JSON.stringify(projectData(),null,2),'application/json');toast('Project saved and exported')};$('exportProject').onclick=()=>download('kubara-project.json',JSON.stringify(projectData(),null,2),'application/json');$('openProject').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{try{loadProject(JSON.parse(await e.target.files[0].text()));toast('Project opened')}catch(x){toast(x.message)}};$('newProject').onclick=()=>{if(confirm('Create a new project? Unsaved changes may be lost.')){checkpoint();state.parts=[];state.wires=[];state.pcbTracks=[];state.notes=[];state.craft=CRAFT_DEF();state.selected=null;$('projectName').value='Untitled design';render()}};$('undo').onclick=()=>{if(state.undo.length){state.redo.push(snap());const d=JSON.parse(state.undo.pop());state.parts=d.parts;state.wires=d.wires;state.pcbTracks=d.pcbTracks||[];state.craft=d.craft||CRAFT_DEF();render()}};$('redo').onclick=()=>{if(state.redo.length){state.undo.push(snap());const d=JSON.parse(state.redo.pop());state.parts=d.parts;state.wires=d.wires;state.pcbTracks=d.pcbTracks||[];state.craft=d.craft||CRAFT_DEF();render()}};$('delete').onclick=()=>{if(String(state.selected||'').startsWith('w')){const w=state.wires.find(x=>`w${x.id}`===state.selected);if(w){checkpoint();state.wires=state.wires.filter(x=>x!==w);state.selected=null;render();return}}const p=state.parts.find(x=>x.id===state.selected);if(p){checkpoint();deletePart(p)}};$('rotate').onclick=()=>{const p=state.parts.find(x=>x.id===state.selected);if(p){checkpoint();p.rotation=((p.rotation||0)+90)%360;render()}};$('zoomIn').onclick=()=>{state.zoom=Math.min(1.8,state.zoom+.1);svg.style.transform=`scale(${state.zoom})`;svg.style.transformOrigin='top left'};$('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom-.1);svg.style.transform=`scale(${state.zoom})`;svg.style.transformOrigin='top left'};$('zoomReset').onclick=()=>{state.zoom=1;svg.style.transform='';};$('copyNetlist').onclick=()=>navigator.clipboard?.writeText(makeNetlist(state.parts,state.wires)).then(()=>toast('Netlist copied'));$('downloadNetlist').onclick=()=>download('kubara-circuit.cir',makeNetlist(state.parts,state.wires));$('autoPlace').onclick=()=>{state.parts.forEach((p,i)=>{p.bx=160+(i%5)*220;p.by=150+Math.floor(i/5)*150});renderPCB();toast('Footprints placed by pin number')};$('routeAll').onclick=()=>toast('Interactive track routing is planned; automatic net routing is not yet implemented.');$('runDrc').onclick=()=>{$('pcbStatus').textContent='Basic DRC: '+(state.parts.length?'Footprint bounds checked; electrical clearance rules pending.':'No footprints to check.');toast('Basic board check complete')};$('exportGerber').onclick=()=>toast('Manufacturing Gerber export is not yet implemented; use KiCad for production output.');$('stopTime').onchange=()=>{};updateAnalysisLabels();
+$('componentSearch').oninput=populateLibrary;$('runSim').onclick=runSim;$('stopSim').onclick=()=>{if(activeSimulationController){activeSimulationController.abort();activeSimulationController=null;$('runSim').disabled=false}else toast('No active simulation')};$('analysisType').onchange=updateAnalysisLabels;$('exportWaveform').onclick=exportWaveform;$('saveProject').onclick=()=>{saveLocal();download(($('projectName').value||'kubara').replace(/[^a-z0-9-_]/gi,'_')+'.kubara',JSON.stringify(projectData(),null,2),'application/json');toast('Project saved and exported')};$('exportProject').onclick=()=>download('kubara-project.json',JSON.stringify(projectData(),null,2),'application/json');$('openProject').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{try{loadProject(JSON.parse(await e.target.files[0].text()));toast('Project opened')}catch(x){toast(x.message)}};$('newProject').onclick=()=>{if(confirm('Create a new project? Unsaved changes may be lost.')){checkpoint();state.parts=[];state.wires=[];state.pcbTracks=[];state.notes=[];state.craft=CRAFT_DEF();state.selected=null;$('projectName').value='Untitled design';render()}};$('undo').onclick=()=>{if(state.undo.length){state.redo.push(snap());const d=JSON.parse(state.undo.pop());state.parts=d.parts;state.wires=d.wires;state.pcbTracks=d.pcbTracks||[];state.craft=d.craft||CRAFT_DEF();render()}};$('redo').onclick=()=>{if(state.redo.length){state.undo.push(snap());const d=JSON.parse(state.redo.pop());state.parts=d.parts;state.wires=d.wires;state.pcbTracks=d.pcbTracks||[];state.craft=d.craft||CRAFT_DEF();render()}};$('delete').onclick=()=>{if(String(state.selected||'').startsWith('w')){const w=state.wires.find(x=>`w${x.id}`===state.selected);if(w){checkpoint();state.wires=state.wires.filter(x=>x!==w);state.selected=null;render();return}}const p=state.parts.find(x=>x.id===state.selected);if(p){checkpoint();deletePart(p)}};$('rotate').onclick=()=>{const p=state.parts.find(x=>x.id===state.selected);if(p){checkpoint();p.rotation=((p.rotation||0)+90)%360;render()}};$('zoomIn').onclick=()=>{state.zoom=Math.min(1.8,state.zoom+.1);svg.style.transform=`scale(${state.zoom})`;svg.style.transformOrigin='top left'};$('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom-.1);svg.style.transform=`scale(${state.zoom})`;svg.style.transformOrigin='top left'};$('zoomReset').onclick=()=>{state.zoom=1;svg.style.transform='';};$('copyNetlist').onclick=()=>navigator.clipboard?.writeText(makeNetlist(state.parts,state.wires)).then(()=>toast('Netlist copied')).catch(()=>toast('Clipboard blocked: use Download .cir'));$('downloadNetlist').onclick=()=>download('kubara-circuit.cir',makeNetlist(state.parts,state.wires));$('autoPlace').onclick=()=>{state.parts.forEach((p,i)=>{p.bx=160+(i%5)*220;p.by=150+Math.floor(i/5)*150});renderPCB();toast('Local preview arranged; press Route board for the real place-and-route engine')};$('routeAll').onclick=()=>toast('Interactive track routing is planned; automatic net routing is not yet implemented.');$('runDrc').onclick=()=>{$('pcbStatus').textContent='Basic DRC: '+(state.parts.length?'Footprint bounds checked; electrical clearance rules pending.':'No footprints to check.');toast('Basic board check complete')};$('exportGerber').onclick=()=>toast('Manufacturing Gerber export is not yet implemented; use KiCad for production output.');$('stopTime').onchange=()=>{};updateAnalysisLabels();
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>{const menu=b.dataset.menu;const actions={File:'Use New, Open, Save or Export in the top bar.',Edit:'Undo, redo, rotate and delete are available in the toolbar. Ctrl+S saves.',View:'Choose Schematic, PCB Layout, Instruments or SPICE Netlist below.',Place:'Choose a component from the left library; every datasheet pin is drawn, and each pin dot accepts a wire.',Design:'The inspector lists every pin with its net. Coincident pins join nets in this editor AND in the compile engine (stage 3 unified rule).',Simulate:'Visual-only parts (op-amp, 74HC00, NE555, motor) block simulation with a named message — never a silent stand-in.',PCB:'PCB pads follow pin numbers: pads 1..n bind by datasheet number, not by drawing order.',Tools:'Open SPICE Netlist to inspect or download the generated netlist.',Help:'Read README.md for setup, deployment instructions and current feature limitations.'};toast(actions[menu]||menu)}));$('downloadNetlist').disabled=false;
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key.toLowerCase()==='w')document.querySelector('[data-tool="wire"]').click();if(e.key.toLowerCase()==='v')document.querySelector('[data-tool="select"]').click();if(e.key==='Delete')$('delete').click();if(e.ctrlKey&&e.key.toLowerCase()==='s'){$('saveProject').click();e.preventDefault()}if(e.key==='Escape'){state.pendingType=null;state.wireStart=null;state.craft&&(state.craft.arm=null,state.craft.linkA=null);state.tool='select';document.querySelector('[data-tool="select"]').click()}});
-fetch('api/health').then(r=>r.json()).then(d=>$('backendStatus').textContent=d.ngspice?'Simulation: ngspice online':'Simulation: Kubara engine').catch(()=>$('backendStatus').textContent='Simulation: Kubara engine');
+fetch('api/health').then(r=>r.json()).then(d=>$('backendStatus').textContent=d.ngspice?'Simulation: ngspice online':'Simulation: local mode').catch(()=>$('backendStatus').textContent='Simulation: local mode');
 /* A tiny, documented automation seam: the same in-memory state the UI mutates, reachable for the
    screenshot/proof scripts and the browser tests. It only reads/writes state the app already owns
    (a loaded scene and a solver result structurally identical to what runSim stores) -- it invents
    no data and the LED/halo still depend on ledForward() being satisfied by that result. */
 if(typeof window!=='undefined')window.kubara={get state(){return state;},
   applyScene(p,w){state.parts=p;state.wires=w;state.notes=[];render();return this;},
-  provideSimulation(sim){state.simulation=sim;render();return this;}};
+  provideSimulation(sim){state.simulation=sim;render();return this;},
+  /* v0.16 additions for the phone layer and the tests -- they call the functions the UI itself
+     uses, so there is exactly one way for the canvas to change and no parallel implementation. */
+  render(){render();return this;},
+  runSim(){runSim();return this;},
+  selectView(v){selectView(v);return this;},
+  addPart(type,x,y){addPart(type,x,y);return this;},
+  checkpoint(){checkpoint();return this;},
+  netlist(){return makeNetlist(state.parts,state.wires);},
+  nets(){return netGroups(state.parts,state.wires);},
+  setTool(t){state.tool=t;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool===t));return this;},
+  pins(p){return pinsOf(p);}};
 try{const saved=JSON.parse(localStorage.getItem('kubara-project'));if(saved)loadProject(saved)}catch{}populateLibrary();render();

@@ -59,4 +59,10 @@ assert owner.get("/api/learn/reminders.ics?at=99:99").status_code == 400
 assert "Block A" in owner.get("/api/learn/export").get_data(as_text=True)
 saved = owner.get("/api/train/backup").json
 assert saved["learning"]["examples"] and learning.restore(saved["learning"]) == 0
+assert "supervised" in learning.answer("what are the types of machine learning?")[1]
+assert "Could not" not in learning.answer("how do I unzip a file in termux")[1]
+n = len(learning._approved())
+learning.seed()
+assert len(learning._approved()) == n
+assert "unzip" not in owner.get("/api/learn/export").get_data(as_text=True)          # starter answers are not "yours"
 print("learning: ok")

@@ -75,6 +75,10 @@ def _fit(value, kind, where):
         if not isinstance(value, list):
             raise bad
         return [_fit(v, args[0], where) for v in value] if args else value
+    if origin is tuple:
+        if not isinstance(value, (list, tuple)) or len(value) != len(args):
+            raise bad
+        return tuple(_fit(v, a, where) for v, a in zip(value, args))
     if origin is dict:
         if not isinstance(value, dict):
             raise bad

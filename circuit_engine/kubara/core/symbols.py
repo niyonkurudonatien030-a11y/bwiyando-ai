@@ -230,8 +230,8 @@ def default_registry() -> SymbolRegistry:
         ("COLLECTOR", "3", "passive", 40, -20), ("BASE", "2", "input", 0, 0),
         ("EMITTER", "1", "passive", 40, 20)]))
     add(_sym("pnp", "bjt_pnp", [
-        ("COLLECTOR", "1", "passive", 40, 20), ("BASE", "2", "input", 0, 0),
-        ("EMITTER", "3", "passive", 40, -20)]))
+        ("COLLECTOR", "3", "passive", 40, 20), ("BASE", "2", "input", 0, 0),
+        ("EMITTER", "1", "passive", 40, -20)]))
     # 2N7000 TO-92 (onsemi Style 22): 1=S 2=G 3=D; BODY only exists on 4-terminal die
     # packages, so it carries the letter "B" and binds to no THT pad.
     add(_sym("nfet", "nfet", [

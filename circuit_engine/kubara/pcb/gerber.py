@@ -45,9 +45,10 @@ def render_layer(board, purpose: str) -> str:
 
     for part in board.parts.values():
         pside = "bottom" if part.bottom else "top"
-        if purpose.startswith(("copper", "mask", "silk")) and pside != side:
-            continue
         for (x, y, pad, _i) in part.pads():
+            if purpose.startswith(("copper", "mask", "silk")) and pside != side \
+                    and not (pad.drill and purpose.startswith(("copper", "mask"))):
+                continue                     # plated holes have rings on both sides
             if purpose.startswith("copper"):
                 name = ap.get("C", pad.w) if pad.shape == "round" \
                     else ap.get("R", pad.w, pad.h)
@@ -60,11 +61,21 @@ def render_layer(board, purpose: str) -> str:
             elif purpose.startswith("silk") and pad.drill:
                 name = ap.get("C", 6)                    # drill-centre dot silks
                 events.append(("flash", name, x, y))
-        if purpose.startswith("silk"):                   # outline-ish body marks
+        if purpose.startswith("silk") and pside == side and part.ref.upper().startswith("D"):
+            pads = part.pads()
+            if len(pads) == 2:                           # cathode bar beside pad 2
+                (ax, _ay, _p, _j), (kx, ky, kpad, _k) = pads
+                bar = int(kx + (kpad.w // 2 + 10) * (1 if kx >= ax else -1))
+                events.append(("move", bar, ky - 30))
+                events.append(("draw", ap.get("C", 8), bar, ky + 30))
+        if purpose.startswith("silk") and pside == side:  # outline-ish body marks
             name = ap.get("C", 6)
             for (x, y, _pad, _i) in part.pads():
                 events.append(("flash", name, x, y))
 
+    if purpose.startswith("copper") and board.vias:
+        name = ap.get("C", board.rules.via_copper)
+        events += [("flash", name, x, y) for (_net, x, y) in board.vias]
     if purpose.startswith("copper"):
         name = ap.get("C", board.rules.trace_width)
         for (_net, layer, x0, y0, x1, y1) in board.traces:

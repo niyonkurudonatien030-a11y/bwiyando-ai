@@ -38,6 +38,11 @@ def render_svg(board, drc=None, width_px: int = 760) -> str:
             else:
                 p.append(f'<rect x="{x - pad.w / 2}" y="{y - pad.h / 2}" width="{pad.w}" '
                          f'height="{pad.h}" rx="4" fill="#d8c48a"/>')
+        if part.ref.upper().startswith("D") and len(pads) == 2:
+            (ax, ay, _p, _j), (kx, ky, kpad, _k) = pads
+            bar = kx + (kpad.w / 2 + 10) * (1 if kx >= ax else -1)
+            p.append(f'<line x1="{bar}" y1="{ky - 30}" x2="{bar}" y2="{ky + 30}" '
+                     'stroke="#e7eff8" stroke-width="8"/>')
         xs = [q[0] for q in pads]
         ys = [q[1] for q in pads]
         p.append(f'<text x="{sum(xs) / len(xs)}" y="{min(ys) - 18}" fill="#e7eff8" '

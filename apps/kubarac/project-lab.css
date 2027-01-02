@@ -1,32 +1,28 @@
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
-
-
-
-h1{font-size:19px;margin:0}
-.spacer{flex:1}
-
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;padding:18px;max-width:1650px;margin:0 auto}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-section.wide{grid-column:1/-1}
-h2{font-size:12px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;margin:16px 0 10px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
-label{display:grid;gap:6px;color:var(--muted);font-size:12px}
-select,input,button{background:var(--sunken);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:9px 10px;font:inherit}
-button{cursor:pointer}button.go{background:var(--accent);border-color:var(--accent);font-weight:700}
-.kv-list{display:grid;gap:6px;margin:8px 0}
-.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--panel2);padding:6px 0;font-variant-numeric:tabular-nums}
-.kv span:last-child{color:var(--accent);font-weight:600}
-.tree{list-style:none;margin:0;padding:0;font-size:13px}
-.tree li{padding:5px 6px;border-left:2px solid var(--line);margin-left:6px;cursor:pointer;border-radius:4px}
-.tree li:hover,.tree li.sel{background:var(--sunken);border-left-color:var(--accent)}
-.tree .ports{color:var(--muted);font-size:11px}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--panel2);vertical-align:top}
-td.code{font-family:ui-monospace,Menlo,monospace;color:var(--accent);white-space:nowrap}
-.verdict{display:flex;gap:10px;align-items:center;font-weight:700;margin:6px 0}
-.ok{color:var(--accent)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,monospace;overflow:auto;max-height:300px;white-space:pre-wrap}
-.svgview{border:1px solid var(--line);border-radius:8px;background:#f7fbfd;padding:6px;overflow:auto;max-height:420px}
-.svgview svg{max-width:100%;height:auto;display:block}
+/* Kubara Project Lab -- page-specific refinements only (v0.16).
+ *
+ * Deleted from this sheet, because kubara-ui.css (the one design system) now owns each of them:
+ *   a private root palette with `color-scheme: dark` -- the shell sets color-scheme per theme, and a page pinning it to dark
+ *      page that pins it to dark keeps native controls dark while the rest of the page is in the light
+ *      theme, which is exactly the bug the light theme was introduced to fix.
+ *   body / section(card) / h1 / h2 / .row / label / select,input,button / .kv / .kv-list / .verdict /
+ *   .ok,.bad,.warn / pre / table -- all restated with the shell's values, except `.svgview`, which
+ *   had a hard-coded `#f7fbfd`.  That colour is the exported schematic's paper, so it is --paper.
+ * What is left is what only this screen needs: the project-tree affordances, the deliverable
+ * preview, and the export viewports.
+ */
+* { box-sizing: border-box; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+       gap: 16px; padding: 18px; max-width: 1650px; }
+section.wide { grid-column: 1 / -1; }
+.spacer { flex: 1; }
+.tree { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.tree li { padding: 6px 8px; border-left: 2px solid var(--line); margin-left: 6px; cursor: pointer;
+           border-radius: 4px; color: var(--text); }
+.tree li:hover, .tree li.sel { background: var(--sunken); border-left-color: var(--accent); }
+.tree .ports { color: var(--muted); font-size: 11px; }
+table { font-size: 12px; margin-top: 6px; }
+th, td { text-align: left; padding: 6px 8px; vertical-align: top; }
+td.code { font-family: var(--kx-mono); color: var(--accent); white-space: nowrap; }
+.svgview { border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+           padding: 6px; overflow: auto; max-height: 420px; }
+.svgview svg { max-width: 100%; height: auto; display: block; }

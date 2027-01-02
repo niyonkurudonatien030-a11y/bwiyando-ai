@@ -19,6 +19,10 @@ def render(board) -> str:
             if pad.drill not in tools:
                 tools[pad.drill] = f"T{len(tools) + 1:02d}"
             holes.append((pad.drill, x, y))
+    for _net, x, y in board.vias:
+        if board.rules.via_drill not in tools:
+            tools[board.rules.via_drill] = f"T{len(tools) + 1:02d}"
+        holes.append((board.rules.via_drill, x, y))
     lines = ["M48", "INCH,TZ", "; plated through holes — Kubara v0.12"]
     for dia, name in sorted(tools.items(), key=lambda kv: int(kv[1][1:])):
         lines.append(f"{name}C{dia / 1000.0:.4f}")

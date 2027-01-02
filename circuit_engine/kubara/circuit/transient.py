@@ -144,7 +144,8 @@ def transient(prepared: PreparedCircuit, *, tstop: float, tstep: float | None = 
         # stepping and source ramping).  Re-using the per-step budget was wrong: a time step needs
         # a handful of iterations, the operating point of a latched or strongly non-linear network
         # needs the whole escalation ladder.
-        x = DCSolver(prepared).solve().x if dc_start else [0.0] * prepared.size
+        solver = DCSolver(prepared)
+        x = solver.solve().x if dc_start else solver._supply_guess(tstart)
     x = prepared.apply_initial_conditions(x)
     prepared.begin_transient(x)
     t = tstart

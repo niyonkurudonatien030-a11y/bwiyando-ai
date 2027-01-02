@@ -33,7 +33,7 @@ from .netlist.parser import parse_netlist, set_analysis_temperature
 __all__ = ["EngineResult", "run", "native_version", "ENGINE_NAME"]
 
 ENGINE_NAME = "kubara-native"
-ENGINE_VERSION = "0.15.0"
+ENGINE_VERSION = "0.17.0"
 
 
 @dataclass
@@ -149,6 +149,9 @@ def run(text: str, analysis: str = "dc", *, models: dict[str, Model] | None = No
             "generated_watts": [(name, value) for name, value in balance["generated"]],
             "absorbed_watts": [(name, value) for name, value in balance["absorbed"]],
             "matrix_size": prepared.size,
+            "matrix_assemblies": prepared.assemblies,
+            "factorisations": prepared.factorizations,
+            "factor_reuses": prepared.lu_reuses,
             "dense_fallbacks": prepared.dense_fallbacks,
             "temperature_mode": ("coupled" if prepared.thermal_paths else "fixed"),
             "thermal_loop_gain_max": (max(coupled.loop_gain.values()) if coupled and coupled.loop_gain
@@ -193,7 +196,8 @@ def run(text: str, analysis: str = "dc", *, models: dict[str, Model] | None = No
             abstol_current=float(settings.get("abstol_current", 1e-12)),
             hmax=settings.get("hmax"), hmin=settings.get("hmin"),
             reports=[{"probe": probe} for probe in (probes or [])],
-            dc_start=bool(settings.get("dc_start", True)),
+            dc_start=bool(settings.get("dc_start", not any(
+                getattr(e, "needs_power_up", False) for e in circuit.elements))),
             max_steps=int(settings.get("max_steps", 200_000)),
         )
         result.data = {"time": solution.time, "series": solution.series,
@@ -212,6 +216,8 @@ def run(text: str, analysis: str = "dc", *, models: dict[str, Model] | None = No
             "final_kcl_residual_amperes": prepared.kcl_residual(solution.final),
             "error_per_step_max": solution.diagnostics.get("error_per_step_max", 0.0),
             "assemblies": prepared.assemblies,
+            "factorisations": solution.diagnostics.get("factorisations", prepared.factorizations),
+            "factor_reuses": prepared.lu_reuses,
             "dense_fallbacks": prepared.dense_fallbacks,
             "temperature_mode": ("coupled" if prepared.thermal_paths else "fixed"),
             "thermal": solution.diagnostics.get("thermal", {}),

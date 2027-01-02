@@ -67,6 +67,7 @@ app.config.update(MAX_CONTENT_LENGTH=25 * 1024 * 1024, SESSION_COOKIE_SAMESITE="
                   SESSION_COOKIE_SECURE=bool(env("RENDER")), PERMANENT_SESSION_LIFETIME=timedelta(days=365))
 db.init()
 db.clean_files()
+learning.seed()
 if env("RENDER"):    # build the dictionary now, so that the first question about a word does not wait for it
     threading.Thread(target=ikiyando.ready, daemon=True).start()
 TEMPORARY = bool(env("RENDER") and not db.PG)   # Render empties its disk at every restart

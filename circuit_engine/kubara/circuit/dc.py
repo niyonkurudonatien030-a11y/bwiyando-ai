@@ -133,14 +133,21 @@ class DCSolver:
         to catch.
         """
         prepared = self.prepared
-        x = list(x0) if x0 is not None else [0.0] * prepared.size
+        x = list(x0) if x0 is not None else self._supply_guess()
         trace: list[IterationRecord] = []
 
         found = self._newton(x, trace=trace, strategy="newton")
         if found is not None:
             return self._finish(found[0], trace, "newton", found[1])
 
-        for stage in range(self.max_gmin()):
+        # Neither Gmin nor source ramping changes a transient companion system, so with a
+        # switching device (latch, gate) fail at once and let the integrator shorten the step.
+        stages = self.max_gmin()
+        if self.transient_step is not None and self._behavioural():
+            raise ConvergenceError("transient step did not converge", iterations=len(trace),
+                                   residual=trace[-1].residual_relative if trace else None)
+
+        for stage in range(stages):
             gmin = 10.0 ** (-2 - stage)
             found = self._newton(x if stage == 0 else [0.0] * len(x), trace=trace,
                                  strategy=f"newton+gmin={gmin:.0e}", gmin=gmin)
@@ -264,6 +271,23 @@ class DCSolver:
         return 8
 
     # ------------------------------------------------------------------
+    def _behavioural(self) -> bool:
+        return any(type(el).__module__.endswith(".behaviour") for el in self.prepared.circuit.elements)
+
+    def _supply_guess(self, t: float | None = None) -> list:
+        """Zeros, except that behavioural devices start with their supplies already up.
+
+        An op-amp or logic gate linearised with 0 V on its rails has no gain and no swing, which
+        gives Newton nothing to follow.  Circuits without such devices start from zero as before.
+        """
+        x = [0.0] * self.prepared.size
+        elements = self.prepared.circuit.elements
+        if self._behavioural():
+            for el in elements:
+                if type(el).__name__ == "VoltageSource" and el.nodes[1] == 0 and el.nodes[0]:
+                    x[el.nodes[0] - 1] = el.waveform.dc if t is None else el.waveform.value(t)
+        return x
+
     def _initial_guess(self) -> list:
         """All zeros, which is what SPICE starts from, and the reason is stability not laziness.
 

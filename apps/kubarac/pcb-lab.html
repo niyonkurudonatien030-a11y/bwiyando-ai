@@ -4,49 +4,33 @@
 <link rel="stylesheet" href="kubara-ui.css">
 <link rel="stylesheet" href="styles.css">
 <style>
-
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
-
-header .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(140deg,var(--accent),var(--blue));display:grid;place-items:center;font-weight:800}
-header .sub{color:var(--accent);font-size:11px;letter-spacing:1.3px}
-
-main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(420px,1.25fr);gap:16px;padding:18px;max-width:1600px;margin:0 auto}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-h1{font-size:19px;margin:0}h2{font-size:13px;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
-textarea{width:100%;min-height:280px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;resize:vertical}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
-label{display:grid;gap:6px;color:var(--muted);font-size:12px}select,input{background:var(--sunken);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:9px 10px;font:inherit}
-button{background:var(--sunken);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 14px;font:inherit;cursor:pointer}
-button.go{background:var(--accent);border-color:var(--accent);font-weight:700}
-.verdict{margin-top:10px;border-radius:9px;padding:11px 13px;background:var(--sunken);border:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px}
-.ok{color:var(--accent)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--panel2);padding:7px;text-align:left;font-variant-numeric:tabular-nums}th{color:var(--muted)}
-.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--panel2);padding:7px 0;font-size:13px}
-.kv span:last-child{color:var(--accent);font-weight:600}
-pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:11px;max-height:260px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap}
-.board svg{max-width:100%;border-radius:8px;border:1px solid var(--line)}
-
-/* stage 2: one shared phone layout.  A grid that cannot shrink is the usual cause of a page being
-   wider than the viewport, so columns collapse to one and every grid child may shrink to zero. */
-@media(max-width:900px){
-  body{overflow-x:hidden}
-  main,.kx-main,.grid,.cards,.panels,.row,.instrument-grid{grid-template-columns:minmax(0,1fr)!important}
-  main>*,.kx-main>*,.grid>*,.cards>*,.panels>*{min-width:0}
-  section,.panel,.card,.instrument{padding:12px}
-  .row>*{flex:1 1 100%}
-}
+/* PCB Lab keeps the page-specific geometry only: the two-column work/deliverable grid, the netlist
+   editor height, the verdict's word-breaking (a fab audit line is one long token) and the 1000px fold.  Card, controls, .kv, .row, .verdict, the 44 px floor, the board
+   SVG fitting and the whole @media(max-width:900px) phone layout come from kubara-ui.css (v0.16 lab
+   block).  Measured in Chromium at 1920x1080 and 390x844 in both themes after Build + fab files +
+   impedance (the board SVG and the long JSON stats row are what used to break a phone here):
+   0 px of sideways scroll and 0 controls under 44 px, and the same with this block deleted. */
+*{box-sizing:border-box}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(420px,1.25fr);gap:16px;padding:18px}
+textarea{width:100%;min-height:280px;font:12.5px/1.55 var(--kx-mono);resize:vertical}
+h1{font-size:19px;margin:0}
+.verdict span{overflow-wrap:anywhere}
+pre{max-height:260px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+table{font-size:12.5px}th,td{padding:7px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 </style>
-</head><body>
+</head><body class="kx-lab">
 <script src="kubara-ui.js"></script>
+<a class="skip-link" href="#main">Skip to the board</a>
 <!-- kx:header:start -->
 <header class="kx-header">
   <a class="kx-brand brand" href="index.html">
     <span class="kx-mark brandmark" aria-hidden="true">K</span>
     <span class="kx-brand-text"><b>Kubara Circuits</b><small>ENGINEERING DESIGN STUDIO</small></span>
   </a>
-  <span class="kx-title"><b>PCB Lab</b><span class="kx-sub">NETLIST TO FAB FILES · DRC + AUDITED GERBER / EXCELLON</span></span>
+  <span class="kx-title"><b role="heading" aria-level="1">PCB Lab</b><span class="kx-sub">NETLIST TO FAB FILES · DRC + AUDITED GERBER / EXCELLON</span></span>
   <span class="kx-spacer"></span>
-  <span class="kx-version" data-kx-version>v0.15.0</span>
+  <span class="kx-version" data-kx-version>v0.17.0</span>
   <button class="kx-theme-toggle" id="kxThemeToggle" type="button" aria-pressed="false" title="Switch colour theme">Light theme</button>
   <button class="kx-nav-toggle" id="kxNavToggle" type="button" aria-expanded="false" aria-controls="kxNav" hidden>Menu</button>
   <nav class="kx-nav top-actions" id="kxNav" aria-label="Kubara screens">
@@ -63,9 +47,9 @@ pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padd
   </nav>
 </header>
 <!-- kx:header:end -->
-<main>
+<main id="main" tabindex="-1" tabindex="-1">
 <section data-kx-panel="panel"><h2>Netlist (Kubara SPICE subset)</h2>
-<textarea id="netlist" spellcheck="false">* Demo board: LED driver with filter. Build, check DRC, fetch audited fab files.
+<textarea id="netlist" spellcheck="false" aria-label="Netlist to build the board from">* Demo board: LED driver with filter. Build, check DRC, fetch audited fab files.
 V1 IN 0 DC 9
 R1 IN LED 330
 D1 LED K KUBARA_D
@@ -77,13 +61,13 @@ R2 K 0 1k
 <label>Board H (mil)<input id="bh" value="1100" size="7"></label>
 <label>Target Z (ohm)<input id="zohm" value="50" size="6"></label>
 <button id="zbtn">Solve trace width</button></div>
-<div class="row"><button id="build" class="go">Build + route + DRC</button>
+<div class="row"><button id="build" class="primary">Build + route + DRC</button>
 <button id="fab">Get fab files</button><button id="downloadset">Download .txt bundle</button></div>
-<div id="verdict" class="verdict"><span>idle — press Build</span></div>
-<h2>Impedance / stackup</h2><pre id="zout">no solve yet (formula is Hammerstad-Jensen microstrip / IPC-2141 stripline; ranges refused, never extrapolated)</pre></section>
-<section data-kx-panel="panel"><h2>Board preview (SVG from the model)</h2><div id="board" class="board"></div>
-<h2>DRC findings</h2><table id="drc"><thead><tr><th>rule</th><th>got</th><th>want</th><th>message</th></tr></thead><tbody></tbody></table>
-<h2>Fab export audit (each file re-parsed by the tool that wrote it)</h2><pre id="audit">no export yet</pre>
-<h2>Placement / routing stats</h2><div id="stats"></div></section>
+<div id="verdict" class="verdict" role="status" aria-live="polite"><span>idle — press Build</span></div>
+<h2>Impedance / stackup</h2><pre id="zout" role="status" aria-live="polite">no solve yet (formula is Hammerstad-Jensen microstrip / IPC-2141 stripline; ranges refused, never extrapolated)</pre></section>
+<section data-kx-panel="panel"><h2>Board preview (SVG from the model)</h2><div id="board" class="board" role="img" aria-label="Board preview: placed parts and routed tracks"><span class="empty">No board yet — press Build + route + DRC.</span></div>
+<h2>DRC findings</h2><table id="drc" aria-label="Design-rule findings for the built board" aria-live="polite"><thead><tr><th>rule</th><th>got</th><th>want</th><th>message</th></tr></thead><tbody></tbody></table>
+<h2>Fab export audit (each file re-parsed by the tool that wrote it)</h2><pre id="audit" role="status" aria-live="polite">no export yet</pre>
+<h2>Placement / routing stats</h2><div id="stats" class="kv-list" role="status" aria-live="polite"><div class="empty">No stats yet — build a board first.</div></div></section>
 </main>
 <script src="ui-core.js"></script><script src="pcb-lab.js"></script></body></html>

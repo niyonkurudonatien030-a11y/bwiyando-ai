@@ -165,19 +165,47 @@ MOSFET_PARAMS: dict[str, ParamSpec] = {
 }
 
 OPAMP_PARAMS: dict[str, ParamSpec] = {
-    "AV": ParamSpec("AV", 1e5, "", positive=True, note="open-loop DC gain"),
-    "GBW": ParamSpec("GBW", 0.0, "Hz", note="gain-bandwidth product; 0 = single pole from AOL/f_T"),
-    "RIN": ParamSpec("RIN", 1e9, "ohm", positive=True, note="differential input resistance"),
-    "ROUT": ParamSpec("ROUT", 1e-2, "ohm", positive=True, note="open-loop output resistance"),
-    "VOS": ParamSpec("VOS", 0.0, "V", note="input offset voltage"),
-    "IB": ParamSpec("IB", 0.0, "A", note="input bias current into both inputs"),
-    "IOS": ParamSpec("IOS", 0.0, "A", note="input offset current"),
-    "VP": ParamSpec("VP", 15.0, "V", note="positive output saturation limit"),
-    "VN": ParamSpec("VN", -15.0, "V", note="negative output saturation limit"),
+    # defaults are LM741 typical values at +/-15 V, 25 C (TI SNOSC25)
+    "AV": ParamSpec("AV", 2e5, "", positive=True, note="open-loop DC gain"),
+    "GBW": ParamSpec("GBW", 1e6, "Hz", positive=True, note="gain-bandwidth product"),
+    "RIN": ParamSpec("RIN", 2e6, "ohm", positive=True, note="differential input resistance"),
+    "ROUT": ParamSpec("ROUT", 75.0, "ohm", positive=True, note="open-loop output resistance"),
+    "VOS": ParamSpec("VOS", 1e-3, "V", note="input offset voltage"),
+    "IB": ParamSpec("IB", 80e-9, "A", note="input bias current into each input"),
+    "IOS": ParamSpec("IOS", 20e-9, "A", note="input offset current"),
     "CMRR": ParamSpec("CMRR", 90.0, "dB"),
-    "PSRR": ParamSpec("PSRR", 90.0, "dB"),
-    "SR": ParamSpec("SR", 0.0, "V/us", note="slew-rate limit; 0 disables the limiter"),
-    "ENL": ParamSpec("ENL", 0.0, ""),
+    "SR": ParamSpec("SR", 0.5, "V/us", note="slew-rate limit; 0 disables the limiter"),
+    "ISC": ParamSpec("ISC", 25e-3, "A", positive=True, note="output short-circuit current"),
+    "HEADROOM": ParamSpec("HEADROOM", 1.0, "V", note="output stops this far inside each rail"),
+    "IQ": ParamSpec("IQ", 1.7e-3, "A", note="supply current"),
+}
+
+TIMER_PARAMS: dict[str, ParamSpec] = {
+    "RDIV": ParamSpec("RDIV", 5e3, "ohm", positive=True, note="one of the three divider resistors"),
+    "VDROP": ParamSpec("VDROP", 1.5, "V", note="VCC minus output-high voltage"),
+    "VOL": ParamSpec("VOL", 0.1, "V", note="output-low voltage"),
+    "ROUT": ParamSpec("ROUT", 10.0, "ohm", positive=True),
+    "IMAX": ParamSpec("IMAX", 0.2, "A", positive=True),
+    "RDIS": ParamSpec("RDIS", 10.0, "ohm", positive=True, note="discharge transistor on-resistance"),
+    "TD": ParamSpec("TD", 1e-7, "s", positive=True, note="latch response time"),
+    "IQ": ParamSpec("IQ", 3e-3, "A", note="supply current"),
+}
+
+LOGIC_PARAMS: dict[str, ParamSpec] = {
+    "FUNC": ParamSpec("FUNC", 0.0, "", note="0 NAND, 1 AND, 2 NOR, 3 OR, 4 XOR"),
+    "VTH": ParamSpec("VTH", 0.5, "", positive=True, note="input threshold as a fraction of VCC"),
+    "TPD": ParamSpec("TPD", 9e-9, "s", positive=True, note="propagation delay"),
+    "ROUT": ParamSpec("ROUT", 50.0, "ohm", positive=True),
+    "IMAX": ParamSpec("IMAX", 25e-3, "A", positive=True),
+}
+
+MOTOR_PARAMS: dict[str, ParamSpec] = {
+    "R": ParamSpec("R", 6.0, "ohm", positive=True, note="armature resistance"),
+    "L": ParamSpec("L", 2e-3, "H", positive=True, note="armature inductance"),
+    "KE": ParamSpec("KE", 0.01, "V.s/rad", positive=True, note="back-EMF constant (= torque constant)"),
+    "J": ParamSpec("J", 2e-6, "kg.m^2", positive=True, note="rotor and load inertia"),
+    "B": ParamSpec("B", 1e-6, "N.m.s", note="viscous friction"),
+    "TLOAD": ParamSpec("TLOAD", 0.0, "N.m", note="constant load torque"),
 }
 
 LINE_PARAMS: dict[str, ParamSpec] = {
@@ -206,12 +234,23 @@ MODEL_SPECS: dict[str, dict[str, ParamSpec]] = {
     "nmos": MOSFET_PARAMS,
     "pmos": MOSFET_PARAMS,
     "opamp": OPAMP_PARAMS,
+    "timer555": TIMER_PARAMS,
+    "logic": LOGIC_PARAMS,
+    "motor": MOTOR_PARAMS,
     "tline": LINE_PARAMS,
     "vswitch": VSWITCH_PARAMS,
 }
 
 #: SPICE writes a one-letter device kind in the element line and a short name in the
 #: .model card.  Accept the standard spellings; they denote the same model family.
+#: SPICE parameter spellings this engine accepts for a model kind, mapped onto the name the
+#: device code actually reads.  Only spellings that describe the SAME law are listed here --
+#: an alias is not a place to invent physics.
+PARAM_ALIASES: dict[str, dict[str, str]] = {
+    "npn": {"XTB": "AF"},
+    "pnp": {"XTB": "AF"},
+}
+
 KIND_ALIASES = {
     "d": "diode", "diode": "diode", "dsn": "diode", "dsh": "diode", "dos": "diode",
     "n": "nmos", "nmos": "nmos", "nmosf": "nmos", "njf": "nmos",
@@ -422,6 +461,13 @@ def parse_model_line(tokens: list[str]) -> tuple[str, str, dict[str, float]]:
             f"model '{name}': kind '{tokens[2]}' maps to '{kind}', which Kubara does not "
             f"implement (supported kinds: {', '.join(sorted(MODEL_SPECS))})"
         )
+    #: SPICE spells the beta temperature exponent ``XTB`` on a BJT card while this engine
+    #: published it as ``AF`` (the BSIM name for the same law, BF(T)=BF*theta^AF).  A card may
+    #: use either spelling; XTB is accepted as the SPICE alias instead of being refused, which is
+    #: what made the shipped models/kubara-discrete-models.lib unloadable in v0.15 (its 2N2222
+    #: card carried XTB=1.5).  When a card states both, AF wins -- the explicit engine name.
+    aliases = PARAM_ALIASES.get(kind, {})
+    supplied = {t.split("=", 1)[0].upper() for t in tokens[3:] if "=" in t}
     params: dict[str, float] = {}
     index = 3
     while index < len(tokens):
@@ -433,10 +479,22 @@ def parse_model_line(tokens: list[str]) -> tuple[str, str, dict[str, float]]:
         if key == "TEMP":
             index += 1
             continue
-        if key not in MODEL_SPECS[kind]:
+        target = aliases.get(key, key)
+        if target not in MODEL_SPECS[kind]:
+            hint = ""
+            for kind_name, table in PARAM_ALIASES.items():
+                if key in table:
+                    hint = (f" -- '{key}' is the SPICE spelling of '{table[key]}', accepted on "
+                            f"kind '{kind_name}' (this kind does not define it either)")
+                    break
             raise ModelParameterError(
-                f"model '{name}': unknown parameter '{key}' for kind '{kind}'"
+                f"model '{name}': unknown parameter '{key}' for kind '{kind}'{hint}"
             )
+        if key in aliases:
+            if aliases[key] in supplied:
+                index += 1        # the card stated AF as well: the engine name wins, no double count
+                continue
+            key = aliases[key]    # XTB -> AF: same law, SPICE spelling accepted
         params[key] = parse_value(raw, name=f"{name}.{key}")
         index += 1
     return name, kind, params

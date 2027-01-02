@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-31T15:29:18Z",
+  "generated_utc": "2027-01-02T05:38:31Z",
   "engine": {
     "name": "kubara-native",
-    "version": "0.15.0"
+    "version": "0.17.0"
   },
   "summary": {
     "cases": 115,
@@ -10,7 +10,7 @@
     "failed_cases": 0,
     "failed_checks": 0,
     "passed": true,
-    "runtime_ms": 86274.5
+    "runtime_ms": 51409.6
   },
   "results": [
     {
@@ -67,10 +67,10 @@
         {
           "label": "eigenvalues vs numpy (real parts)",
           "expected": 0.0,
-          "actual": 3.3861802251067274e-14,
+          "actual": 3.405609128037668e-14,
           "tolerance": 1e-07,
           "mode": "abs",
-          "error": 3.3861802251067274e-14,
+          "error": 3.405609128037668e-14,
           "status": "PASS",
           "theory": "our QR iteration against numpy's",
           "raised": null
@@ -176,7 +176,7 @@
         }
       ],
       "worst_error": 6.52811138479592e-14,
-      "runtime_ms": 347.4600930003362,
+      "runtime_ms": 163.70958499999233,
       "verification": {
         "note": "engine modules tested directly"
       },
@@ -224,7 +224,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.9439109999220818,
+      "runtime_ms": 0.9535149999919668,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -251,6 +251,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -322,7 +325,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.33261000044149114,
+      "runtime_ms": 0.3144749999819396,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -353,6 +356,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -424,7 +430,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.36803300008614315,
+      "runtime_ms": 0.2984260000289396,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -463,6 +469,9 @@
           ]
         ],
         "matrix_size": 4,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -512,7 +521,7 @@
         }
       ],
       "worst_error": 1.0842021724855044e-19,
-      "runtime_ms": 0.3529010000420385,
+      "runtime_ms": 0.31004700002768004,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -547,6 +556,9 @@
           ]
         ],
         "matrix_size": 5,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -607,7 +619,7 @@
         }
       ],
       "worst_error": 1.8070036208091741e-16,
-      "runtime_ms": 0.27284999941912247,
+      "runtime_ms": 0.21093800000926421,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -634,6 +646,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -672,7 +687,7 @@
         }
       ],
       "worst_error": 1.2335811384723962e-16,
-      "runtime_ms": 0.20837800002482254,
+      "runtime_ms": 0.17782600002647087,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -699,6 +714,9 @@
           ]
         ],
         "matrix_size": 1,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -748,7 +766,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.24106799992296146,
+      "runtime_ms": 0.20684000003257097,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -771,6 +789,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -831,7 +852,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.41962399973272113,
+      "runtime_ms": 0.3477010000096925,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -870,6 +891,9 @@
           ]
         ],
         "matrix_size": 6,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -930,7 +954,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.408494000112114,
+      "runtime_ms": 0.32583699999122473,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -973,6 +997,9 @@
           ]
         ],
         "matrix_size": 6,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -1044,7 +1071,7 @@
         }
       ],
       "worst_error": 1.591319668629391e-16,
-      "runtime_ms": 0.3888830005962518,
+      "runtime_ms": 0.2801090000161821,
       "verification": {
         "converged": true,
         "iterations": 1,
@@ -1087,6 +1114,9 @@
           ]
         ],
         "matrix_size": 5,
+        "matrix_assemblies": 3,
+        "factorisations": 1,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -1147,7 +1177,7 @@
         }
       ],
       "worst_error": 3.0076804795854014e-15,
-      "runtime_ms": 0.9040800005095662,
+      "runtime_ms": 0.8012339999936557,
       "verification": {
         "converged": true,
         "iterations": 6,
@@ -1174,6 +1204,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 13,
+        "factorisations": 6,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -1268,7 +1301,7 @@
         }
       ],
       "worst_error": 2.000692944648108e-10,
-      "runtime_ms": 1.3931459998275386,
+      "runtime_ms": 0.9294569999838131,
       "verification": {
         "converged": true,
         "iterations": 13,
@@ -1291,6 +1324,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 27,
+        "factorisations": 2,
+        "factor_reuses": 11,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -1450,7 +1486,7 @@
         }
       ],
       "worst_error": 6.645243444933162e-13,
-      "runtime_ms": 2.416729000287887,
+      "runtime_ms": 1.7514869999786242,
       "verification": {
         "converged": true,
         "iterations": 25,
@@ -1477,6 +1513,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 51,
+        "factorisations": 12,
+        "factor_reuses": 13,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -1615,18 +1654,18 @@
         {
           "label": "clamp voltage within a diode drop of the rail",
           "expected": 4.7,
-          "actual": 4.740797150769848,
+          "actual": 4.74079715076985,
           "tolerance": 0.25,
           "mode": "abs",
-          "error": 0.04079715076984769,
+          "error": 0.040797150769849466,
           "status": "PASS",
           "theory": "Vrail + Vd(1 mA)",
           "raised": null
         },
         {
           "label": "KVL: D1 anode-cathode equals node difference",
-          "expected": 0.7407971507698479,
-          "actual": 0.7407971507698479,
+          "expected": 0.7407971507698496,
+          "actual": 0.7407971507698496,
           "tolerance": 1e-12,
           "mode": "abs",
           "error": 0.0,
@@ -1635,150 +1674,153 @@
           "raised": null
         }
       ],
-      "worst_error": 0.04079715076984769,
-      "runtime_ms": 4.199216999950295,
+      "worst_error": 0.040797150769849466,
+      "runtime_ms": 2.8024599999980637,
       "verification": {
         "converged": true,
         "iterations": 29,
         "strategy": "newton",
-        "linear_residual_absolute": 1.1102230246251565e-16,
-        "linear_residual_relative": 1.162670587831033e-16,
-        "kcl_residual_amperes": 3.642919299551295e-17,
-        "power_balance_watts": 7.32920668600201e-17,
-        "power_relative_imbalance": 2.8109659880993607e-15,
+        "linear_residual_absolute": 2.220446049250313e-16,
+        "linear_residual_relative": 2.3253411756619026e-16,
+        "kcl_residual_amperes": 2.0296264668928643e-16,
+        "power_balance_watts": 5.594483210025203e-17,
+        "power_relative_imbalance": 2.1456485944663777e-15,
         "generated_watts": [
           [
             "V1",
-            0.02607362279384122
+            0.026073622793841213
           ]
         ],
         "absorbed_watts": [
           [
             "R1",
-            0.010622403212429942
+            0.01062240321242993
           ],
           [
             "D1",
-            0.002063211282323844
+            0.0020632112823239955
           ],
           [
             "V2",
-            0.011140492536612756
+            0.01114049253661259
           ],
           [
             "RLOAD",
-            0.0022475157624747507
+            0.0022475157624747524
           ]
         ],
         "matrix_size": 5,
+        "matrix_assemblies": 59,
+        "factorisations": 19,
+        "factor_reuses": 10,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
         "trace": [
           {
             "index": 18,
-            "max_step": 0.011031542908649937,
-            "residual_absolute": 1.5849057538912348,
-            "residual_relative": 0.0028983617983296536,
+            "max_step": 0.011066499896951125,
+            "residual_absolute": 2.0829500821620854,
+            "residual_relative": 0.002897218348480923,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 19,
-            "max_step": 0.010899661256714486,
-            "residual_absolute": 0.5823488396532497,
-            "residual_relative": 0.002898434273918855,
+            "max_step": 0.010936607077611788,
+            "residual_absolute": 0.7655709563914002,
+            "residual_relative": 0.002899298365734181,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 20,
-            "max_step": 0.010750917926828191,
-            "residual_absolute": 0.21352273920194165,
-            "residual_relative": 0.0028839895003804337,
+            "max_step": 0.010794509284385747,
+            "residual_absolute": 0.28092787437987,
+            "residual_relative": 0.0028903468144874296,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 21,
-            "max_step": 0.010552247564840968,
-            "residual_absolute": 0.07783581064795086,
-            "residual_relative": 0.0028304007792072892,
+            "max_step": 0.010614907138235362,
+            "residual_absolute": 0.102633259505712,
+            "residual_relative": 0.0028514588270449194,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 22,
-            "max_step": 0.010216847571585157,
-            "residual_absolute": 0.02792321427248101,
-            "residual_relative": 0.002675686856966074,
+            "max_step": 0.010330883366603696,
+            "residual_absolute": 0.03704343883178707,
+            "residual_relative": 0.0027339887265567736,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 23,
-            "max_step": 0.009529718381565232,
-            "residual_absolute": 0.009584626212214342,
-            "residual_relative": 0.0022879900739177393,
+            "max_step": 0.00977292879661627,
+            "residual_absolute": 0.012930258348366364,
+            "residual_relative": 0.0024274416489714927,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 24,
-            "max_step": 0.008042490523984498,
-            "residual_absolute": 0.0029103706052530653,
-            "residual_relative": 0.0015113634391316407,
+            "max_step": 0.00856296052599805,
+            "residual_absolute": 0.004113892656999241,
+            "residual_relative": 0.0017634220303487547,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 25,
-            "max_step": 0.005248109455179929,
-            "residual_absolute": 0.0006276823589494995,
-            "residual_relative": 0.000543246231916196,
+            "max_step": 0.006142704591269349,
+            "residual_absolute": 0.001010653891206803,
+            "residual_relative": 0.0007868853999083711,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 26,
-            "max_step": 0.0018693289710011508,
-            "residual_absolute": 5.355486998476211e-05,
-            "residual_relative": 5.5644906893583414e-05,
+            "max_step": 0.0027130697713419892,
+            "residual_absolute": 0.0001218618701117613,
+            "residual_relative": 0.00012367023086490273,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 27,
-            "max_step": 0.00019079242048419028,
-            "residual_absolute": 4.922365387516336e-07,
-            "residual_relative": 5.210915054484243e-07,
+            "max_step": 0.0004242347639373487,
+            "residual_absolute": 2.4716816699604793e-06,
+            "residual_relative": 2.614732756722929e-06,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 28,
-            "max_step": 1.7860171467603373e-06,
-            "residual_absolute": 4.2613801376489846e-11,
-            "residual_relative": 4.5119704451417714e-11,
+            "max_step": 8.962003755798144e-06,
+            "residual_absolute": 1.0734612088114659e-09,
+            "residual_relative": 1.1365860107611583e-09,
             "worst_row": 3,
             "strategy": "newton",
             "damped": false
           },
           {
             "index": 29,
-            "max_step": 1.546420477430985e-10,
-            "residual_absolute": 1.1102230246251565e-16,
-            "residual_relative": 1.162670587831033e-16,
+            "max_step": 3.895579443205436e-09,
+            "residual_absolute": 2.220446049250313e-16,
+            "residual_relative": 2.3253411756619026e-16,
             "worst_row": 2,
             "strategy": "newton",
             "damped": false
@@ -1852,7 +1894,7 @@
         }
       ],
       "worst_error": 2.5869439923553726e-12,
-      "runtime_ms": 2.683607000108168,
+      "runtime_ms": 1.9655329999750393,
       "verification": {
         "converged": true,
         "iterations": 16,
@@ -1883,6 +1925,9 @@
           ]
         ],
         "matrix_size": 4,
+        "matrix_assemblies": 33,
+        "factorisations": 10,
+        "factor_reuses": 6,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2031,7 +2076,7 @@
         }
       ],
       "worst_error": 1.028066520802895e-13,
-      "runtime_ms": 2.334974999939732,
+      "runtime_ms": 1.6581760000349277,
       "verification": {
         "converged": true,
         "iterations": 11,
@@ -2066,6 +2111,9 @@
           ]
         ],
         "matrix_size": 4,
+        "matrix_assemblies": 23,
+        "factorisations": 9,
+        "factor_reuses": 2,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2205,7 +2253,7 @@
         }
       ],
       "worst_error": 2.1128705642966482e-09,
-      "runtime_ms": 1.1895180005012662,
+      "runtime_ms": 0.9091850000118029,
       "verification": {
         "converged": true,
         "iterations": 5,
@@ -2232,6 +2280,9 @@
           ]
         ],
         "matrix_size": 3,
+        "matrix_assemblies": 11,
+        "factorisations": 5,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2317,7 +2368,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.8151669999278965,
+      "runtime_ms": 0.623226000016075,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2344,6 +2395,9 @@
           ]
         ],
         "matrix_size": 4,
+        "matrix_assemblies": 5,
+        "factorisations": 2,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2391,7 +2445,7 @@
         }
       ],
       "worst_error": 2.1684043449710089e-16,
-      "runtime_ms": 0.7845159998396412,
+      "runtime_ms": 0.5607929999769112,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2418,6 +2472,9 @@
           ]
         ],
         "matrix_size": 4,
+        "matrix_assemblies": 5,
+        "factorisations": 2,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2476,7 +2533,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.9178299997074646,
+      "runtime_ms": 0.7484750000230633,
       "verification": {
         "converged": true,
         "iterations": 2,
@@ -2507,6 +2564,9 @@
           ]
         ],
         "matrix_size": 6,
+        "matrix_assemblies": 5,
+        "factorisations": 2,
+        "factor_reuses": 0,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal_loop_gain_max": 0.0,
@@ -2598,7 +2658,7 @@
         }
       ],
       "worst_error": 2.970736768978694e-05,
-      "runtime_ms": 80.79215100042347,
+      "runtime_ms": 58.97563999997146,
       "verification": {
         "method": "trap",
         "accepted_steps": 207,
@@ -2610,6 +2670,8 @@
         "final_kcl_residual_amperes": 5.095750210681871e-18,
         "error_per_step_max": 0.031136581331885096,
         "assemblies": 1871,
+        "factorisations": 415,
+        "factor_reuses": 207,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -2619,7 +2681,7 @@
         "diagnostics": {
           "size": 3,
           "assemblies": 1871,
-          "factorisations": 622,
+          "factorisations": 415,
           "final_time": 0.005,
           "grid": 2.5e-05,
           "error_per_step_max": 0.031136581331885096,
@@ -2690,7 +2752,7 @@
         }
       ],
       "worst_error": 6.541252488034832e-05,
-      "runtime_ms": 45.92969599980279,
+      "runtime_ms": 33.44226100000469,
       "verification": {
         "method": "trap",
         "accepted_steps": 205,
@@ -2702,6 +2764,8 @@
         "final_kcl_residual_amperes": 1.0164395367051604e-20,
         "error_per_step_max": 165.6055207117847,
         "assemblies": 1916,
+        "factorisations": 425,
+        "factor_reuses": 212,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -2711,7 +2775,7 @@
         "diagnostics": {
           "size": 1,
           "assemblies": 1916,
-          "factorisations": 637,
+          "factorisations": 425,
           "final_time": 0.00517,
           "grid": 2.5849999999999998e-05,
           "error_per_step_max": 165.6055207117847,
@@ -2782,7 +2846,7 @@
         }
       ],
       "worst_error": 0.0006328104170645887,
-      "runtime_ms": 265.31912900009047,
+      "runtime_ms": 179.4212899999934,
       "verification": {
         "method": "trap",
         "accepted_steps": 564,
@@ -2794,6 +2858,8 @@
         "final_kcl_residual_amperes": 3.47499806707674e-14,
         "error_per_step_max": 0.6064650926825248,
         "assemblies": 5084,
+        "factorisations": 1129,
+        "factor_reuses": 564,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -2803,7 +2869,7 @@
         "diagnostics": {
           "size": 4,
           "assemblies": 5084,
-          "factorisations": 1693,
+          "factorisations": 1129,
           "final_time": 0.006,
           "grid": 1.6666666666666667e-05,
           "error_per_step_max": 0.6064650926825248,
@@ -2874,7 +2940,7 @@
         }
       ],
       "worst_error": 8.333354575178476e-05,
-      "runtime_ms": 8248.52614000065,
+      "runtime_ms": 5304.8739019999975,
       "verification": {
         "method": "trap",
         "accepted_steps": 14046,
@@ -2886,6 +2952,8 @@
         "final_kcl_residual_amperes": 1.4297590889000844e-14,
         "error_per_step_max": 0.8149272066837414,
         "assemblies": 126422,
+        "factorisations": 28093,
+        "factor_reuses": 14046,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -2895,7 +2963,7 @@
         "diagnostics": {
           "size": 5,
           "assemblies": 126422,
-          "factorisations": 42139,
+          "factorisations": 28093,
           "final_time": 0.0004,
           "grid": 1.0000000000000001e-07,
           "error_per_step_max": 0.8149272066837414,
@@ -2944,7 +3012,7 @@
         }
       ],
       "worst_error": 4.429856232783246e-06,
-      "runtime_ms": 42.617748000338906,
+      "runtime_ms": 30.678823000016564,
       "verification": {
         "method": "trap",
         "accepted_steps": 107,
@@ -2956,6 +3024,8 @@
         "final_kcl_residual_amperes": 2.9520656752435315e-15,
         "error_per_step_max": 0.0007686877557873857,
         "assemblies": 971,
+        "factorisations": 215,
+        "factor_reuses": 107,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -2965,7 +3035,7 @@
         "diagnostics": {
           "size": 3,
           "assemblies": 971,
-          "factorisations": 322,
+          "factorisations": 215,
           "final_time": 0.002,
           "grid": 2e-05,
           "error_per_step_max": 0.0007686877557873857,
@@ -3036,7 +3106,7 @@
         }
       ],
       "worst_error": 5.054341229993042e-07,
-      "runtime_ms": 1743.745406999551,
+      "runtime_ms": 1270.225972999981,
       "verification": {
         "method": "trap",
         "accepted_steps": 3000,
@@ -3048,6 +3118,8 @@
         "final_kcl_residual_amperes": 3.871358081772352e-27,
         "error_per_step_max": 6.040376736970659e-05,
         "assemblies": 35750,
+        "factorisations": 8877,
+        "factor_reuses": 4495,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -3057,7 +3129,7 @@
         "diagnostics": {
           "size": 3,
           "assemblies": 35750,
-          "factorisations": 13372,
+          "factorisations": 8877,
           "final_time": 0.059999999999999595,
           "grid": 2e-05,
           "error_per_step_max": 6.040376736970659e-05,
@@ -3128,7 +3200,7 @@
         }
       ],
       "worst_error": 0.002252149343053844,
-      "runtime_ms": 5.030893999901309,
+      "runtime_ms": 4.5516040000279645,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3176,7 +3248,7 @@
         }
       ],
       "worst_error": 2.220446049250313e-16,
-      "runtime_ms": 4.14454499968997,
+      "runtime_ms": 3.3503060000157348,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3224,7 +3296,7 @@
         }
       ],
       "worst_error": 1.5988758927942825e-09,
-      "runtime_ms": 8.399333999477676,
+      "runtime_ms": 6.677226000022074,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3272,7 +3344,7 @@
         }
       ],
       "worst_error": 2.8421709430404013e-16,
-      "runtime_ms": 353.8345199995092,
+      "runtime_ms": 260.45732399995813,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3320,7 +3392,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.8613489999333979,
+      "runtime_ms": 1.0910930000136432,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -3357,7 +3429,7 @@
         }
       ],
       "worst_error": 2.1389938941079402e-05,
-      "runtime_ms": 1549.5949950000067,
+      "runtime_ms": 1089.0741970000022,
       "verification": {
         "method": "trap",
         "accepted_steps": 4000,
@@ -3369,6 +3441,8 @@
         "final_kcl_residual_amperes": 5.421010862427522e-19,
         "error_per_step_max": 0.006360250854318617,
         "assemblies": 36008,
+        "factorisations": 8001,
+        "factor_reuses": 4000,
         "dense_fallbacks": 0,
         "temperature_mode": "fixed",
         "thermal": {
@@ -3378,7 +3452,7 @@
         "diagnostics": {
           "size": 3,
           "assemblies": 36008,
-          "factorisations": 12001,
+          "factorisations": 8001,
           "final_time": 0.02,
           "grid": 5e-06,
           "error_per_step_max": 0.006360250854318617,
@@ -3416,7 +3490,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.16622599923721282,
+      "runtime_ms": 0.2270370000019284,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3440,7 +3514,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.1284339996345807,
+      "runtime_ms": 0.11926700000230994,
       "verification": {},
       "error": "TopologyError: [topology] 1 net(s) connect to only one component pin and therefore carry no current: SPARE (C1)"
     },
@@ -3464,7 +3538,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.09038300049724057,
+      "runtime_ms": 0.07192599997551952,
       "verification": {},
       "error": "TopologyError: [topology] ideal source 'V1' is tied directly to ideal source 'V2' at net A: a loop of ideal voltage sources has no solution. Add the resistance you know is there (wire, track, or an explicit series R)."
     },
@@ -3488,7 +3562,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05451200013339985,
+      "runtime_ms": 0.04493999995247577,
       "verification": {},
       "error": "TopologyError: [topology] nothing is connected to ground (node 0): node voltages are only defined relative to a reference, so this circuit has no solution. Add a GND symbol."
     },
@@ -3512,7 +3586,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05912199958402198,
+      "runtime_ms": 0.10194099996851946,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [units] R1: 'banana' is not an engineering value (line 2)\n    >> R1 A OUT banana"
     },
@@ -3536,7 +3610,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07021200053713983,
+      "runtime_ms": 0.07700800000520758,
       "verification": {},
       "error": "NetlistError: [netlist] cannot build element: [topology] device references model 'NEVER_DEFINED', which is not defined (no .model card) (line 3)\n    >> D1 K 0 NEVER_DEFINED"
     },
@@ -3560,7 +3634,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.028641000426432583,
+      "runtime_ms": 0.033265000013216195,
       "verification": {},
       "error": "NetlistError: [netlist] directive '.include' is not accepted: a netlist must not read files, run commands or change the solver environment (line 1)\n    >> .include /etc/passwd"
     },
@@ -3584,7 +3658,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.019080999663856346,
+      "runtime_ms": 0.017043000013927667,
       "verification": {},
       "error": "NetlistError: [netlist] line 3: .ends without a matching .subckt"
     },
@@ -3608,7 +3682,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05580100059887627,
+      "runtime_ms": 0.08004500000424741,
       "verification": {},
       "error": "NetlistError: [netlist] duplicate element name 'R1' (line 3)\n    >> R1 OUT 0 1k"
     },
@@ -3632,7 +3706,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.05206199966778513,
+      "runtime_ms": 0.05310399996005799,
       "verification": {},
       "error": "NetlistError: [netlist] instance X1: subcircuit 'MYBLOCK' is not defined in this document (known: (none defined)). Kubara refuses rather than emitting an empty black box. (line 2)"
     },
@@ -3656,7 +3730,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07199099945864873,
+      "runtime_ms": 0.06309999997711202,
       "verification": {},
       "error": "KubaraError: [engine] unknown analysis 'noise' (use dc, tran, ac, dc-sweep, param-sweep or temp-sweep)"
     },
@@ -3680,7 +3754,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.09105299977818504,
+      "runtime_ms": 0.08733999999321895,
       "verification": {},
       "error": "KubaraError: [engine] a transient analysis needs an explicit stop time: pass tstop= or add a `.tran TSTEP TSTOP` line. Refusing to invent one, because a silently-truncated simulation looks exactly like a complete one"
     },
@@ -3726,7 +3800,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.011019999874406494,
+      "runtime_ms": 0.0126969999882931,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3829,7 +3903,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.012090999916836154,
+      "runtime_ms": 0.01281199996583382,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3888,7 +3962,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.013160999515093863,
+      "runtime_ms": 0.012120000008053466,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3925,7 +3999,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.012110000170650892,
+      "runtime_ms": 0.011005999965618685,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3962,7 +4036,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.009159999535768293,
+      "runtime_ms": 0.009639999973387603,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -3999,7 +4073,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.007022000318102073,
+      "runtime_ms": 0.006509000002097309,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4025,7 +4099,7 @@
         }
       ],
       "worst_error": 3.4245277359695346e-14,
-      "runtime_ms": 0.00830999942991184,
+      "runtime_ms": 0.009088000012980046,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4051,7 +4125,7 @@
         }
       ],
       "worst_error": 4.931572032935194e-14,
-      "runtime_ms": 0.004291000550438184,
+      "runtime_ms": 0.0036420000242287642,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4088,7 +4162,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.015720999726909213,
+      "runtime_ms": 0.019006999991688645,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4114,7 +4188,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.0027010000849259086,
+      "runtime_ms": 0.0022280000280261447,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4184,7 +4258,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.07885200011514826,
+      "runtime_ms": 0.05137300001933909,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4276,7 +4350,7 @@
         }
       ],
       "worst_error": 1.7763568394002505e-15,
-      "runtime_ms": 0.026641000658855774,
+      "runtime_ms": 0.022571999977571977,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4335,7 +4409,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.023192000298877247,
+      "runtime_ms": 0.023966000014752353,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4394,7 +4468,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.013519999811251182,
+      "runtime_ms": 0.009092000027521863,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4453,7 +4527,7 @@
         }
       ],
       "worst_error": 8.673617379884035e-15,
-      "runtime_ms": 0.011390000508981757,
+      "runtime_ms": 0.006751999990228796,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4512,7 +4586,7 @@
         }
       ],
       "worst_error": 1.734723475976807e-14,
-      "runtime_ms": 0.010300999747414608,
+      "runtime_ms": 0.006632000008721661,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4571,7 +4645,7 @@
         }
       ],
       "worst_error": 2.842170943040401e-14,
-      "runtime_ms": 0.010001000191550702,
+      "runtime_ms": 0.006883000025936781,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4619,7 +4693,7 @@
         }
       ],
       "worst_error": 0.00033060281338995206,
-      "runtime_ms": 13.584250999883807,
+      "runtime_ms": 9.740093999994315,
       "verification": {
         "bias_converged": true,
         "bias_iterations": 1,
@@ -4678,7 +4752,7 @@
         }
       ],
       "worst_error": 2.000000000206338,
-      "runtime_ms": 0.009670000508776866,
+      "runtime_ms": 0.009998999985327828,
       "verification": {
         "note": "no netlist: exercised directly"
       },
@@ -4748,7 +4822,7 @@
         }
       ],
       "worst_error": 9.656992260043106e-09,
-      "runtime_ms": 47.55043899967859,
+      "runtime_ms": 23.09542200003989,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4807,7 +4881,7 @@
         }
       ],
       "worst_error": 2.098483563393409e-09,
-      "runtime_ms": 178.26451400014776,
+      "runtime_ms": 93.42106100001502,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4855,7 +4929,7 @@
         }
       ],
       "worst_error": 6.052276015815438e-06,
-      "runtime_ms": 1.2272989997654804,
+      "runtime_ms": 1.1230210000121588,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4903,7 +4977,7 @@
         }
       ],
       "worst_error": 9.344872453343687e-11,
-      "runtime_ms": 61.52479399952426,
+      "runtime_ms": 31.284464000009393,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -4951,7 +5025,7 @@
         }
       ],
       "worst_error": 2.398253720169467e-13,
-      "runtime_ms": 165.1400869995996,
+      "runtime_ms": 84.0585739999824,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5032,7 +5106,7 @@
         }
       ],
       "worst_error": 1.3860720890441115e-09,
-      "runtime_ms": 115.95725600000151,
+      "runtime_ms": 87.01462199996968,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5058,7 +5132,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 9.33581499975844,
+      "runtime_ms": 7.526583000014853,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5084,7 +5158,7 @@
         }
       ],
       "worst_error": 9.417027056075828e-14,
-      "runtime_ms": 78.38023099975544,
+      "runtime_ms": 59.206484000014825,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5165,7 +5239,7 @@
         }
       ],
       "worst_error": 5.916456789157541e-16,
-      "runtime_ms": 5.785858999843185,
+      "runtime_ms": 3.9815240000393715,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5224,7 +5298,7 @@
         }
       ],
       "worst_error": 3.916154859205906e-06,
-      "runtime_ms": 729.1975729995102,
+      "runtime_ms": 444.91539899996724,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5261,7 +5335,7 @@
         }
       ],
       "worst_error": 1.3284218062112816e-09,
-      "runtime_ms": 217.61037499982194,
+      "runtime_ms": 154.3854100000317,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5320,7 +5394,7 @@
         }
       ],
       "worst_error": 0.0001810318349048388,
-      "runtime_ms": 4527.740657999857,
+      "runtime_ms": 3263.5261249999417,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5379,7 +5453,7 @@
         }
       ],
       "worst_error": 0.009394488841126753,
-      "runtime_ms": 4099.149812999713,
+      "runtime_ms": 2848.4748030000446,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5438,7 +5512,7 @@
         }
       ],
       "worst_error": 0.048697313033288024,
-      "runtime_ms": 8361.48996799966,
+      "runtime_ms": 4963.414403999991,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5486,7 +5560,7 @@
         }
       ],
       "worst_error": 1.3575987457209156e-06,
-      "runtime_ms": 390.6737499992232,
+      "runtime_ms": 201.07169200002772,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5556,7 +5630,7 @@
         }
       ],
       "worst_error": 0.9516964080461624,
-      "runtime_ms": 2731.957286000579,
+      "runtime_ms": 1517.5069549999307,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5626,7 +5700,7 @@
         }
       ],
       "worst_error": 1.5126621990949521e-12,
-      "runtime_ms": 1.5949710004861117,
+      "runtime_ms": 1.1570649999157467,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5674,7 +5748,7 @@
         }
       ],
       "worst_error": 1.5343764442426181e-10,
-      "runtime_ms": 6.844463000561518,
+      "runtime_ms": 3.782928999953583,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5744,7 +5818,7 @@
         }
       ],
       "worst_error": 1.7530297853340928e-07,
-      "runtime_ms": 2.6636370002961485,
+      "runtime_ms": 1.6130820000626045,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5760,10 +5834,10 @@
         {
           "label": "Vbe at constant current matches the derived law",
           "expected": 0.0,
-          "actual": 9.038525645201821e-14,
+          "actual": 9.782431760733281e-13,
           "tolerance": 1e-09,
           "mode": "abs",
-          "error": 9.038525645201821e-14,
+          "error": 9.782431760733281e-13,
           "status": "PASS",
           "theory": "four temperatures; the loop equation (I_source = IF*(1-alphaR), Vbe from the exponential law with IS(T) and beta(T)=BF*theta^AF) is re-evaluated here",
           "raised": null
@@ -5771,10 +5845,10 @@
         {
           "label": "temperature coefficient magnitude is the textbook ~2 mV/K",
           "expected": 1.3974018572361446,
-          "actual": 1.3974018572361142,
+          "actual": 1.3974018572415758,
           "tolerance": 1e-09,
           "mode": "rel",
-          "error": 2.1769049981725225e-14,
+          "error": 3.886649361700723e-12,
           "status": "PASS",
           "theory": "measured -1.3974 mV/K over 250-400 K against this file's own difference quotient of the same law (-1.3974 mV/K). The magnitude sits in the -1.4 to -2 mV/K band that the first-order relation (Vbe - XTI*Vt - EG)/T predicts at 300 K, i.e. the textbook ~-2 mV/K that bandgap references exist to cancel",
           "raised": null
@@ -5791,8 +5865,8 @@
           "raised": null
         }
       ],
-      "worst_error": 9.038525645201821e-14,
-      "runtime_ms": 4.188927000541298,
+      "worst_error": 3.886649361700723e-12,
+      "runtime_ms": 2.766342999962035,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5862,7 +5936,7 @@
         }
       ],
       "worst_error": 1.79206970658761e-16,
-      "runtime_ms": 6.804802000260679,
+      "runtime_ms": 4.143823999925189,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5910,7 +5984,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.9609829996625194,
+      "runtime_ms": 1.1478650000071866,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -5969,7 +6043,7 @@
         }
       ],
       "worst_error": 7.096783945309884e-05,
-      "runtime_ms": 1883.9004210003623,
+      "runtime_ms": 1082.8776940001035,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6006,7 +6080,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 0.35610099985206034,
+      "runtime_ms": 0.3513520000524295,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6065,7 +6139,7 @@
         }
       ],
       "worst_error": 1.1599765485925673e-06,
-      "runtime_ms": 1604.408840999895,
+      "runtime_ms": 879.5439720000786,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6113,7 +6187,7 @@
         }
       ],
       "worst_error": 4.2365126965705554e-13,
-      "runtime_ms": 6.326466999780678,
+      "runtime_ms": 4.607042999964506,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6150,7 +6224,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 1.3877850005883374,
+      "runtime_ms": 1.0232470000346439,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6209,7 +6283,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 6.871283000691619,
+      "runtime_ms": 5.097875999922508,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6257,7 +6331,7 @@
         }
       ],
       "worst_error": 0.07122848458790543,
-      "runtime_ms": 238.3139300000039,
+      "runtime_ms": 165.37942100001146,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6338,7 +6412,7 @@
         }
       ],
       "worst_error": 1.7239513660918134e-06,
-      "runtime_ms": 20757.350479000706,
+      "runtime_ms": 11866.570673999944,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6375,7 +6449,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 39.34142099933524,
+      "runtime_ms": 22.976534999997966,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6434,7 +6508,7 @@
         }
       ],
       "worst_error": 0.02787135336834723,
-      "runtime_ms": 5773.833600999751,
+      "runtime_ms": 3504.246798000054,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6482,7 +6556,7 @@
         }
       ],
       "worst_error": 0.004535966848817874,
-      "runtime_ms": 13718.356848999974,
+      "runtime_ms": 7155.251023999995,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6541,7 +6615,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 4701.93657999971,
+      "runtime_ms": 2838.865671999997,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6600,7 +6674,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 2.004386000407976,
+      "runtime_ms": 1.6697730000032607,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6659,7 +6733,7 @@
         }
       ],
       "worst_error": 6.250080929670297e-07,
-      "runtime_ms": 1.3303039995662402,
+      "runtime_ms": 0.9498880000364807,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6696,7 +6770,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 0.5285070001264103,
+      "runtime_ms": 0.4055030000245097,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6755,7 +6829,7 @@
         }
       ],
       "worst_error": 0.001273151779202751,
-      "runtime_ms": 2657.5666329999876,
+      "runtime_ms": 1410.8390620000364,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6814,7 +6888,7 @@
         }
       ],
       "worst_error": 3.014830253651e-16,
-      "runtime_ms": 3.4034009995593806,
+      "runtime_ms": 2.6100349999751415,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6862,7 +6936,7 @@
         }
       ],
       "worst_error": 2.499462545599594e-05,
-      "runtime_ms": 30.706219999956375,
+      "runtime_ms": 19.88890400002674,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -6954,7 +7028,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 48.862759999792615,
+      "runtime_ms": 9.962985000015578,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7046,7 +7120,7 @@
         }
       ],
       "worst_error": 3.3889557826682906e-16,
-      "runtime_ms": 4.162745000030554,
+      "runtime_ms": 2.0305309999457677,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7138,7 +7212,7 @@
         }
       ],
       "worst_error": 2.17925029450858e-05,
-      "runtime_ms": 10.094766999827698,
+      "runtime_ms": 5.268957999987833,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7263,7 +7337,7 @@
         }
       ],
       "worst_error": 2.3092638912203257e-16,
-      "runtime_ms": 35.085974000139686,
+      "runtime_ms": 24.191165000047476,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7542,7 +7616,7 @@
         }
       ],
       "worst_error": 0,
-      "runtime_ms": 107.56371199931891,
+      "runtime_ms": 52.13049899998623,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7612,7 +7686,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 7.1088719996623695,
+      "runtime_ms": 4.846005999979752,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7759,7 +7833,7 @@
         }
       ],
       "worst_error": 0.0,
-      "runtime_ms": 13.306933999956527,
+      "runtime_ms": 9.62721700000202,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7840,7 +7914,7 @@
         }
       ],
       "worst_error": 1.1111234568951349e-05,
-      "runtime_ms": 6.35747700016509,
+      "runtime_ms": 2.6688000000376633,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -7943,7 +8017,7 @@
         }
       ],
       "worst_error": 0.006772884481566521,
-      "runtime_ms": 115.00191400045878,
+      "runtime_ms": 89.08051500009151,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -8090,7 +8164,7 @@
         }
       ],
       "worst_error": 6.103515624983759e-06,
-      "runtime_ms": 12.038781000228482,
+      "runtime_ms": 9.427764000065508,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
@@ -8292,7 +8366,7 @@
         }
       ],
       "worst_error": 9.172999988107713e-08,
-      "runtime_ms": 9.1069760001119,
+      "runtime_ms": 4.524018999973123,
       "verification": {
         "note": "engine-free reference family, evaluated directly"
       },
